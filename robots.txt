@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jojhylo-ctrl.github.io/designer-inam/sitemap.xml
