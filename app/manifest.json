@@ -1,0 +1,20 @@
+{
+  "name": "Inam Designer — محرر التصميم الاحترافي",
+  "short_name": "Inam Designer",
+  "description": "محرر تصميم احترافي 🦋: 47 قالباً جاهزاً، كراسات، سوشيال ميديا، يوتيوب، دعوات، ملصقات فراشات، تأثيرات نص، وذكاء اصطناعي Gemini.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f0e17",
+  "theme_color": "#0f0e17",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inam Designer — محرر التصميم الاحترافي</title>
+<meta name="theme-color" content="#0f0e17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inam Designer">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/png" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- ================= Top bar ================= -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+<svg class="bfly-logo" viewBox="0 0 64 64" fill="none" aria-label="فراشة Inam Designer">
+          <defs><linearGradient id="bflyGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#ff8906"/><stop offset="1" stop-color="#e53170"/>
+          </linearGradient></defs>
+          <g class="wing-l"><path d="M32 28 C22 6 4 4 5 19 C6 31 20 35 32 33 Z" fill="url(#bflyGrad)"/>
+          <path d="M32 36 C21 33 8 39 12 50 C15 58 28 52 32 42 Z" fill="url(#bflyGrad)" opacity=".82"/></g>
+          <g class="wing-r"><path d="M32 28 C42 6 60 4 59 19 C58 31 44 35 32 33 Z" fill="url(#bflyGrad)"/>
+          <path d="M32 36 C43 33 56 39 52 50 C49 58 36 52 32 42 Z" fill="url(#bflyGrad)" opacity=".82"/></g>
+          <ellipse cx="32" cy="37" rx="3" ry="13" fill="#fff"/>
+          <circle cx="32" cy="21" r="4" fill="#fff"/>
+          <path d="M30 18 C26 11 21 8 17 8 M34 18 C38 11 43 8 47 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>Inam <i>Designer</i><svg class="brand-bfly" viewBox="0 0 64 64" fill="none" aria-label="فراشة Inam Designer">
+          <defs><linearGradient id="bflyGrad2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#ff8906"/><stop offset="1" stop-color="#e53170"/>
+          </linearGradient></defs>
+          <g class="wing-l"><path d="M32 28 C22 6 4 4 5 19 C6 31 20 35 32 33 Z" fill="url(#bflyGrad2)"/>
+          <path d="M32 36 C21 33 8 39 12 50 C15 58 28 52 32 42 Z" fill="url(#bflyGrad2)" opacity=".82"/></g>
+          <g class="wing-r"><path d="M32 28 C42 6 60 4 59 19 C58 31 44 35 32 33 Z" fill="url(#bflyGrad2)"/>
+          <path d="M32 36 C43 33 56 39 52 50 C49 58 36 52 32 42 Z" fill="url(#bflyGrad2)" opacity=".82"/></g>
+          <ellipse cx="32" cy="37" rx="3" ry="13" fill="#fff"/>
+          <circle cx="32" cy="21" r="4" fill="#fff"/>
+          <path d="M30 18 C26 11 21 8 17 8 M34 18 C38 11 43 8 47 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg></b>
+        <span>محرر التصميم الاحترافي</span>
+      </div>
+    </div>
+
+    <span class="api-badge" id="apiBadge"><i></i><span id="apiBadgeTxt">API</span></span>
+    <div class="tb-sep"></div>
+
+    <div class="tb-group">
+      <button class="btn-icon" data-action="undo" title="تراجع (Ctrl+Z)" id="btnUndo"></button>
+      <button class="btn-icon" data-action="redo" title="إعادة (Ctrl+Y)" id="btnRedo"></button>
+    </div>
+
+    <div class="tb-group">
+      <button class="btn-icon" data-action="zoom-out" title="تصغير" id="btnZoomOut"></button>
+      <span class="zval" id="zoomVal">100%</span>
+      <button class="btn-icon" data-action="zoom-in" title="تكبير" id="btnZoomIn"></button>
+      <button class="btn-icon" data-action="zoom-fit" title="ملء الشاشة" id="btnZoomFit"></button>
+    </div>
+
+    <div class="tb-sep"></div>
+    <button class="btn" data-action="new-design" id="btnNew"></button>
+
+    <button class="btn" data-action="size-open" id="btnSize" title="تخصيص حجم الصورة"></button>
+
+    <button class="btn btn-resize" data-action="magic-resize" id="btnMagic" title="تغيير حجم الملف / التصميم"></button>
+    <span id="autosaveTag" class="autosave-tag" title="يُحفظ تصميمك تلقائياً على جهازك"></span>
+
+    <details class="export-dd">
+      <summary class="btn btn-primary" id="btnExport"><span id="exportChevWrap"></span> تصدير</summary>
+      <div class="dd-menu">
+        <div class="dd-scale">
+          <label>الدقة</label>
+          <select id="exportScale">
+            <option value="1">1×</option>
+            <option value="2" selected>2×</option>
+            <option value="3">3×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>
+        <div class="dd-scale">
+          <label>جودة JPEG/PDF</label>
+          <select id="exportQuality">
+            <option value="0.8">متوسطة</option>
+            <option value="0.92" selected>عالية</option>
+            <option value="1">قصوى</option>
+          </select>
+        </div>
+        <div class="dd-scale">
+          <label>دقة الطباعة DPI</label>
+          <select id="exportDpi">
+            <option value="72">72 شاشة</option>
+            <option value="150">150</option>
+            <option value="300" selected>300 طباعة</option>
+          </select>
+        </div>
+        <label class="dd-check"><input type="checkbox" id="exportTransparent"> PNG بخلفية شفافة</label>
+        <label class="dd-check"><input type="checkbox" id="exportBleed"> PDF: هوامش قص 3مم + علامات قص (للكراسات والأغلفة)</label>
+        <button class="dd-item" data-action="export-png" id="ddPng"> PNG</button>
+        <button class="dd-item" data-action="export-jpeg" id="ddJpeg"> JPEG</button>
+        <button class="dd-item" data-action="export-pdf" id="ddPdf"> PDF للطباعة</button>
+        <button class="dd-item" data-action="export-sel" id="ddSel"> تصدير المحدد</button>
+        <button class="dd-item" data-action="export-all" id="ddAll"> كل الصفحات</button>
+        <button class="dd-item" data-action="copy-image" id="ddCopy"> نسخ كصورة</button>
+      </div>
+    </details>
+
+    <button class="btn-icon" data-action="help-toggle" title="اختصارات لوحة المفاتيح" id="btnHelp"></button>
+
+    <button class="btn-icon" data-action="ai-settings" title="إعدادات الذكاء الاصطناعي" id="btnAI"></button>
+  </header>
+
+  <!-- ================= Main ================= -->
+  <div id="main">
+    <!-- Left sidebar -->
+    <aside id="left">
+      <div class="side-tabs">
+        <button data-tab="templates" class="active"><span id="tabTpl"></span>قوالب</button>
+        <button data-tab="elements"><span id="tabElem"></span>عناصر</button>
+        <button data-tab="icons"><span id="tabIcons"></span>أيقونات</button>
+        <button data-tab="generate"><span id="tabGen"></span>ولّد</button>
+        <button data-tab="uploads"><span id="tabUpl"></span>رفع</button>
+        <button data-tab="text"><span id="tabTxt"></span>نص</button>
+        <button data-tab="fonts"><span id="tabFonts"></span>خطوط</button>
+        <button data-tab="pro"><span id="tabPro"></span>خدمات</button>
+        <button data-tab="projects"><span id="tabProj"></span>مصنفاتي</button>
+      </div>
+      <div id="leftContent" class="side-content"></div>
+    </aside>
+
+    <!-- Canvas stage -->
+    <section id="stage">
+      <canvas id="cv"></canvas>
+      <div id="floatTools" class="hidden"></div>
+      <div id="stageHint">اسحب للانتقال · Ctrl+تمرير للتكبير · انقر عنصراً لتحريره · Ctrl+Z تراجع · Del حذف · Ctrl+D تكرار</div>
+      <div id="zoombar">
+        <button class="zbtn" data-action="zoom-out" title="تصغير" id="zZoomOut"></button>
+        <span class="zval" id="zoomVal2">100%</span>
+        <button class="zbtn" data-action="zoom-in" title="تكبير" id="zZoomIn"></button>
+        <button class="zbtn" data-action="zoom-fit" title="ملء" id="zZoomFit"></button>
+      </div>
+    </section>
+
+    <!-- Right panel -->
+    <aside id="right">
+      <div class="side-tabs">
+        <button data-rtab="props" class="active"><span id="tabProps"></span>الخصائص</button>
+        <button data-rtab="layers"><span id="tabLayers"></span>الطبقات</button>
+      </div>
+      <div id="rightContent" class="side-content"></div>
+    </aside>
+  </div>
+
+  <!-- Mobile bottom action bar (Canva Pro style) -->
+  <nav id="mobileBar">
+    <button class="mb-btn" id="mbLeft" data-panel="left"><span class="mb-ic"></span><span class="mb-tx">أدوات</span></button>
+    <button class="mb-btn" id="mbUndo" data-action="undo"><span class="mb-ic"></span><span class="mb-tx">تراجع</span></button>
+    <button class="mb-btn" id="mbRedo" data-action="redo"><span class="mb-ic"></span><span class="mb-tx">إعادة</span></button>
+    <button class="mb-btn mb-sep" data-panel="right"><span class="mb-ic"></span><span class="mb-tx">خصائص</span></button>
+    <button class="mb-btn mb-sep" data-action="zoom-fit"><span class="mb-ic"></span><span class="mb-tx">ملء</span></button>
+    <button class="mb-btn mb-sep" data-action="magic-resize"><span class="mb-ic"></span><span class="mb-tx">الحجم</span></button>
+    <button class="mb-btn mb-sep" data-action="brush-toggle"><span class="mb-ic"></span><span class="mb-tx">رسم</span></button>
+    <button class="mb-btn mb-sep" data-action="export-png"><span class="mb-ic"></span><span class="mb-tx">تصدير</span></button>
+    <button class="mb-btn mb-ai" data-action="ai-write"><span class="mb-ic"></span><span class="mb-tx">ذكاء</span></button>
+    <button class="mb-btn mb-primary" data-action="gen-toggle"><span class="mb-ic mb-ic-gold"></span><span class="mb-tx">ولّد</span></button>
+  </nav>
+</div>
+
+<!-- Freehand brush bar -->
+<div id="brushBar" class="brush-bar hidden">
+  <span class="brush-title">🖌️ رسم حر</span>
+  <button class="brush-dot" data-brush-color="#e53170" style="background:#e53170" title="وردي"></button>
+  <button class="brush-dot" data-brush-color="#ff8906" style="background:#ff8906" title="برتقالي"></button>
+  <button class="brush-dot" data-brush-color="#6d5ef0" style="background:#6d5ef0" title="بنفسجي"></button>
+  <button class="brush-dot" data-brush-color="#0f0e17" style="background:#0f0e17" title="أسود"></button>
+  <input type="color" id="brushColor" value="#e53170" title="لون مخصص">
+  <label class="brush-size">السمك <input type="range" id="brushSizeIn" min="2" max="60" value="14"> <b id="brushSizeVal">14</b></label>
+  <button class="btn" id="brushEraser">ممحاة</button>
+  <button class="btn btn-primary" id="brushDone">تم</button>
+</div>
+
+<!-- Mobile panel backdrop -->
+<div id="backdrop" class="backdrop hidden"></div>
+
+<div id="colorPop" class="color-pop hidden"></div>
+
+<!-- Help modal -->
+<div id="helpModal" class="modal hidden">
+  <div class="box">
+    <button class="btn btn-icon close-x" data-action="help-toggle" id="helpClose">✕</button>
+    <h3><span id="helpIcon"></span> اختصارات لوحة المفاتيح</h3>
+    <table>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">Z</span></td><td>تراجع</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">Y</span></td><td>إعادة</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">C</span> / <span class="kbd">V</span></td><td>نسخ / لصق</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">D</span></td><td>تكرار العنصر</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">A</span></td><td>تحديد الكل</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">G</span> / <span class="kbd">Shift+G</span></td><td>تجميع / فك التجميع</td></tr>
+      <tr><td><span class="kbd">Ctrl</span> <span class="kbd">S</span></td><td>تصدير PNG</td></tr>
+      <tr><td><span class="kbd">Del</span></td><td>حذف المحدد</td></tr>
+      <tr><td><span class="kbd">Shift</span> + سحب</td><td>تثبيت النسبة · تثبيت زوايا التدوير</td></tr>
+      <tr><td>نقر مزدوج على النص</td><td>تحرير النص مباشرة</td></tr>
+      <tr><td>مفتاح المسافة + سحب</td><td>تحريك اللوحة</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<!-- Custom size modal -->
+<div id="sizeModal" class="modal hidden">
+  <div class="box">
+    <button class="btn btn-icon close-x" data-action="size-close">✕</button>
+    <h3><span id="sizeIcon"></span> تغيير حجم الملف / تخصيص الحجم</h3>
+    <p class="size-note">اختر وحدة القياس وأدخل العرض والارتفاع. أدخل الطول والعرض يدوياً بالوحدة التي تريدها: <b>بيكسل</b> أو <b>إنش / بوصة</b> (نفس الوحدة) أو <b>سم</b>، أو اختر من الأحجام المقترحة. يتم التحويل تلقائياً حسب دقة الشاشة (DPI).</p>
+
+    <div class="unit-opts" id="sizeUnits">
+      <button class="unit-opt active" data-unit="px">بيكسل px</button>
+      <button class="unit-opt" data-unit="in">إنش / بوصة in</button>
+      <button class="unit-opt" data-unit="cm">سم cm</button>
+      <button class="unit-opt" data-unit="mm">ملم mm</button>
+    </div>
+
+    <div class="size-grid">
+      <div class="size-field">
+        <label>العرض</label>
+        <div class="in-row">
+          <input type="number" id="sizeW" min="1" value="1080">
+          <span class="size-u" id="sizeUW">px</span>
+        </div>
+      </div>
+      <div class="size-field">
+        <label>الارتفاع</label>
+        <div class="in-row">
+          <input type="number" id="sizeH" min="1" value="1080">
+          <span class="size-u" id="sizeUH">px</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="size-swap" id="sizeSwap" type="button" title="تبديل العرض والارتفاع">⇄ تبديل العرض ↔ الارتفاع</button>
+    <div class="size-live" id="sizeLive"></div>
+    <button class="size-lock" id="sizeLock" title="ربط / فصل نسبة العرض إلى الارتفاع"><span id="sizeLockIc"></span> نسبة العرض إلى الارتفاع موصولة</button>
+
+    <div class="size-field" style="margin-bottom:14px">
+      <label>دقة الشاشة DPI (لتحويل الإنش/السم إلى بيكسل)</label>
+      <select id="sizeDpi">
+        <option value="72">72 DPI — شاشة</option>
+        <option value="96" selected>96 DPI — شاشة قياسية</option>
+        <option value="150">150 DPI — طابعة</option>
+        <option value="300">300 DPI — طباعة عالية</option>
+      </select>
+    </div>
+
+    <div class="sec-title" style="margin:0 0 10px">طريقة تغيير الحجم</div>
+    <div class="resize-modes">
+      <label class="resize-mode"><input type="radio" name="resizeMode" value="scale" checked>
+        <span><b>تكبير التصميم كاملاً متناسقاً</b><small>تُكبَّر كل العناصر والخطوط مع الحجم الجديد</small></span></label>
+      <label class="resize-mode"><input type="radio" name="resizeMode" value="fit">
+        <span><b>ملاءمة ذكية</b><small>نسبة موحّدة دون تشويه + توسيط التصميم</small></span></label>
+      <label class="resize-mode"><input type="radio" name="resizeMode" value="canvas">
+        <span><b>تغيير حجم اللوحة فقط</b><small>تبقى العناصر كما هي دون تغيير</small></span></label>
+    </div>
+
+    <div class="sec-title" style="margin:0 0 10px">الأحجام المقترحة</div>
+    <div class="size-presets" id="sizePresets"></div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="flex:1" data-action="size-close">إلغاء</button>
+      <button class="btn btn-primary" style="flex:1.4" data-action="size-apply">تطبيق الحجم</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Assistant settings modal -->
+<div id="aiModal" class="modal hidden">
+  <div class="box">
+    <button class="btn btn-icon close-x" data-action="ai-close">✕</button>
+    <h3><span id="aiIcon"></span> إعدادات الذكاء الاصطناعي</h3>
+    <p class="size-note">اختر المزوّد الذكي وأدخل مفتاحه ليقوم الذكاء بفهم طلبك وكتابة الـ prompt الاحترافي للتصميم تلقائياً. المفتاح يُحفظ على جهازك فقط. يمكنك استخدام المحرك المحلي الذكي دون مفتاح.</p>
+
+    <div class="unit-opts" id="aiProviders">
+      <button class="unit-opt active" data-ai-provider="local">ذكاء محلي (Muse)</button>
+      <button class="unit-opt" data-ai-provider="openai">GPT — OpenAI</button>
+      <button class="unit-opt" data-ai-provider="gemini">Gemini — Google</button>
+    </div>
+
+    <div class="size-field" style="margin-bottom:14px">
+      <label>مفتاح OpenAI (GPT)</label>
+      <input type="password" id="aiOpenai" placeholder="sk-... (اختياري إذا اخترت GPT)">
+    </div>
+    <div class="size-field" style="margin-bottom:14px">
+      <label>مفتاح Google Gemini</label>
+      <input type="password" id="aiGemini" placeholder="AIza... (اختياري إذا اخترت Gemini)">
+    </div>
+
+    <p class="size-note">عند اختيار GPT أو Gemini، ادخل المفتاح واضغط حفظ. الذكاء سيكتب الـ prompt الاحترافي. المحرك المحلي يعمل دائماً دون مفتاح.</p>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="flex:1" data-action="ai-close">إلغاء</button>
+      <button class="btn btn-primary" style="flex:1.4" data-action="ai-save">حفظ الإعدادات</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets.js"></script>
+<script src="fonts.js"></script>
+<script src="pro-tools.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
