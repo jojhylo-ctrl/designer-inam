@@ -7798,6 +7798,7 @@ const ACTIONS = {
   'export-pdf': () => doExportPdf(),
   'export-share': () => doExport('png', false, true),
   'present-open': () => openPresentation(),
+  'present-options': () => openPresentOptions(),
   'video-maker': () => openVideoMaker(),
   'video-export': () => exportVideo(),
   'brush-toggle': () => toggleBrush(),
@@ -10431,7 +10432,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • استبدال ⇄</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • عرض تقديمي 🎬</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12139,16 +12140,24 @@ document.addEventListener('click', e => {
   }
 });
 
-/* ===== Round 27c: presentation slideshow + short video maker ===== */
+/* ===== Round 58: presentation slideshow (Canva-like) + short video maker ===== */
 const KEY_PRESENT = 'inam-present-settings';
-let _present = (() => { try { return { transition: 'fade', duration: 3, auto: true, ...JSON.parse(localStorage.getItem(KEY_PRESENT) || '{}') }; } catch { return { transition: 'fade', duration: 3, auto: true }; } })();
+let _present = (() => { try { return { transition: 'fade', duration: 5, auto: false, ...JSON.parse(localStorage.getItem(KEY_PRESENT) || '{}') }; } catch { return { transition: 'fade', duration: 5, auto: false }; } })();
 function savePresentSettings() { try { localStorage.setItem(KEY_PRESENT, JSON.stringify(_present)); } catch {} }
-let _pres = null; // {idx, playing, timer, raf, snaps:[]}
+let _pres = null; // {idx,playing,timer,raf,snaps,annots,draw,hidden,menu,startedAt,resize}
 function pageSnapshot(i, maxW) {
   const scale = Math.min(1, (maxW || 1080) / state.canvas.width);
   return renderToCanvas(state.pages[i].objects, scale);
 }
-function drawPresFrame(c, W, H, cur, prev, t, transition) {
+function presSlideDuration(i) {
+  const p = state.pages[i == null ? (_pres ? _pres.idx : state.pageIdx) : i] || {};
+  return Math.max(1, Math.min(30, +p.duration || +_present.duration || 5));
+}
+function presSlideTransition(i) {
+  const p = state.pages[i == null ? (_pres ? _pres.idx : state.pageIdx) : i] || {};
+  return p.transition || _present.transition || 'fade';
+}
+function drawPresFrame(c, W, H, cur, prev, t, transition, dir) {
   c.fillStyle = '#0b0618'; c.fillRect(0, 0, W, H);
   const fit = (img, dx, dy, sc, alpha) => {
     const s = Math.min(W / img.width, H / img.height) * (sc || 1);
@@ -12156,42 +12165,117 @@ function drawPresFrame(c, W, H, cur, prev, t, transition) {
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
     c.drawImage(img, (W - w) / 2 + (dx || 0), (H - h) / 2 + (dy || 0), w, h); c.restore();
   };
-  if (!prev || t >= 1) { fit(cur); return; }
+  if (!prev || t >= 1 || transition === 'none') { fit(cur); return; }
   const e = t * t * (3 - 2 * t); // smoothstep
-  if (transition === 'slide') { fit(prev, -W * e, 0); fit(cur, W * (1 - e), 0); }
+  const d = dir < 0 ? -1 : 1;
+  if (transition === 'slide') { fit(prev, -d * W * e, 0); fit(cur, d * W * (1 - e), 0); }
   else if (transition === 'zoom') { fit(prev, 0, 0, 1 + .25 * e, 1 - e); fit(cur, 0, 0, .8 + .2 * e, e); }
   else { fit(prev, 0, 0, 1, 1 - e); fit(cur, 0, 0, 1, e); }
 }
-function presGo(dir) {
+function presUpdateUI() {
   if (!_pres) return;
   const n = state.pages.length;
-  const next = Math.max(0, Math.min(n - 1, _pres.idx + dir));
-  if (next === _pres.idx) { if (dir > 0 && _pres.playing) presStop(); return; }
+  const cnt = $('#presCount'); if (cnt) cnt.textContent = (_pres.idx + 1) + ' / ' + n;
+  const play = $('#presPlay'); if (play) { play.textContent = _pres.playing ? '⏸' : '▶'; play.title = _pres.playing ? 'إيقاف التشغيل التلقائي' : 'بدء التشغيل التلقائي'; }
+  const autoBtn = $('#presMenuAuto');
+  if (autoBtn) autoBtn.innerHTML = (_pres.playing ? '⏸ إيقاف التشغيل التلقائي' : '▶ بدء التشغيل التلقائي') + '<span>' + presSlideDuration() + 'ث / شريحة</span>';
+  const drawBtn = $('#presMenuDraw');
+  if (drawBtn) drawBtn.innerHTML = (_pres.draw ? '✏️ إيقاف الرسم على الصفحة' : '✏️ الرسم على الصفحة') + '<span>' + (_pres.draw ? 'مفعّل' : '') + '</span>';
+  const hideBtn = $('#presMenuHide');
+  if (hideBtn) hideBtn.innerHTML = '🙈 إخفاء وحدات التحكم<span>اضغطي الشاشة للإظهار</span>';
+  const ov = $('#presOverlay');
+  if (ov) {
+    ov.classList.toggle('pres-controls-hidden', !!_pres.hidden);
+    ov.classList.toggle('pres-drawing', !!_pres.draw);
+  }
+  const menu = $('#presMenu'); if (menu) menu.classList.toggle('hidden', !_pres.menu);
+  const clear = $('#presDrawClear'); if (clear) clear.classList.toggle('hidden', !_pres.draw);
+  presProgress();
+}
+function presProgress() {
+  if (!_pres) return;
+  const n = Math.max(1, state.pages.length);
+  let frac = _pres.idx / n;
+  if (_pres.playing && _pres.startedAt) {
+    const el = (performance.now() - _pres.startedAt) / 1000;
+    frac = (_pres.idx + Math.min(1, el / presSlideDuration())) / n;
+  }
+  const fill = $('#presProgressFill'), knob = $('#presProgressKnob');
+  const pct = Math.max(0, Math.min(100, frac * 100));
+  if (fill) fill.style.width = pct + '%';
+  if (knob) knob.style.insetInlineStart = 'calc(' + pct + '% - 9px)';
+}
+function presDrawAnnotations() {
+  if (!_pres) return;
+  const dc = $('#presDrawCanvas'); if (!dc) return;
+  const c = dc.getContext('2d');
+  c.clearRect(0, 0, dc.width, dc.height);
+  const strokes = _pres.annots[_pres.idx] || [];
+  c.strokeStyle = '#e53170'; c.lineWidth = Math.max(3, dc.width / 320);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const st of strokes) {
+    if (!st.length) continue;
+    c.beginPath();
+    st.forEach((pt, i) => { const x = pt[0] * dc.width, y = pt[1] * dc.height; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    if (st.length === 1) c.lineTo(st[0][0] * dc.width + .1, st[0][1] * dc.height + .1);
+    c.stroke();
+  }
+}
+function presGo(dir, target) {
+  if (!_pres) return;
+  const n = state.pages.length;
+  const next = target != null ? Math.max(0, Math.min(n - 1, target)) : Math.max(0, Math.min(n - 1, _pres.idx + dir));
+  if (next === _pres.idx) { if (dir > 0 && target == null && _pres.playing) presStop(); presUpdateUI(); return; }
+  const realDir = next > _pres.idx ? 1 : -1;
   const prevSnap = _pres.snaps[_pres.idx];
   _pres.idx = next;
+  _pres.startedAt = performance.now();
   const curSnap = _pres.snaps[next] || (_pres.snaps[next] = pageSnapshot(next, 1440));
   const cvEl = $('#presCanvas'); if (!cvEl) return;
   const c = cvEl.getContext('2d');
-  const start = performance.now();
+  const trans = presSlideTransition(next);
   cancelAnimationFrame(_pres.raf);
-  const step = now => {
-    const t = Math.min(1, (now - start) / 600);
-    drawPresFrame(c, cvEl.width, cvEl.height, curSnap, prevSnap, t, _present.transition);
-    if (t < 1 && _pres) _pres.raf = requestAnimationFrame(step);
-  };
-  _pres.raf = requestAnimationFrame(step);
-  const cnt = $('#presCount'); if (cnt) cnt.textContent = (next + 1) + ' / ' + n;
+  if (trans === 'none' || !prevSnap) {
+    drawPresFrame(c, cvEl.width, cvEl.height, curSnap, null, 1, trans, realDir);
+  } else {
+    const start = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - start) / 600);
+      drawPresFrame(c, cvEl.width, cvEl.height, curSnap, prevSnap, t, trans, realDir);
+      if (t < 1 && _pres) _pres.raf = requestAnimationFrame(step);
+    };
+    _pres.raf = requestAnimationFrame(step);
+  }
+  presDrawAnnotations();
+  presUpdateUI();
   presSchedule();
 }
 function presSchedule() {
   if (!_pres) return;
   clearTimeout(_pres.timer);
-  if (_pres.playing && _present.auto) _pres.timer = setTimeout(() => presGo(1), Math.max(1, _present.duration) * 1000);
+  clearInterval(_pres.tick);
+  if (_pres.playing) {
+    _pres.startedAt = performance.now();
+    _pres.timer = setTimeout(() => presGo(1), presSlideDuration() * 1000);
+    _pres.tick = setInterval(presProgress, 120);
+  }
+  presProgress();
 }
-function presStop() { if (_pres) { _pres.playing = false; clearTimeout(_pres.timer); const b = $('#presPlay'); if (b) b.textContent = '▶️ تشغيل'; } }
+function presSetPlaying(on) {
+  if (!_pres) return;
+  _pres.playing = !!on;
+  _present.auto = !!on; savePresentSettings();
+  if (_pres.playing && _pres.idx >= state.pages.length - 1) {
+    _pres.idx = -1; presGo(1); // restart from first slide
+  } else presSchedule();
+  presUpdateUI();
+}
+function presStop() { if (_pres) { _pres.playing = false; clearTimeout(_pres.timer); clearInterval(_pres.tick); presUpdateUI(); } }
 function closePresentation() {
   if (!_pres) return;
-  clearTimeout(_pres.timer); cancelAnimationFrame(_pres.raf); _pres = null;
+  clearTimeout(_pres.timer); clearInterval(_pres.tick); cancelAnimationFrame(_pres.raf);
+  if (_pres.resize) removeEventListener('resize', _pres.resize);
+  _pres = null;
   $('#presOverlay')?.remove();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
@@ -12205,62 +12289,181 @@ function openPresentation() {
   const ov = document.createElement('div');
   ov.id = 'presOverlay';
   ov.innerHTML = `<canvas id="presCanvas"></canvas>
-    <button class="pres-side pres-side-prev" id="presPrevBig" aria-label="الشريحة السابقة">◀<span>السابق</span></button>
-    <button class="pres-side pres-side-next" id="presNextBig" aria-label="الشريحة التالية">▶<span>التالي</span></button>
-    <div class="pres-bar">
-      <button class="btn" id="presPrev">⏮ السابق</button>
-      <button class="btn btn-primary" id="presPlay">⏸ إيقاف</button>
-      <button class="btn" id="presNext">التالي ⏭</button>
+    <canvas id="presDrawCanvas"></canvas>
+    <button id="presClose" class="pres-close" aria-label="خروج من العرض">✕</button>
+    <button id="presDrawClear" class="pres-draw-clear hidden">🧹 مسح الرسم</button>
+    <div id="presMenu" class="pres-menu hidden" role="menu">
+      <button id="presMenuAuto" class="pres-menu-item"></button>
+      <button id="presMenuDraw" class="pres-menu-item"></button>
+      <button id="presMenuClear" class="pres-menu-item">🧹 مسح رسم هذه الشريحة</button>
+      <label class="pres-menu-item pres-menu-sel">🎬 الانتقال
+        <select id="presTrans"><option value="fade">تلاشي</option><option value="slide">انزلاق</option><option value="zoom">تكبير</option><option value="none">بدون</option></select></label>
+      <label class="pres-menu-item pres-menu-sel">⏱ توقيت الشريحة
+        <select id="presDur">${[2,3,5,8,10].map(d => `<option value="${d}">${d}ث</option>`).join('')}</select></label>
+      <button id="presMenuHide" class="pres-menu-item"></button>
+      <button id="presMenuExit" class="pres-menu-item">✕ خروج من العرض</button>
+    </div>
+    <div class="pres-pill" dir="ltr">
+      <button id="presMenuBtn" aria-label="قائمة العرض">•••</button>
+      <button id="presPrev" aria-label="الشريحة السابقة">‹</button>
       <span id="presCount" class="pres-count"></span>
-      <label class="pres-lab">الانتقال
-        <select id="presTrans">
-          <option value="fade">تلاشي</option><option value="slide">انزلاق</option><option value="zoom">تكبير</option>
-        </select></label>
-      <label class="pres-lab">كل
-        <select id="presDur">${[2,3,4,5,8].map(d => `<option value="${d}">${d} ثوانٍ</option>`).join('')}</select></label>
-      <button class="btn" id="presClose">✕ خروج</button>
-    </div>`;
+      <button id="presNext" aria-label="الشريحة التالية">›</button>
+      <button id="presPlay" aria-label="تشغيل تلقائي">▶</button>
+    </div>
+    <div id="presProgress" class="pres-progress" dir="ltr"><div id="presProgressFill"></div><div id="presProgressKnob"></div></div>`;
   document.body.appendChild(ov);
-  const cvEl = $('#presCanvas');
-  const resize = () => { cvEl.width = innerWidth; cvEl.height = innerHeight; };
+  const cvEl = $('#presCanvas'), dcEl = $('#presDrawCanvas');
+  _pres = { idx: Math.max(0, Math.min(state.pages.length - 1, state.pageIdx || 0)),
+    playing: !!_present.auto, timer: 0, tick: 0, raf: 0, snaps: [], annots: {},
+    draw: false, hidden: false, menu: false, startedAt: performance.now(), resize: null };
+  const resize = () => {
+    cvEl.width = innerWidth; cvEl.height = innerHeight;
+    dcEl.width = innerWidth; dcEl.height = innerHeight;
+    if (_pres) {
+      const snap = _pres.snaps[_pres.idx] || (_pres.snaps[_pres.idx] = pageSnapshot(_pres.idx, 1440));
+      drawPresFrame(cvEl.getContext('2d'), cvEl.width, cvEl.height, snap, null, 1, 'none');
+      presDrawAnnotations(); presProgress();
+    }
+  };
+  _pres.resize = resize;
   resize(); addEventListener('resize', resize);
-  _pres = { idx: state.pageIdx || 0, playing: true, timer: 0, raf: 0, snaps: [] };
-  _pres.snaps[_pres.idx] = pageSnapshot(_pres.idx, 1440);
-  drawPresFrame(cvEl.getContext('2d'), cvEl.width, cvEl.height, _pres.snaps[_pres.idx], null, 1, _present.transition);
-  $('#presCount').textContent = (_pres.idx + 1) + ' / ' + state.pages.length;
-  $('#presTrans').value = _present.transition;
-  $('#presDur').value = String(_present.duration);
-  $('#presTrans').addEventListener('change', e => { _present.transition = e.target.value; savePresentSettings(); });
-  $('#presDur').addEventListener('change', e => { _present.duration = +e.target.value; savePresentSettings(); presSchedule(); });
-  $('#presNext').addEventListener('click', () => presGo(1));
-  $('#presPrev').addEventListener('click', () => presGo(-1));
-  $('#presNextBig').addEventListener('click', e => { e.stopPropagation(); presGo(1); });
-  $('#presPrevBig').addEventListener('click', e => { e.stopPropagation(); presGo(-1); });
-  $('#presClose').addEventListener('click', closePresentation);
-  $('#presPlay').addEventListener('click', e => {
-    if (!_pres) return;
-    _pres.playing = !_pres.playing;
-    e.target.textContent = _pres.playing ? '⏸ إيقاف' : '▶️ تشغيل';
-    if (_pres.playing && _pres.idx >= state.pages.length - 1) { _pres.idx = 0; presGo(0); _pres.idx = -1; presGo(1); }
-    presSchedule();
+  $('#presTrans').value = presSlideTransition(_pres.idx);
+  $('#presDur').value = String([2,3,5,8,10].includes(presSlideDuration(_pres.idx)) ? presSlideDuration(_pres.idx) : 5);
+  $('#presTrans').addEventListener('change', e => {
+    const pg = state.pages[_pres.idx]; if (pg) pg.transition = e.target.value;
+    _present.transition = e.target.value; savePresentSettings(); saveLocal();
+    toast('🎬 انتقال هذه الشريحة: ' + e.target.selectedOptions[0].textContent, 'play', 3000);
   });
-  let tx0 = null;
-  cvEl.addEventListener('pointerdown', e => { tx0 = e.clientX; });
+  $('#presDur').addEventListener('change', e => {
+    const pg = state.pages[_pres.idx]; if (pg) pg.duration = +e.target.value;
+    _present.duration = +e.target.value; savePresentSettings(); saveLocal();
+    presSchedule(); presUpdateUI();
+  });
+  $('#presNext').addEventListener('click', e => { e.stopPropagation(); presGo(1); });
+  $('#presPrev').addEventListener('click', e => { e.stopPropagation(); presGo(-1); });
+  $('#presPlay').addEventListener('click', e => { e.stopPropagation(); presSetPlaying(!_pres.playing); });
+  $('#presClose').addEventListener('click', e => { e.stopPropagation(); closePresentation(); });
+  $('#presMenuBtn').addEventListener('click', e => { e.stopPropagation(); _pres.menu = !_pres.menu; presUpdateUI(); });
+  $('#presMenuAuto').addEventListener('click', () => { _pres.menu = false; presSetPlaying(!_pres.playing); });
+  $('#presMenuDraw').addEventListener('click', () => {
+    _pres.draw = !_pres.draw; _pres.menu = false;
+    if (_pres.draw) presStop();
+    presUpdateUI();
+    toast(_pres.draw ? '✏️ ارسمي على الشريحة بإصبعج — 🧹 للمسح' : '✏️ توقّف الرسم', 'pen', 3500);
+  });
+  const clearAnnot = () => { _pres.annots[_pres.idx] = []; presDrawAnnotations(); };
+  $('#presMenuClear').addEventListener('click', () => { clearAnnot(); _pres.menu = false; presUpdateUI(); });
+  $('#presDrawClear').addEventListener('click', e => { e.stopPropagation(); clearAnnot(); });
+  $('#presMenuHide').addEventListener('click', () => { _pres.hidden = true; _pres.menu = false; presUpdateUI(); });
+  $('#presMenuExit').addEventListener('click', closePresentation);
+  // progress bar seek
+  const seek = e => {
+    const r = $('#presProgress').getBoundingClientRect();
+    const frac = Math.max(0, Math.min(.999, (e.clientX - r.left) / r.width));
+    presGo(0, Math.floor(frac * state.pages.length));
+  };
+  $('#presProgress').addEventListener('pointerdown', e => { e.stopPropagation(); seek(e); });
+  // canvas: swipe / tap navigation, tap shows hidden controls
+  let tx0 = null, ty0 = null;
+  cvEl.addEventListener('pointerdown', e => { tx0 = e.clientX; ty0 = e.clientY; });
   cvEl.addEventListener('pointerup', e => {
-    if (tx0 == null) return;
-    const dx = e.clientX - tx0; tx0 = null;
-    if (Math.abs(dx) > 40) presGo(dx < 0 ? 1 : -1);
-    else presGo(e.clientX > innerWidth / 2 ? 1 : -1);
+    if (tx0 == null || !_pres) return;
+    const dx = e.clientX - tx0, dy = e.clientY - ty0; tx0 = null;
+    if (_pres.menu) { _pres.menu = false; presUpdateUI(); return; }
+    if (_pres.hidden) { _pres.hidden = false; presUpdateUI(); return; }
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) presGo(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) <= 12 && Math.abs(dy) <= 12) presGo(e.clientX > innerWidth / 2 ? 1 : -1);
   });
+  // annotation drawing
+  let drawing = null;
+  dcEl.addEventListener('pointerdown', e => {
+    if (!_pres || !_pres.draw) return;
+    e.preventDefault();
+    try { dcEl.setPointerCapture(e.pointerId); } catch {}
+    drawing = [[e.clientX / innerWidth, e.clientY / innerHeight]];
+    (_pres.annots[_pres.idx] = _pres.annots[_pres.idx] || []).push(drawing);
+    presDrawAnnotations();
+  });
+  dcEl.addEventListener('pointermove', e => {
+    if (!drawing || !_pres) return;
+    drawing.push([e.clientX / innerWidth, e.clientY / innerHeight]);
+    presDrawAnnotations();
+  });
+  const endDraw = () => { drawing = null; };
+  dcEl.addEventListener('pointerup', endDraw);
+  dcEl.addEventListener('pointercancel', endDraw);
   ov.requestFullscreen?.().catch(() => {});
+  presUpdateUI();
   presSchedule();
-  toast('🎬 العرض التقديمي — الأسهم الكبيرة ◀ ▶ أو اسحبي يمين ويسار للتنقل', 'play', 5000);
+  toast('🎬 العرض التقديمي — اسحبي أو اضغطي الأسهم، و••• للتشغيل التلقائي والرسم', 'play', 5000);
+}
+function openPresentOptions() {
+  const old = $('#presentOptionsModal'); if (old) old.remove();
+  const pg = state.pages[state.pageIdx] || {};
+  const m = document.createElement('div');
+  m.id = 'presentOptionsModal'; m.className = 'modal';
+  const transOpts = (cur, inherit) => (inherit ? `<option value="" ${!cur ? 'selected' : ''}>مثل العام</option>` : '') +
+    [['fade','تلاشي'],['slide','انزلاق'],['zoom','تكبير'],['none','بدون انتقال']]
+      .map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('');
+  const durOpts = (cur, inherit) => (inherit ? `<option value="" ${!cur ? 'selected' : ''}>مثل العام</option>` : '') +
+    [2,3,5,8,10].map(d => `<option value="${d}" ${+cur === d ? 'selected' : ''}>${d} ثوانٍ</option>`).join('');
+  m.innerHTML = `<div class="box" style="max-width:520px">
+    <button class="btn btn-icon close-x" data-po-close>✕</button>
+    <h3>🎬 خيارات العرض التقديمي</h3>
+    <p class="size-note">الانتقال والتوقيت العام لكل الشرائح، وتكدرين تخصّصين الشريحة الحالية (${(state.pageIdx || 0) + 1} / ${state.pages.length}) وحدها.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <label class="pres-lab" style="flex:1;color:inherit">🎬 الانتقال العام
+        <select id="poTrans" style="width:100%">${transOpts(_present.transition, false)}</select></label>
+      <label class="pres-lab" style="flex:1;color:inherit">⏱ التوقيت العام
+        <select id="poDur" style="width:100%">${durOpts(_present.duration, false)}</select></label>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:14px">
+      <input type="checkbox" id="poAuto" ${_present.auto ? 'checked' : ''} style="width:24px;height:24px">
+      ▶ بدء التشغيل التلقائي عند فتح العرض</label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <label class="pres-lab" style="flex:1;color:inherit">🎬 انتقال هذه الشريحة
+        <select id="poSlideTrans" style="width:100%">${transOpts(pg.transition, true)}</select></label>
+      <label class="pres-lab" style="flex:1;color:inherit">⏱ توقيت هذه الشريحة
+        <select id="poSlideDur" style="width:100%">${durOpts(pg.duration, true)}</select></label>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" style="flex:1" id="poApplyAll">تطبيق على كل الشرائح</button>
+      <button class="btn btn-primary" style="flex:1.2" id="poStart">▶ بدء العرض</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  const save = () => {
+    _present.transition = $('#poTrans').value;
+    _present.duration = +$('#poDur').value;
+    _present.auto = $('#poAuto').checked;
+    savePresentSettings();
+    const cur = state.pages[state.pageIdx];
+    if (cur) {
+      if ($('#poSlideTrans').value) cur.transition = $('#poSlideTrans').value; else delete cur.transition;
+      if ($('#poSlideDur').value) cur.duration = +$('#poSlideDur').value; else delete cur.duration;
+    }
+    saveLocal();
+  };
+  ['poTrans','poDur','poAuto','poSlideTrans','poSlideDur'].forEach(id =>
+    $('#' + id).addEventListener('change', save));
+  m.querySelector('[data-po-close]').addEventListener('click', () => { save(); m.remove(); });
+  $('#poApplyAll').addEventListener('click', () => {
+    save();
+    state.pages.forEach(p => { p.transition = _present.transition; p.duration = _present.duration; });
+    saveLocal();
+    toast('🎬 انطبق الانتقال والتوقيت على كل الشرائح', 'check', 4000);
+  });
+  $('#poStart').addEventListener('click', () => { save(); m.remove(); openPresentation(); });
 }
 document.addEventListener('keydown', e => {
   if (!_pres) return;
-  if (e.key === 'ArrowLeft' || e.key === ' ') presGo(1);
+  if (e.key === 'ArrowLeft' || e.key === ' ') { e.preventDefault(); presGo(1); }
   else if (e.key === 'ArrowRight') presGo(-1);
-  else if (e.key === 'Escape') closePresentation();
+  else if (e.key === 'Escape') {
+    if (_pres.menu) { _pres.menu = false; presUpdateUI(); }
+    else if (_pres.draw) { _pres.draw = false; presUpdateUI(); }
+    else if (_pres.hidden) { _pres.hidden = false; presUpdateUI(); }
+    else closePresentation();
+  }
 });
 
 /* ---------- short video maker ---------- */
@@ -12391,7 +12594,7 @@ function openVideoMaker() {
   $('#vmPresent').addEventListener('click', () => { if (buildVideoPages()) { m.remove(); openPresentation(); } });
   $('#vmExport').addEventListener('click', async () => { if (buildVideoPages()) { m.remove(); await exportVideo(); } });
 }
-window.__present = { openPresentation, closePresentation, presGo, get pres() { return _pres; },
+window.__present = { openPresentation, closePresentation, presGo, presSetPlaying, openPresentOptions, presSlideDuration, presSlideTransition, get pres() { return _pres; },
   openVideoMaker, buildVideoPages, exportVideo, videoRecorderSupported, _video, _present };
 
 /* زر الرجوع: إغلاق النوافذ/الألواح ثم الرئيسية، والخروج بضغطتين من الرئيسية */

@@ -1611,3 +1611,39 @@ body.page-hidden .bfly-sparkles{animation-play-state:paused}
 @media (max-width:380px){.font-grid{gap:7px}.font-card{padding:12px 4px 10px}}
 .home-fab{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .home-fab.dragging{cursor:grabbing;transform:scale(1.08);transition:none;opacity:.95}
+
+/* Round58: Canva-like presentation pill + progress + menu + annotation */
+#presDrawCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none;z-index:3}
+#presOverlay.pres-drawing #presDrawCanvas{pointer-events:auto}
+.pres-close{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;z-index:8;width:46px;height:46px;border-radius:14px;
+  border:1.5px solid rgba(245,215,110,.65);background:rgba(23,7,53,.78);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+.pres-pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom));z-index:8;
+  display:flex;align-items:center;gap:2px;padding:6px 10px;border-radius:999px;
+  background:rgba(18,18,24,.88);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .25s}
+.pres-pill button{min-width:48px;height:48px;border:none;background:none;color:#fff;font-size:26px;font-weight:800;cursor:pointer;border-radius:999px}
+.pres-pill button:active{background:rgba(245,215,110,.3)}
+#presMenuBtn{font-size:20px;letter-spacing:2px}
+#presPlay{font-size:19px;color:#f5d76e}
+.pres-pill .pres-count{color:#fff;font-size:17px;min-width:64px}
+.pres-progress{position:absolute;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));height:6px;z-index:8;
+  border-radius:999px;background:rgba(255,255,255,.28);cursor:pointer;transition:opacity .25s}
+#presProgressFill{height:100%;width:0;border-radius:999px;background:#f5d76e}
+#presProgressKnob{position:absolute;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;
+  background:#fff;border:2px solid #d4af37;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pres-menu{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(102px + env(safe-area-inset-bottom));z-index:9;
+  width:min(420px,92vw);padding:8px;border-radius:22px;background:rgba(18,18,24,.94);
+  border:1px solid rgba(245,215,110,.4);backdrop-filter:blur(10px);box-shadow:0 16px 44px rgba(0,0,0,.55)}
+.pres-menu-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;
+  padding:8px 14px;border:none;border-radius:14px;background:none;color:#fff;font-size:17px;font-weight:800;
+  cursor:pointer;text-align:start;font-family:inherit}
+.pres-menu-item:active{background:rgba(245,215,110,.22)}
+.pres-menu-item span{color:#f5d76e;font-size:14px;font-weight:700}
+.pres-menu-sel select{min-height:44px;border-radius:12px;font-size:16px;font-weight:800;padding:0 10px}
+.pres-draw-clear{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;z-index:8;min-height:46px;
+  padding:0 16px;border-radius:14px;border:1.5px solid rgba(245,215,110,.65);background:rgba(23,7,53,.85);
+  color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+#presOverlay.pres-controls-hidden .pres-pill,
+#presOverlay.pres-controls-hidden .pres-progress,
+#presOverlay.pres-controls-hidden .pres-close,
+#presOverlay.pres-controls-hidden .pres-menu{opacity:0;pointer-events:none}
