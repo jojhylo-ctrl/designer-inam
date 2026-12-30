@@ -5648,6 +5648,39 @@ const AR_SUBJECT = [
   [/ساعة|ساعه/, 'one clock'],
   [/قلم/, 'one pen'],
   [/كوب/, 'one cup'],
+  [/فيل/, 'one elephant'],
+  [/أسد|اسد/, 'one lion'],
+  [/نمر/, 'one tiger'],
+  [/زرافة|زرافه/, 'one giraffe'],
+  [/بطريق/, 'one penguin'],
+  [/بومة|بومه/, 'one owl'],
+  [/ذئب/, 'one wolf'],
+  [/ثعلب/, 'one fox'],
+  [/غزال/, 'one deer'],
+  [/سلحفاة|سلحفاه/, 'one turtle'],
+  [/دولفين/, 'one dolphin'],
+  [/حوت/, 'one whale'],
+  [/فرس النهر/, 'one hippopotamus'],
+  [/وحيد القرن/, 'one rhinoceros'],
+  [/جمل/, 'one camel'],
+  [/باندا/, 'one panda'],
+  [/كوالا/, 'one koala'],
+  [/تنين/, 'one dragon'],
+  [/روبوت/, 'one robot'],
+  [/صاروخ/, 'one rocket'],
+  [/دراجة|دراجه/, 'one bicycle'],
+  [/قطار/, 'one train'],
+  [/سفينة|سفينه|قارب/, 'one ship'],
+  [/قلعة|قلعه/, 'one castle'],
+  [/جسر/, 'one bridge'],
+  [/شلال/, 'one waterfall'],
+  [/بركان/, 'one volcano'],
+  [/كوكب/, 'one planet'],
+  [/موسيقى|غيتار|قيثارة/, 'one guitar'],
+  [/بيانو/, 'one piano'],
+  [/كاميرا/, 'one camera'],
+  [/هاتف|موبايل|جوال/, 'one smartphone'],
+  [/حاسوب|لابتوب|كمبيوتر/, 'one laptop computer'],
 ];
 const AR_MODIFIERS = [
   [/ثلاثية الأبعاد|ثلاثي الأبعاد|3d/i, '3D rendered, dimensional'],
@@ -5675,6 +5708,7 @@ const AR_MODIFIERS = [
 ];
 const PERSON_RE = /بنت|امرأة|امراه|نساء|رجل|رجال|شخص|أشخاص|اشخاص|إنسان|انسان|وجه|بورتريه|محجبة|محجبه|حجاب|طفل|طفلة|طفله|أطفال|اطفال|عروس|عريس|girl|woman|women|man|men|person|people|human|face|portrait|hijabi|child|children|bride|groom/i;
 const STICKER_RE = /ستيكر|ملصق|sticker/i;
+const TEXT_RE = /خط عربي|خطاط|كتابة|كتابه|نص مكتوب|حروف|أبجدية|ابجدية|calligraphy|typography|lettering|written text|with text|words/i;
 function enhanceSubject(raw) {
   const t = (raw || '').trim();
   const hits = AR_SUBJECT.filter(([re]) => re.test(t)).map(([, v]) => v);
@@ -5702,20 +5736,88 @@ function buildPrompt(raw) {
   if (mods.length) parts.push(mods.join(', '));
   parts.push('professional high-quality artwork, ultra detailed, sharp focus, balanced composition, beautiful lighting, rich harmonious colors, polished, high resolution');
   if (!wantsPerson) parts.push('no people, no human, no person, no girl, no woman, no man, no face, no portrait, no body, no character');
-  parts.push('no text, no watermark, no signature, no blurry, no distorted, no deformed, no low quality');
+  if (!TEXT_RE.test(t)) parts.push('no text, no letters, no words, no calligraphy, no typography');
+  parts.push('no watermark, no signature, no blurry, no distorted, no deformed, no low quality');
   parts.push('the image must show ' + subject + (isSticker ? ' as a sticker' : '') + ' and nothing else as the main subject');
   return parts.filter(Boolean).join(', ');
+}
+
+/* Round63: ترجمة ذكية عبر موديل المحادثة المجاني — أي موضوع، بأمانة،
+   وبدون أشخاص/خط ما لم يُطلبوا. عند الفشل نرجع لقاموس buildPrompt. */
+const CHAT_API63 = 'https://inam-community.designerinam.workers.dev/chat';
+function promptNegatives63(raw) {
+  const t = String(raw || '');
+  const neg = [];
+  if (!PERSON_RE.test(t)) neg.push('no people, no human, no person, no girl, no woman, no man, no face, no portrait, no body, no character');
+  if (!TEXT_RE.test(t)) neg.push('no text, no letters, no words, no calligraphy, no typography');
+  neg.push('no watermark, no signature, no blurry, no distorted, no deformed, no low quality');
+  return neg.join(', ');
+}
+function cleanSmartPrompt63(reply, raw) {
+  let p = String(reply || '').replace(/```[a-z]*|```/gi, '').replace(/^\s*(prompt|image prompt)\s*[:\-]\s*/i, '').trim();
+  p = p.replace(/^["'“”]+|["'“”]+$/g, '').replace(/\s+/g, ' ').trim();
+  if (p.length < 12) return null;
+  const arabic = (p.match(/[\u0600-\u06FF]/g) || []).length;
+  if (arabic > 8) return null; // لم يترجم فعلياً
+  if (!/[a-zA-Z]{3}/.test(p)) return null;
+  p = p.slice(0, 900);
+  const t = String(raw || '');
+  const extra = [];
+  if (STICKER_RE.test(t) && !/sticker/i.test(p)) extra.push('single die-cut sticker, exactly one subject, centered, whole subject fully visible, clean thick sticker outline, isolated on a plain white background, no scenery');
+  else if (STICKER_RE.test(t)) extra.push('exactly one subject, centered, whole subject fully visible, clean thick sticker outline, isolated on a plain white background, no scenery');
+  extra.push('only the requested subject, do not add any other main subject');
+  extra.push('professional high-quality artwork, ultra detailed, sharp focus, polished, high resolution');
+  extra.push(promptNegatives63(t));
+  return p.replace(/\.+$/, '') + ', ' + extra.join(', ');
+}
+async function smartPrompt(raw) {
+  const t = String(raw || '').trim();
+  const fallback = () => buildPrompt(t);
+  if (!t) return fallback();
+  const isArabic = /[\u0600-\u06FF]/.test(t);
+  if (!isArabic) return fallback(); // الإنجليزي يمر بقواعد الأمان المحلية
+  const cacheKey = 'inam-smartprompt63';
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}') || {}; } catch {}
+  if (cache[t]) { const c = cleanSmartPrompt63(cache[t], t); if (c) return c; }
+  const wantsPerson = PERSON_RE.test(t), wantsText = TEXT_RE.test(t), isSticker = STICKER_RE.test(t);
+  const instruction = [
+    'You are an expert image-prompt translator for an image generator.',
+    'Translate and expand the Arabic request below into ONE detailed English image-generation prompt (40-90 words).',
+    'Output ONLY the English prompt: no explanation, no markdown, no quotes, no Arabic.',
+    'Preserve faithfully: the exact subject (any subject at all — animal, object, place, food, vehicle, anything), count, colors, style, pose, setting and background the user asked for. Do not replace the subject with flowers, butterflies or calligraphy.',
+    wantsPerson ? 'The user DID ask for a person: include exactly that person as described.' : 'Do NOT add any people, girl, woman, man, face, portrait or character — the user did not ask for a person.',
+    wantsText ? 'The user DID ask for writing/text: include it as described.' : 'Do NOT add any text, letters, words, calligraphy or typography — the user did not ask for writing.',
+    isSticker ? 'It is a sticker: one single subject only, centered, whole subject fully visible, clean thick die-cut sticker outline, isolated on a plain white background (transparent is not possible), no scenery.' : 'Describe one clear main subject with a fitting simple setting only if the user implied one.',
+    'If the request is a long design idea, extract only the visual scene to draw; ignore headings, instructions and explanations.',
+    'Arabic request: ' + t.slice(0, 1200),
+  ].join('\n');
+  try {
+    const call = httpJson(CHAT_API63, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: { messages: [{ role: 'user', content: instruction }] } });
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('smartprompt_timeout')), 30000));
+    const res = await Promise.race([call, timeout]);
+    const reply = res && res.ok && res.data && res.data.ok ? res.data.reply : null;
+    const cleaned = cleanSmartPrompt63(reply, t);
+    if (!cleaned) return fallback();
+    try {
+      cache[t] = String(reply).slice(0, 900);
+      const keys = Object.keys(cache); while (keys.length > 40) delete cache[keys.shift()];
+      localStorage.setItem(cacheKey, JSON.stringify(cache));
+    } catch {}
+    return cleaned;
+  } catch { return fallback(); }
 }
 function refreshGenPreview() { /* Round54: لا معاينة prompt */ }
 function genOptionChanged() { /* Round54: لا خيارات */ }
 function genFreeFieldsHtml() { return ''; }
 function wireGenFreeFields() {}
 const GEN_STYLE_SUFFIX = { sana: ', detailed, vibrant, high quality', flux: ', detailed, vibrant, high quality, sharp focus' };
-function pollUrl(prompt, w, h, seed, model) {
+function pollUrl(prompt, w, h, seed, model, prepared) {
   /* الخادم المجاني بدون حساب يتيح موديلاً واحداً فعلياً؛ بقية الأسماء كانت تفشل.
      نوجّه كل اختيارات Inam المجانية للموديل العامل مع أسلوب مختلف لكل اختيار. */
   const suffix = GEN_STYLE_SUFFIX[model] || GEN_STYLE_SUFFIX.sana;
-  const full = buildPrompt(prompt) + suffix;
+  const full = (prepared || buildPrompt(prompt)) + suffix;
   const scale = Math.max(1, 1280 / Math.max(w, h));
   const W = Math.round(w * scale), H = Math.round(h * scale * 1.08);
   return `https://image.pollinations.ai/prompt/${encodeURIComponent(full)}?width=${W}&height=${H}&nologo=true&enhance=false&private=true&referrer=inam-designer&seed=${seed || uid()}&model=sana`;
@@ -5749,7 +5851,7 @@ function loadGenImage(url, timeout) {
 /* إنشاء صورة واحدة بالموديل المختار فعلياً، وسلسلة بدائل مختلفة مع أسباب واضحة.
    يرجع {url, modelUsed, requested} أو {error, errors[]} — لا يبتلع السبب أبداً. */
 /* Sana المجاني مع أسباب واضحة */
-async function genFreeChain(prompt, w, h, seed, requested) {
+async function genFreeChain(prompt, w, h, seed, requested, prepared) {
   const errors = [];
   for (let attempt = 0; attempt < 3; attempt++) {
     const wait = genWait();
@@ -5758,7 +5860,7 @@ async function genFreeChain(prompt, w, h, seed, requested) {
       await new Promise(r => setTimeout(r, wait));
     }
     markGenAttempt();
-    const r = await loadGenImage(pollUrl(prompt, w, h, seed, requested), 120000);
+    const r = await loadGenImage(pollUrl(prompt, w, h, seed, requested, prepared), 120000);
     if (r.img) return { url: r.url, modelUsed: 'sana', requested: requested || 'sana', errors };
     errors.push(genModelLabel('sana') + ': ' + (r.error || 'فشل التحميل'));
     setGenError('Sana', r.error || 'فشل التحميل');
@@ -5768,8 +5870,8 @@ async function genFreeChain(prompt, w, h, seed, requested) {
 }
 /* FLUX.1 Schnell مجاناً عبر Cloudflare Workers AI — بدون مفاتيح.
    عند انتهاء الحصة اليومية يرجع تلقائياً إلى Sana مع إشعار صريح. */
-async function genFlux(prompt, w, h, seed) {
-  const full = (buildPrompt(prompt) + GEN_STYLE_SUFFIX.flux).slice(0, 2048);
+async function genFlux(prompt, w, h, seed, prepared) {
+  const full = ((prepared || buildPrompt(prompt)) + GEN_STYLE_SUFFIX.flux).slice(0, 2048);
   let res;
   try {
     res = await httpJson(FLUX_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -5794,15 +5896,16 @@ async function genFlux(prompt, w, h, seed) {
 }
 async function genOneImage(prompt, w, h, seed, opts) {
   const model = (PRO.genState && PRO.genState.model) || 'flux';
+  const prepared = await smartPrompt(prompt); /* Round63: ترجمة أمينة قبل التوليد */
   if (model === 'flux') {
-    const r = await genFlux(prompt, w, h, seed);
+    const r = await genFlux(prompt, w, h, seed, prepared);
     if (r.url) return r;
     toast('⚠️ ' + r.error + ' — أكمّل بموديل Sana المجاني', 'sparkle', 7000);
-    const fb = await genFreeChain(prompt, w, h, seed, 'flux');
+    const fb = await genFreeChain(prompt, w, h, seed, 'flux', prepared);
     if (fb.url) fb.notice = 'انتهت حصة FLUX اليومية — أُنشئت الصورة بموديل Sana المجاني 🦋';
     return fb;
   }
-  return genFreeChain(prompt, w, h, seed, 'sana');
+  return genFreeChain(prompt, w, h, seed, 'sana', prepared);
 }
 const GEN_MIN_INTERVAL = 46000; // فاصل بين الطلبات المجانية
 let genLastTs = +(localStorage.getItem('inam-gen-last') || 0);
@@ -10928,7 +11031,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • محادثة بالمحرر 💬</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • توليد أذكى ✨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -14355,5 +14458,6 @@ document.addEventListener('click', e => {
 });
 window.__inam53 = { addPageSameBg53, openPagesOverview53, handleSwipe53, updatePageBar53, pageBackgroundObjs53, state,
   get TEMPLATES() { return TEMPLATES; } };
+window.__inam63 = { smartPrompt, cleanSmartPrompt63, promptNegatives63, buildPrompt };
 window.__inam54 = { renderGenBody, renderInamPage, chatSectionHtml, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
   get genState() { return PRO.genState; }, get gen() { return PRO.gen; }, state };
