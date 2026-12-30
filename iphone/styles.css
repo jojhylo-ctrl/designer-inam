@@ -1736,3 +1736,14 @@ html,body{overflow-x:clip;max-width:100vw}
 #floatTools .fbtn-text-edit{background:linear-gradient(135deg,#f5d76e,#d4af37);color:#3a2a00}
 #floatTools .fbtn-text-del{background:#ffe3e8;color:#c2183f;border:1.5px solid #f3a6b8}
 #floatTools .float-font-select{height:44px;max-width:150px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:#140826;font-weight:800;font-size:14px;padding:0 8px}
+
+/* round69: compact scrollable floating toolbar */
+#floatTools{max-width:calc(100vw - 12px);padding:3px;gap:2px;border-radius:12px;flex-wrap:nowrap!important;overflow:visible}
+#floatTools .float-scroll{display:flex;gap:2px;align-items:center;overflow-x:auto;overflow-y:hidden;max-width:calc(100vw - 86px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#floatTools .float-scroll::-webkit-scrollbar{display:none}
+#floatTools .float-arrow{flex:0 0 auto;width:26px;height:34px;border-radius:9px;background:#efe9ff;color:#4c1d95;font-size:20px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center}
+#floatTools .fbtn{width:34px!important;height:34px!important;flex:0 0 auto;border-radius:9px}
+#floatTools .fbtn .ic{width:17px;height:17px}
+#floatTools .fbtn-text-act{width:auto!important;height:34px!important;padding:0 8px!important;border-radius:9px;font-size:12px!important}
+#floatTools .float-font-label{flex:0 0 auto;font-size:11px;font-weight:900;color:#4c1d95;padding:0 2px}
+#floatTools .float-font-select{flex:0 0 auto;height:34px;width:82px;max-width:82px;border-radius:9px;font-size:12px;padding:0 4px}

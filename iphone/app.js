@@ -1528,7 +1528,7 @@ function renderNow() {
   try { pdfMaybeRenderCurrent(); } catch {}
   const r = cvRect();
   if (!r.width || !r.height) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3); /* round69 sharper display */
   const bw = Math.max(1, Math.round(r.width * dpr)), bh = Math.max(1, Math.round(r.height * dpr));
   if (bw !== _cvBackW || bh !== _cvBackH) { cv.width = bw; cv.height = bh; _cvBackW = bw; _cvBackH = bh; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5212,6 +5212,154 @@ const _newYearTpl53 = TC('newyear-2027','سنة جديدة 2027 ✨','دعوات
 TEMPLATES.unshift(_newYearTpl53, _cyberTpl53, _presTpl53);
 
 
+/* ===== Round 70: professional coloring + designer-grade template expansion ===== */
+for (let i = TEMPLATES.length - 1; i >= 0; i--) if (TEMPLATES[i].cat === 'رسوم تلوين') TEMPLATES.splice(i, 1);
+const _color70 = [
+  ['butterfly','تلوين فراشة مزخرفة 🦋'],['roses','تلوين باقة ورد 🌹'],['elephant','تلوين فيل لطيف 🐘'],
+  ['owl','تلوين بومة 🦉'],['mandala','تلوين ماندالا 🌀'],['ramadan','تلوين رمضان وفانوس 🌙'],
+  ['hijabi-princess','تلوين أميرة محجبة 👑'],['cat','تلوين قطة لطيفة 🐱'],['peacock','تلوين طاووس 🦚'],
+  ['sea-turtle','تلوين عالم البحر 🐢'],['cottage','تلوين بيت الحديقة 🏡'],['unicorn','تلوين يونيكورن 🦄'],
+  ['sunflower','تلوين عباد الشمس 🌻'],['eid-mosque','تلوين مسجد العيد 🕌'],
+  ['forest-animals','تلوين حيوانات الغابة 🦌'],['balloon','تلوين منطاد 🎈'],
+].map(([k, name]) => {
+  const g = (window.INAM_GALLERY || []).find(x => x.id === 'color70-' + k) || {};
+  const w = 1060, h = Math.round(w * (g.h || 1250) / (g.w || 1000));
+  const o = _img('color70-' + k, name, (1240 - w) / 2, 215, w, Math.min(h, 1325));
+  o.fit = 'contain';
+  return TC('color70-' + k, name, 'رسوم تلوين', 1240, 1754, _bgS('#ffffff'), [
+    ..._fr(1240, 1754, 42, '#2b1055'),
+    _H(name, 170, 78, 900, 72, '#2b1055'), o,
+    _B('الاسم: ..............................    التاريخ: ....................', 220, 1605, 800, 42, '#555555'),
+    _B('Designer Inam 🦋', 420, 1675, 400, 32, '#b8860b'),
+  ]);
+});
+const _pro70 = [
+TC('p70-bizcard','بطاقة أعمال فاخرة 💼','أعمال وبطاقات',1050,600,_bgG('#1b0738','#4a0e2e',140),[
+  _art('gnature-2',60,60,210),..._fr(1050,600,26),
+  _H('اسمك هنا',330,95,620,82,'#f5d76e'),_B('المسمى الوظيفي • Designer',330,205,620,40,'#e9d5ff'),
+  _gline(430,285,420),
+  _B('📞 07XX XXX XXXX\n✉️ your@email.com\n📷 @username',330,330,620,38,'#ffffff',{lh:1.7})]),
+TC('p70-flyer','فلاير خدمات تصميم ✨','أعمال وبطاقات',1240,1754,_bgG('#2b1055','#7c3aed',150),[
+  _bgImg('bg-notebook',1240,1754),_art('business-1',820,90,320),
+  _H('خدمات تصميم\nاحترافية',120,260,820,118,'#ffffff'),
+  _B('تطبيقات • مواقع • كراسات • فيديوهات\nهويات بصرية وسوشيال ميديا',120,560,900,50,'#f3e8ff',{lh:1.8}),
+  ..._pillTx(330,900,580,'اطلب تصميمك الآن ✨',_gr('#ff8906','#e53170'),'#ffffff',46),
+  _B('📞 07XX XXX XXXX   📷 @2ask4',220,1180,800,46,'#f5d76e'),
+  _B('Designer Inam 🦋',370,1520,500,44,'#ffffff')]),
+TC('p70-logo','شعار أنيق ذهبي 👑','أعمال وبطاقات',1080,1080,_bgG('#12071f','#3b1155',150),[
+  _art('gframe-1',290,60,500),_art('gnature-2',415,210,250),
+  _H('اسم العلامة',190,640,700,96,'#f5d76e'),
+  _B('شعارك المختصر هنا',290,790,500,42,'#e9d5ff')]),
+TC('p70-invoice','فاتورة / قائمة أسعار 🧾','أعمال وبطاقات',1240,1754,_bgS('#fffaf2'),[
+  ..._fr(1240,1754,44),_art('business-2',90,80,190),
+  _H('فاتورة',370,110,500,96,'#2b1055'),
+  _B('الاسم: ..............................    التاريخ: ....................',170,300,900,42,'#555555',{align:'right'}),
+  _tbl46([['الخدمة','السعر'],['تصميم منشور','......'],['تصميم كراسة','......'],['تصميم فيديو','......'],['المجموع','......']],150,430,940,620,'#7c3aed',46),
+  _B('شكراً لتعاملكم معنا 🦋\nللطلب: @2ask4',270,1250,700,46,'#7c3aed',{lh:1.8})]),
+TC('p70-sale','منشور تخفيضات 🔥','سوشيال ميديا',1080,1350,_bgG('#7c2d12','#e53170',145),[
+  _art('gglitter-2',-60,-40,420,{op:.85}),_art('business-11',700,80,300),
+  _H('تخفيضات\nكبرى',140,300,800,150,'#ffffff'),
+  _sh('ellipse',340,720,400,400,_gr('#f5d76e','#ff8906'),{shadow:_soft}),
+  _tx('50%',390,845,300,130,'#2b1055',{w:900}),
+  _B('لفترة محدودة • اطلب الآن',240,1180,600,48,'#ffffff')]),
+TC('p70-product','إطلاق منتج جديد 🛍️','سوشيال ميديا',1080,1350,_bgS('#fff7ed'),[
+  _sh('ellipse',480,180,760,760,_gr('#ffe3ec','#f5d76e')),
+  _art('women-1',480,300,480),_art('roses-1',60,820,300),
+  ..._pillTx(90,110,360,'جديد ✨',_gr('#ff8906','#e53170'),'#ffffff',44),
+  _H('اسم المنتج',90,300,520,92,'#2b1055'),
+  _B('وصف قصير يبرز\nأجمل ما فيه',90,470,480,46,'#7c3aed',{lh:1.7}),
+  _B('السعر: ......    اطلب الآن 📩',140,1160,800,50,'#e53170')]),
+TC('p70-tips','منشور نصائح 💡','سوشيال ميديا',1080,1350,_bgG('#0f0e17','#2b1055',150),[
+  _art('ideas-1',760,60,260),_H('٣ نصائح ذهبية',140,120,800,96,'#f5d76e'),
+  ...[['١','النصيحة الأولى هنا'],['٢','النصيحة الثانية هنا'],['٣','النصيحة الثالثة هنا']].flatMap((t,i)=>[
+    _sh('rrect',110,330+i*280,860,220,'rgba(255,255,255,.94)',{rad:36,shadow:_soft}),
+    _sh('ellipse',830,375+i*280,120,120,_gr('#ff8906','#e53170')),
+    _tx(t[0],830,400+i*280,120,64,'#ffffff',{w:900}),
+    _B(t[1],160,405+i*280,620,52,'#2b1055')]),
+  _B('@2ask4 • Designer Inam',290,1220,500,38,'#cbb8ff')]),
+TC('p70-review','آراء عملائنا ⭐','سوشيال ميديا',1080,1080,_bgS('#fffaf2'),[
+  _art('roses-1',40,40,240),_art('roses-2',800,40,240),_H('آراء عملائنا',240,150,600,84,'#2b1055'),
+  _tx('★★★★★',290,300,500,76,'#d4af37',{w:900}),
+  _B('«اكتب رأي العميل هنا،\nتجربة جميلة تستحق المشاركة»',190,470,700,54,'#555555',{lh:1.8}),
+  _B('— اسم العميلة',340,760,400,44,'#e53170')]),
+TC('p70-story-sale','ستوري عرض خاص 🎁','ستوري وريلز',1080,1920,_bgG('#2b1055','#e53170',160),[
+  _art('gglitter-6',620,80,420,{op:.9}),_art('women-2',240,560,600),
+  _H('عرض خاص\nاليوم فقط',140,180,800,120,'#ffffff'),
+  ..._pillTx(290,1330,500,'خصم 50% 🔥',_gr('#f5d76e','#ff8906'),'#2b1055',54),
+  _B('اسحب للأعلى للطلب 📩\n@2ask4',240,1560,600,48,'#ffffff',{lh:1.8})]),
+TC('p70-yt-thumb','صورة مصغرة يوتيوب ▶️','يوتيوب',1280,720,_bgG('#12071f','#7c3aed',140),[
+  _art('social-3',880,120,340),_art('gglitter-2',-40,420,300,{op:.8}),
+  _H('عنوان الفيديو\nالمشوّق هنا!',70,150,780,104,'#ffffff'),
+  ..._pillTx(90,520,420,'شاهد الآن ▶️',_gr('#e53170','#ff8906'),'#ffffff',44)]),
+TC('p70-yt-banner','بانر قناة يوتيوب 🎬','يوتيوب',2048,1152,_bgG('#1b0738','#4a0e2e',140),[
+  _art('gnature-2',160,300,420),_art('roses-2',1520,620,420),
+  _H('اسم القناة',574,360,900,150,'#f5d76e'),
+  _B('تصميم • إبداع • محتوى جديد كل أسبوع',574,580,900,54,'#e9d5ff')]),
+TC('p70-baby','مولود جديد 👶','دعوات ومناسبات',1080,1350,_bgS('#fff5f7'),[
+  _art('roses-3',390,60,300),_art('bfly-1',90,180,220),_art('bfly-2',770,180,220),
+  _H('أهلاً بالمولود',190,430,700,96,'#be185d'),
+  _B('اسم المولود\nالتاريخ: ....................\nبارك الله لكم فيه 🤍',240,620,600,52,'#555555',{lh:1.9})]),
+TC('p70-birthday','عيد ميلاد سعيد 🎂','دعوات ومناسبات',1080,1350,_bgG('#7c3aed','#e53170',150),[
+  _art('anim-1',290,420,500),_art('gglitter-1',60,60,300,{op:.9}),_art('gglitter-3',720,60,300,{op:.9}),
+  _H('عيد ميلاد سعيد',140,150,800,104,'#ffffff'),
+  _B('اسم صاحب عيد الميلاد\nالعمر: ......    التاريخ: ....................',190,1020,700,52,'#ffffff',{lh:1.9})]),
+TC('p70-bookmark-gold','فاصل كتاب ذهبي 🔖','فواصل كتب',600,1800,_bgG('#1b0738','#4a0e2e',160),[
+  _art('gnature-2',110,140,380),..._fr(600,1800,30),
+  _H('اقرأ\nواستمتع',100,700,400,92,'#f5d76e'),
+  _B('Designer Inam 🦋',100,1500,400,38,'#e9d5ff')]),
+TC('p70-bookmark-rose','فاصل كتاب ورد 🌹','فواصل كتب',600,1800,_bgS('#fff5f7'),[
+  _art('roses-3',60,120,480),..._fr(600,1800,30,'#e53170'),
+  _H('كتابي\nرفيقي',100,760,400,92,'#be185d'),
+  _B('الاسم: ....................',80,1500,440,40,'#555555')]),
+TC('p70-slide-title','شريحة عنوان عرض 🎬','عروض تقديمية',1920,1080,_bgG('#12071f','#3b1155',145),[
+  _art('gframe-2',1260,140,520),_art('gnature-2',1400,300,240),
+  _H('عنوان العرض',160,300,1000,140,'#f5d76e'),
+  _B('اسم المقدّمة • المادة • الصف',160,540,1000,54,'#e9d5ff')]),
+TC('p70-slide-content','شريحة محتوى 📝','عروض تقديمية',1920,1080,_bgS('#fffaf2'),[
+  _art('roses-4',1560,60,300),..._fr(1920,1080,40),
+  _H('عنوان الشريحة',160,110,1100,96,'#2b1055'),
+  _B('• النقطة الأولى هنا\n• النقطة الثانية هنا\n• النقطة الثالثة هنا\n• النقطة الرابعة هنا',220,320,1300,58,'#333333',{align:'right',lh:2})]),
+TC('p70-slide-chart','شريحة أرقام وإنجازات 📊','عروض تقديمية',1920,1080,_bgG('#0f0e17','#2b1055',150),[
+  _H('إنجازاتنا بالأرقام',460,110,1000,96,'#f5d76e'),
+  ...[['+100','مشروع'],['50','عميلة'],['98%','رضا العملاء']].flatMap((t,i)=>[
+    _sh('rrect',180+i*560,380,480,380,'rgba(255,255,255,.95)',{rad:44,shadow:_soft}),
+    _tx(t[0],180+i*560,470,480,110,'#e53170',{w:900}),
+    _B(t[1],180+i*560,630,480,50,'#2b1055')])]),
+TC('p70-salon','صالون تجميل 💅','مطاعم وخدمات',1080,1350,_bgS('#fff5f7'),[
+  _art('women-3',440,120,560),_art('roses-5',60,900,320),
+  _H('صالون\nالجمال',90,220,500,110,'#be185d'),
+  _B('شعر • مكياج • أظافر • عناية بالبشرة',140,760,800,48,'#7c3aed'),
+  ..._pillTx(290,1080,500,'احجزي موعدك 📩',_gr('#e53170','#ff8906'),'#ffffff',46)]),
+TC('p70-restaurant','عرض مطعم 🍽️','مطاعم وخدمات',1080,1350,_bgG('#431407','#b45309',150),[
+  _art('business-4',290,380,500),
+  _H('عرض اليوم',240,140,600,110,'#f5d76e'),
+  _B('اسم الطبق الشهي\nالسعر: ...... فقط',190,950,700,56,'#ffffff',{lh:1.8}),
+  _B('للطلب: 07XX XXX XXXX 📞',240,1200,600,46,'#fde68a')]),
+TC('p70-fitness','تمرين اليوم 💪','مطاعم وخدمات',1080,1350,_bgG('#052e16','#15803d',150),[
+  _art('anim-12',290,420,500),
+  _H('تمرين اليوم',240,150,600,104,'#ffffff'),
+  _B('• تمرين أول: ......\n• تمرين ثانٍ: ......\n• تمرين ثالث: ......',240,960,600,50,'#dcfce7',{align:'right',lh:1.9})]),
+TC('p70-realestate','عقار للبيع 🏠','مطاعم وخدمات',1080,1350,_bgS('#eff6ff'),[
+  _art('flat-13',290,260,500),
+  ..._pillTx(90,100,380,'للبيع 🏠',_gr('#2563eb','#06b6d4'),'#ffffff',46),
+  _H('بيت أحلامك',190,900,700,92,'#1e3a8a'),
+  _B('الموقع: ....................    السعر: ....................\nللاستفسار: 07XX XXX XXXX',140,1060,800,46,'#333333',{lh:1.8})]),
+TC('p70-worksheet-math','ورقة عمل رياضيات ➕','أطفال وحروف',1240,1754,_bgS('#ffffff'),[
+  _art('school-1',90,70,220),_art('gschool-1',930,70,220),..._fr(1240,1754,42,'#2563eb'),
+  _H('ورقة عمل رياضيات',270,110,700,84,'#1e3a8a'),
+  _B('الاسم: ..............................    الصف: ....................',220,300,800,44,'#555555'),
+  _B('٣ + ٥ = ......        ٧ + ٢ = ......\n٩ - ٤ = ......        ٦ + ٦ = ......\n٨ - ٣ = ......        ٤ + ٤ = ......\n١٠ - ٥ = ......      ٢ + ٩ = ......',220,520,800,64,'#111111',{lh:2.4}),
+  _B('أحسنت يا بطل ⭐',370,1450,500,52,'#d97706')]),
+TC('p70-worksheet-arabic','ورقة عمل لغة عربية ✍️','أطفال وحروف',1240,1754,_bgS('#fffaf2'),[
+  _art('school-2',90,70,220),_art('hijabi-1',930,70,220),..._fr(1240,1754,42,'#be185d'),
+  _H('ورقة عمل لغة عربية',270,110,700,84,'#831843'),
+  _B('الاسم: ..............................    الصف: ....................',220,300,800,44,'#555555'),
+  _B('اكتب الحرف الناقص:\nبـ ...... ب        تـ ...... ح\nشـ ...... س        قـ ...... ر\n\nكوّن كلمة من الحروف:\nم ـ د ـ ر ـ س ـ ة = ....................',220,500,800,58,'#111111',{lh:2.1}),
+  _B('رائع يا مبدعة 🌸',370,1500,500,52,'#be185d')]),
+];
+TEMPLATES.push(..._color70, ..._pro70);
+
+
 const DESIGNER_CAT = '👑 قوالب المصممة';
 const TEMPLATE_CATEGORIES = ['الكل', DESIGNER_CAT, ...new Set(TEMPLATES.map(t => t.cat || 'عام'))];
 function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0); } catch { return 0; } }
@@ -7735,7 +7883,7 @@ function renderFloat() {
       f.classList.remove('hidden');
       const _fonts68 = (window.INAM_FONT_LIST || []);
       const _fontSel68 = (o.type === 'text' && !o.locked && _fonts68.length)
-        ? `<select class="float-font-select" data-float-font title="خطوط النص" aria-label="خطوط النص">${_fonts68.map(ff => `<option value="${ff.family}" ${ff.family === o.fontFamily ? 'selected' : ''} style="font-family:'${ff.family}'">${ff.label || ff.family}</option>`).join('')}</select>` : '';
+        ? `<span class="float-font-label">خطوط</span><select class="float-font-select" data-float-font title="خطوط النص" aria-label="خطوط النص">${_fonts68.map(ff => `<option value="${ff.family}" ${ff.family === o.fontFamily ? 'selected' : ''} style="font-family:'${ff.family}'">${ff.label || ff.family}</option>`).join('')}</select>` : '';
       f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 : ''}
         ${o.type === 'group' ? `<button class="fbtn" data-action="ungroup" title="فك التجميع">${icon('group')}</button>` : ''}
         <button class="fbtn" data-action="copy" title="نسخ">${icon('copy')}</button>
@@ -7749,6 +7897,15 @@ function renderFloat() {
   } else {
     f.classList.add('hidden');
     f.innerHTML = '';
+  }
+  /* round69: compact scrollable toolbar with visible < > arrows */
+  if (!f.classList.contains('hidden') && f.innerHTML && !f.querySelector('.float-scroll')) {
+    f.innerHTML = '<button class="float-arrow" data-float-scroll="-1" title="تمرير" aria-label="تمرير لليسار">‹</button><div class="float-scroll">' + f.innerHTML + '</div><button class="float-arrow" data-float-scroll="1" title="تمرير" aria-label="تمرير لليمين">›</button>';
+    f.querySelectorAll('[data-float-scroll]').forEach(b => b.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const sc = f.querySelector('.float-scroll');
+      if (sc) sc.scrollBy({ left: Number(b.dataset.floatScroll) * 140, behavior: 'smooth' });
+    }));
   }
 }
 
@@ -10256,7 +10413,7 @@ function pdfTextObjects(tc, viewport, scaleX, scaleY, sampleBg) {
    image is evicted back to a placeholder. */
 const PDF_MAX_PAGES = 200;
 const PDF_MAX_BYTES = 200 * 1024 * 1024;
-const PDF_CACHE_MAX = 8; /* round68: fewer, sharper pages in memory */
+const PDF_CACHE_MAX = 6; /* round69: fewer, sharper pages in memory */
 const PDF_PLACEHOLDER_SRC = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 let pdfSession = null;      // { doc, total, count, cw, ch, longEdge, textEditable, meta:Map, cache:Map, inflight:Map }
 let pdfImporting = false;
@@ -10265,7 +10422,7 @@ document.addEventListener('click', e => {
   if (e.target && e.target.id === 'pdfCancelBtn') pdfCancelRequested = true;
 });
 function pdfRenderLongEdge(count) {
-  return count <= 30 ? 2600 : count <= 80 ? 2200 : count <= 140 ? 1900 : 1600; /* round68 hi-res */
+  return count <= 30 ? 3200 : count <= 80 ? 2600 : count <= 140 ? 2200 : 1900; /* round69 hi-res */
 }
 function pdfStripPages(pages) {
   /* Never serialize rendered PDF page images (history/autosave/projects):
@@ -10324,7 +10481,7 @@ async function ensurePdfPageRendered(pageIndex) {
       pg = await sess.doc.getPage(num);
       if (pdfSession !== sess) return false;
       const vpPt = pg.getViewport({ scale: 1 });
-      const renderScale = clamp(sess.longEdge / Math.max(vpPt.width, vpPt.height), .4, 4.5);
+      const renderScale = clamp(sess.longEdge / Math.max(vpPt.width, vpPt.height), .4, 6);
       const vp = pg.getViewport({ scale: renderScale });
       const c = document.createElement('canvas');
       c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -10333,7 +10490,7 @@ async function ensurePdfPageRendered(pageIndex) {
       cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
       await pg.render({ canvasContext: cx, viewport: vp, intent: 'print' }).promise;
       if (pdfSession !== sess) return false;
-      const src = c.toDataURL('image/jpeg', sess.count > 80 ? .92 : .95);
+      const src = c.toDataURL('image/jpeg', sess.count > 80 ? .94 : .97); /* round69 */
       sess.cache.set(num, { src });
       pdfSetSrcEverywhere(num, src);
       /* correct the fit geometry if the placeholder used estimated size
@@ -10465,7 +10622,7 @@ async function importPdfFile(file) {
     const first = await pdf.getPage(1);
     const vp1 = first.getViewport({ scale: 1 });
     /* canvas size from first page aspect; slightly smaller for big files */
-    const canvasLong = count <= 30 ? 2480 : count <= 80 ? 2100 : 1754; /* round68 A4-grade canvas */
+    const canvasLong = count <= 30 ? 2800 : count <= 80 ? 2480 : 2100; /* round69 above A4 canvas */
     const cScale = canvasLong / Math.max(vp1.width, vp1.height);
     const cw = Math.max(200, Math.round(vp1.width * cScale));
     const ch = Math.max(200, Math.round(vp1.height * cScale));
@@ -11085,7 +11242,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • PDF واضح 📄</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • أزرار صغيرة 📄</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
