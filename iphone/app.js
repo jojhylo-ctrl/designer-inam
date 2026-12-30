@@ -5307,8 +5307,7 @@ const PRO = {
   copied: [],
   words: [],
   gen: [],
-  genState: { prompt: '', style: 'مائي', ratio: 'غلاف كتاب', model: 'flux', lighting: 'ناعم', layout: 'عادي', palette: 'ذهبي أبيض', quality: 'احترافي', count: 4,
-    customStyle: '', customColors: '', customLayout: '', negative: '', customW: 1080, customH: 1350, promptOverride: '' },
+  genState: { prompt: '', model: 'flux' }, /* Round54: وصف + موديل فقط؛ الجودة احترافية ثابتة داخلياً والعدد 1 والحجم بنسبة الصفحة */
 };
 
 /* =====================================================================
@@ -5435,28 +5434,11 @@ function toggleGenPanel() {
   }
 }
 
-/* ---------- Inam يكتب الـ prompt وينشئ التصميم ---------- */
+/* Round54: لا يُعرض أي prompt إنجليزي ولا يُكتب فوق وصف المستخدم أبداً */
 async function aiWrite() {
   const ta = $('#genPrompt');
-  const request = (ta && ta.value) || PRO.genState.prompt;
-  if (!request || request.trim().length < 3) { toast('اكتب ما تريده أولاً ليفهمه الذكاء', 'x'); return; }
-  const st = $('#genStatusTxt');
-  const badge = $('#apiBadge');
-  if (st) st.textContent = 'الذكاء يفكر ويكتب الـ prompt...';
-  badge.className = 'api-badge busy'; $('#apiBadgeTxt').textContent = 'ذكاء اصطناعي';
-  try {
-    const prompt = await aiWritePrompt(request);
-    PRO.genState.prompt = prompt;
-    if (ta) ta.value = prompt;
-    if (st) st.textContent = 'تم كتابة الـ prompt الاحترافي بواسطة الذكاء — اضغط Inam';
-    toast('كتب الذكاء الـ prompt الاحترافي', 'sparkle');
-    // عرض الـ prompt الناتج
-    const results = $('#genResults');
-    if (results) results.innerHTML = `<div class="ai-out"><div class="ai-out-label">${icon('sparkle', 'ic-sm')} الـ prompt الذي كتبه الذكاء:</div><div class="ai-out-text">${escapeHtml(prompt)}</div><button class="btn btn-primary" data-action="ai-gen" style="margin-top:10px;width:100%">${icon('image', 'ic-sm')} Inam — أنشئ بالـ prompt الذكي</button></div>`;
-  } catch (e) {
-    toast('تعذّر الذكاء: ' + e.message, 'x');
-    if (st) st.textContent = 'اكتب الوصف واضغط Inam';
-  }
+  if (ta) PRO.genState.prompt = ta.value;
+  return generateGallery(PRO.genState.prompt);
 }
 async function aiCopy() {
   const ta = $('#genPrompt');
@@ -5474,7 +5456,7 @@ async function aiCopy() {
     toast('كتب الذكاء نصوص التصميم', 'sparkle');
   } catch (e) {
     toast('تعذّر الذكاء: ' + e.message, 'x');
-    if (st) st.textContent = 'اكتب الوصف واضغط Inam';
+    if (st) st.textContent = 'اكتبي الوصف واضغطي إنشاء';
   }
 }
 
@@ -5594,16 +5576,11 @@ const GEN_LAYOUT_KW = {
   'بدون تحديد': '',
 };
 function genSize() {
-  const s = PRO.genState;
-  if (s.ratio === 'مخصص ✏️') {
-    const w = clamp(Math.round(+s.customW || 1080), 256, 2048), h = clamp(Math.round(+s.customH || 1350), 256, 2048);
-    return [w, h];
-  }
-  if (s.ratio === 'بدون تحديد') { // حجم تصميمك الحالي
-    const sc = 1280 / Math.max(state.canvas.width, state.canvas.height);
-    return [Math.round(state.canvas.width * sc), Math.round(state.canvas.height * sc)];
-  }
-  return GEN_RATIO[s.ratio] || GEN_RATIO['غلاف كتاب'];
+  /* Round54: الحجم تلقائياً بنسبة الصفحة الحالية، أطول ضلع 1280 */
+  const cw = Math.max(1, (state.canvas && state.canvas.width) || 1080);
+  const ch = Math.max(1, (state.canvas && state.canvas.height) || 1080);
+  const sc = 1280 / Math.max(cw, ch);
+  return [Math.max(256, Math.round(cw * sc)), Math.max(256, Math.round(ch * sc))];
 }
 const GEN_QUALITY = 'masterpiece, best quality, ultra detailed, professional composition, high resolution, sharp, polished, 4k';
 const GEN_NEG = 'low quality, blurry, distorted, deformed, ugly, messy, text, watermark, signature, jpeg artifacts';
@@ -5651,68 +5628,17 @@ function enhanceSubject(raw) {
 
 /* ---------- محرك بناء prompt احترافي ذكي جداً ---------- */
 function buildPrompt(raw) {
-  const s = PRO.genState;
-  if (s.promptOverride && raw && s.prompt && raw.startsWith(s.prompt)) {
-    const extra = raw.slice(s.prompt.length).replace(/^[,\s]+/, '');
-    return extra ? s.promptOverride + ', ' + extra : s.promptOverride;
-  }
+  /* Round54: تحسين احترافي ثابت داخلياً — لا يظهر للمستخدم أبداً */
   const subject = enhanceSubject(raw);
-  const style = GEN_STYLE_KW[s.style] ?? '';
-  const lighting = GEN_LIGHTING_KW[s.lighting] ?? '';
-  const layout = GEN_LAYOUT_KW[s.layout] ?? '';
-  const palette = GEN_PALETTE_KW[s.palette] ?? '';
-  const qual = s.quality === 'بدون تحديد' ? ''
-    : s.quality === 'فائق'
-    ? 'masterpiece, best quality, ultra detailed, extremely high resolution, professional, refined, polished, 4k, intricate detail'
-    : s.quality === 'احترافي'
-    ? 'masterpiece, best quality, highly detailed, professional, sharp, polished, high resolution'
-    : 'high quality, detailed, clean, professional';
-  const avoid = 'avoid: people, faces, hands, text, letters, watermark, signature, logo, blurry, distorted, deformed, ugly, messy, low quality, jpeg artifacts, primitive, childish drawing'
-    + (s.negative && s.negative.trim() ? ', ' + s.negative.trim() : '');
-  return [style, (s.customStyle || '').trim(), subject, layout, (s.customLayout || '').trim(),
-    palette, (s.customColors || '').trim(), lighting, qual, avoid].filter(Boolean).join(', ');
+  return [subject,
+    'professional high-quality artwork, masterpiece, ultra detailed, sharp focus, refined balanced composition, beautiful balanced lighting, rich harmonious colors, polished, high resolution',
+    'no watermark, no signature, no blurry, no distorted, no deformed, no low quality, no jpeg artifacts'
+  ].filter(Boolean).join(', ');
 }
-function refreshGenPreview() {
-  const txt = PRO.genState.promptOverride || buildPrompt(PRO.genState.prompt || '');
-  ['#genPromptPreview', '#inamPromptPreview'].forEach(id => {
-    const el = $(id); if (el && document.activeElement !== el) el.value = txt;
-  });
-}
-function genOptionChanged() { PRO.genState.promptOverride = ''; refreshGenPreview(); }
-function genFreeFieldsHtml(prefix) {
-  const g = PRO.genState;
-  return `
-      <div class="gen-row">
-        <div class="in"><label>أسلوب حر ✏️ (اكتبي بنفسك)</label>
-          <input type="text" id="${prefix}CustomStyle" placeholder="مثال: رسم ألوان مائية ويا ذهبي" value="${escapeHtml(g.customStyle || '')}"></div>
-        <div class="in"><label>ألوان حرة 🎨</label>
-          <input type="text" id="${prefix}CustomColors" placeholder="مثال: وردي فاتح وذهبي وأبيض" value="${escapeHtml(g.customColors || '')}"></div>
-      </div>
-      <div class="gen-row">
-        <div class="in"><label>تكوين حر 🖼️</label>
-          <input type="text" id="${prefix}CustomLayout" placeholder="مثال: فراشة كبيرة بالنص وحولها ورد" value="${escapeHtml(g.customLayout || '')}"></div>
-        <div class="in"><label>ما أريده يظهر 🚫</label>
-          <input type="text" id="${prefix}Negative" placeholder="مثال: بدون ناس، بدون كتابة" value="${escapeHtml(g.negative || '')}"></div>
-      </div>
-      <div class="gen-row">
-        <div class="in"><label>عرض مخصص (بكسل)</label>
-          <input type="number" id="${prefix}CustomW" min="256" max="2048" step="64" value="${+g.customW || 1080}"></div>
-        <div class="in"><label>ارتفاع مخصص (بكسل)</label>
-          <input type="number" id="${prefix}CustomH" min="256" max="2048" step="64" value="${+g.customH || 1350}"></div>
-      </div>
-      <div class="in" style="margin-top:8px"><label>معاينة الوصف النهائي — تقدرين تعدّلينه بنفسك قبل الإنشاء ✨</label>
-        <textarea class="gen-area gen-preview" id="${prefix}PromptPreview" rows="3" dir="auto"></textarea></div>`;
-}
-function wireGenFreeFields(prefix) {
-  const bind = (id, key, num) => { const el = $('#' + prefix + id);
-    if (el) el.addEventListener('input', () => { PRO.genState[key] = num ? (+el.value || 0) : el.value; genOptionChanged(); }); };
-  bind('CustomStyle', 'customStyle'); bind('CustomColors', 'customColors');
-  bind('CustomLayout', 'customLayout'); bind('Negative', 'negative');
-  bind('CustomW', 'customW', true); bind('CustomH', 'customH', true);
-  const pv = $('#' + prefix + 'PromptPreview');
-  if (pv) pv.addEventListener('input', () => { PRO.genState.promptOverride = pv.value; });
-  refreshGenPreview();
-}
+function refreshGenPreview() { /* Round54: لا معاينة prompt */ }
+function genOptionChanged() { /* Round54: لا خيارات */ }
+function genFreeFieldsHtml() { return ''; }
+function wireGenFreeFields() {}
 const GEN_STYLE_SUFFIX = { sana: ', detailed, vibrant, high quality', flux: ', detailed, vibrant, high quality, sharp focus' };
 function pollUrl(prompt, w, h, seed, model) {
   /* الخادم المجاني بدون حساب يتيح موديلاً واحداً فعلياً؛ بقية الأسماء كانت تفشل.
@@ -5822,8 +5748,8 @@ async function generateGallery(prompt) {
   PRO.gen = [];
   PRO.genQueue = 1;
   renderGen();
-  const { ratio, model } = PRO.genState;
-  const count = [1, 2, 4, 6].includes(+PRO.genState.count) ? +PRO.genState.count : 4;
+  const { model } = PRO.genState;
+  const count = 1; /* Round54: صورة واحدة تلقائياً */
   const [w, h] = genSize();
   const genErrors = [];
   for (let i = 0; i < count; i++) {
@@ -5861,7 +5787,7 @@ async function generateDesign(prompt) {
   const s = PRO.genState;
   const wait = s.model === 'flux' ? 0 : genWait();
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  const [w, h] = (s.layout === 'أمامي وخلفي') ? [1600, 900] : genSize();
+  const [w, h] = genSize();
   const res = await genOneImage(prompt.trim() + ', professional design background, no text, elegant, clean', w, h, uid());
   const url = res && res.url;
   if (url) toast(res.notice || ('تم إنشاء التصميم بموديل ' + genModelLabel(res.modelUsed)), 'sparkle', res.notice ? 8000 : 4000);
@@ -5875,15 +5801,6 @@ async function generateDesign(prompt) {
     gradient: { type: 'linear', angle: 45, stops: [{ color: '#d4af37', pos: 0 }, { color: '#9d5cff', pos: 1 }] } };
   const bg = newImage(url, 0, 0, canvasW, canvasH, 'خلفية Inam');
   state.objects = [bg];
-  if (s.layout === 'أمامي وخلفي') {
-    const line = newShape('rect', canvasW / 2 - 3, 0, 6, canvasH);
-    line.fill = { type: 'solid', color: '#ffffff' }; line.shadow = { ...NO_SHADOW };
-    const lbl1 = newText(60, 40, 'الوجه الأمامي', 36, 800);
-    lbl1.align = 'center'; lbl1.fontFamily = 'Cairo'; lbl1.color = '#ffffff'; recalcTextH(lbl1);
-    const lbl2 = newText(canvasW / 2 + 60, 40, 'الوجه الخلفي', 36, 800);
-    lbl2.align = 'center'; lbl2.fontFamily = 'Cairo'; lbl2.color = '#ffffff'; recalcTextH(lbl2);
-    state.objects.push(line, lbl1, lbl2);
-  }
   const title = (prompt.trim() || 'تصميم احترافي').slice(0, 30);
   const t = newText(canvasW / 2 - 220, canvasH / 2 - 60, title, 80, 800);
   t.align = 'center'; t.fontFamily = 'Amiri'; t.color = '#ffffff';
@@ -6569,8 +6486,8 @@ function renderLeft() {
     body = `<div class="sec-title">🔎 صور مجانية بدون حقوق</div>
       <button class="btn btn-resize" data-action="free-images" style="width:100%;min-height:56px;font-size:17px">🔎 ابحث عن صورة حرة من الإنترنت</button>
       <p class="note" style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0 14px">اكتبي شنو تريدين وتلقين صور برخص حرة CC مبينة رخصتها ومبدعها — أضيفيها لتصميمك بضغطة.</p>
-      <div class="sec-title">🎨 حوّل صورة لصفحة تلوين</div>
-      <button class="btn btn-resize coloring-big-btn" data-action="coloring" style="width:100%;min-height:56px;font-size:17px">🎨 صفحة تلوين — صورة ملونة ← أبيض وأسود</button>
+      <div class="sec-title">🎨 صورة ← رسم</div>
+      <button class="btn btn-resize coloring-big-btn" data-action="coloring" style="width:100%;min-height:56px;font-size:17px">🎨 صورة ← رسم</button>
       <p class="note" style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0 14px">اختاري صورة ملونة من هاتفك (أو حددي صورة بالتصميم) وتتحول لرسم أبيض وأسود بخطوط نظيفة جاهز للتلوين والطباعة.</p>
       <div class="sec-title">إرفاق ملف PDF وتعديله 📄</div>
       <button class="btn btn-resize pdf-import-btn" data-action="pdf-import">📄 إرفاق PDF وتعديله</button>
@@ -6680,63 +6597,32 @@ function wirePro() {
 }
 
 /* ---------- generate panel ---------- */
+/* Round54: اختيار الموديل بزرّين واضحين فقط */
+function genModelToggleHtml(attr) {
+  const cur = PRO.genState.model === 'sana' ? 'sana' : 'flux';
+  return `<div class="gen-model-row" role="group" aria-label="الموديل">` +
+    GEN_MODELS.map(m => `<button type="button" class="gen-model-btn ${cur === m.id ? 'active' : ''}" ${attr}="${m.id}" aria-pressed="${cur === m.id}">${m.id === 'flux' ? 'FLUX' : 'Sana'}<span>مجاني</span></button>`).join('') +
+    `</div>`;
+}
+function wireGenModelToggle(attr) {
+  document.querySelectorAll('[' + attr + ']').forEach(b => b.addEventListener('click', () => {
+    PRO.genState.model = b.getAttribute(attr) === 'sana' ? 'sana' : 'flux';
+    document.querySelectorAll('[' + attr + ']').forEach(x => {
+      const on = x.getAttribute(attr) === PRO.genState.model;
+      x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
+    });
+  }));
+}
 function renderGenBody() {
   const g = PRO.genState;
   return `
     <div class="service-card gen-card">
       <h4>${icon('sparkle')} Inam ✨ أنشئ بوصفك</h4>
-      <span class="api-tag">Inam AI ✨</span>
-      <p class="desc">اكتب ما تريده — صورة أو تصميم — وسينشئه Inam AI باحترافية. استخدم الخيارات لضبط الأسلوب والإضاءة والتكوين والألوان.</p>
-      <textarea class="gen-area" id="genPrompt" placeholder="مثال: غلاف كتاب أمامي وخلفي مرسوم عليه فراشات بألوان مائية...">${escapeHtml(g.prompt)}</textarea>
-      <div class="gen-row">
-        <div class="in"><label>النمط الفني</label>
-          <select id="genStyle">${Object.keys(GEN_STYLE_KW).map(s => `<option ${g.style === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-        <div class="in"><label>الإضاءة</label>
-          <select id="genLighting">${Object.keys(GEN_LIGHTING_KW).map(s => `<option ${g.lighting === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-      </div>
-      <div class="gen-row" style="margin-top:8px">
-        <div class="in"><label>التكوين</label>
-          <select id="genLayout">
-            ${Object.keys(GEN_LAYOUT_KW).map(s => `<option ${g.layout === s ? 'selected' : ''}>${s}</option>`).join('')}
-          </select></div>
-        <div class="in"><label>النسبة</label>
-          <select id="genRatio">${[...Object.keys(GEN_RATIO), 'مخصص ✏️', 'بدون تحديد'].map(s => `<option ${g.ratio === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-      </div>
-      <div class="gen-row" style="margin-top:8px">
-        <div class="in"><label>ألوان اللوحة</label>
-          <select id="genPalette">
-            ${Object.keys(GEN_PALETTE_KW).map(s => `<option ${g.palette === s ? 'selected' : ''}>${s}</option>`).join('')}
-          </select></div>
-        <div class="in"><label>الموديل الذكي (${GEN_MODELS.length} خيارات)</label>
-          <select id="genModel">
-            ${GEN_MODELS.map(m => `<option value="${m.id}" ${g.model === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}
-          </select></div>
-      </div>
-      <div class="gen-row" style="margin-top:8px">
-        <div class="in"><label>مستوى الذكاء</label>
-          <select id="genQuality">
-            <option value="فائق" ${g.quality === 'فائق' ? 'selected' : ''}>فائق — دقة عالية جداً</option>
-            <option value="احترافي" ${g.quality === 'احترافي' ? 'selected' : ''}>احترافي</option>
-            <option value="سريع" ${g.quality === 'سريع' ? 'selected' : ''}>سريع</option>
-            <option value="بدون تحديد" ${g.quality === 'بدون تحديد' ? 'selected' : ''}>بدون تحديد</option>
-          </select></div>
-        <div class="in"><label>عدد الصور</label>
-          <select id="genCount">
-            ${[1, 2, 4, 6].map(n => `<option value="${n}" ${(+g.count || 4) === n ? 'selected' : ''}>${n} ${n === 1 ? 'صورة' : 'صور'}</option>`).join('')}
-          </select></div>
-      </div>
-      ${genFreeFieldsHtml('gen')}
-      <p class="desc" style="margin-top:8px">الموديلان مجانيان وبدون مفاتيح ويشتغلان فعلياً بأسمائهما: FLUX وSana 🦋</p>
-      <div class="gen-actions">
-        <button class="btn btn-primary" data-action="ai-write">${icon('sparkle', 'ic-sm')} الذكاء يكتب الـ prompt</button>
-        <button class="btn" data-gen="images" id="genImagesBtn">${icon('image', 'ic-sm')} Inam — أنشئ ${+g.count || 4} صور</button>
-      </div>
-      <div class="gen-actions" style="margin-top:8px">
-        <button class="btn" data-action="ai-copy">${icon('pen', 'ic-sm')} الذكاء يكتب نصوص التصميم</button>
-        <button class="btn" data-gen="design">${icon('layout', 'ic-sm')} Inam — أنشئ تصميم</button>
-      </div>
-      <div class="gen-examples">${GEN_EXAMPLES.map(ex => `<button class="gen-ex" data-example="${escapeHtml(ex)}">${ex}</button>`).join('')}</div>
-      <div class="gen-status ${PRO.gen.length ? 'busy' : ''}" id="genStatus"><span class="dot"></span><span id="genStatusTxt">اكتب الوصف واضغط Inam</span></div>
+      <p class="desc">اكتبي وصف الصورة بس، واضغطي إنشاء — الجودة احترافية والحجم على نسبة صفحتك تلقائياً 🦋</p>
+      <textarea class="gen-area" id="genPrompt" rows="4" placeholder="مثال: ورد طبيعي دقة عالية...">${escapeHtml(g.prompt)}</textarea>
+      ${genModelToggleHtml('data-gen-model')}
+      <button class="btn btn-primary gen-go" data-gen="images" id="genImagesBtn">${icon('sparkle', 'ic-sm')} ✨ أنشئ صورة</button>
+      <div class="gen-status ${PRO.gen.length ? 'busy' : ''}" id="genStatus"><span class="dot"></span><span id="genStatusTxt">اكتبي الوصف واضغطي إنشاء</span></div>
     </div>
     <div class="service-card">
       <h4>${icon('image')} النتائج</h4>
@@ -6754,15 +6640,8 @@ function genResultsHtml() {
 }
 function wireGen() {
   const ta = $('#genPrompt');
-  if (ta) {
-    ta.addEventListener('input', () => { PRO.genState.prompt = ta.value; genOptionChanged(); });
-  }
-  const bindSel = (id, key) => { const el = $(id); if (el) el.addEventListener('change', e => { PRO.genState[key] = e.target.value; genOptionChanged(); }); };
-  bindSel('#genStyle', 'style'); bindSel('#genLighting', 'lighting'); bindSel('#genLayout', 'layout');
-  bindSel('#genRatio', 'ratio'); bindSel('#genPalette', 'palette'); bindSel('#genModel', 'model');
-  bindSel('#genQuality', 'quality');
-  wireGenFreeFields('gen');
-  const co = $('#genCount'); if (co) co.addEventListener('change', e => { PRO.genState.count = +e.target.value; const b = $('#genImagesBtn'); if (b) b.innerHTML = icon('image', 'ic-sm') + ' Inam — أنشئ ' + PRO.genState.count + ' صور'; });
+  if (ta) ta.addEventListener('input', () => { PRO.genState.prompt = ta.value; });
+  wireGenModelToggle('data-gen-model');
 }
 
 /* ---------- pro panel ---------- */
@@ -6772,10 +6651,10 @@ function renderProBody() {
     <div class="sec-title">خدمات احترافية <span class="hint">API مجانية</span></div>
 
     <div class="service-card">
-      <h4>🎨 حوّل لصفحة تلوين</h4>
+      <h4>🎨 صورة ← رسم</h4>
       <span class="api-tag local">بدون إنترنت</span>
       <p class="desc">حوّلي أي صورة ملونة إلى رسم أبيض وأسود بخطوط نظيفة جاهز للتلوين والطباعة، مع التحكم بقوة الخطوط والتفاصيل.</p>
-      <button class="btn btn-primary" data-action="coloring" style="width:100%">🎨 افتح أداة التلوين</button>
+      <button class="btn btn-primary" data-action="coloring" style="width:100%">🎨 صورة ← رسم</button>
     </div>
 
     <div class="service-card">
@@ -6922,7 +6801,7 @@ function renderGen() {
     const txt = $('#genStatusTxt');
     const busy = PRO.gen.some(g => g.status === 'loading');
     st.className = 'gen-status ' + (busy ? 'busy' : '');
-    if (txt) txt.textContent = busy ? 'جارٍ إنشاء Inam...' : (PRO.gen.some(g => g.status === 'done') ? 'تم الإنشاء — انقر «إضافة»' : 'اكتب الوصف واضغط Inam');
+    if (txt) txt.textContent = busy ? 'جارٍ إنشاء Inam...' : (PRO.gen.some(g => g.status === 'done') ? 'تم الإنشاء — انقر «إضافة»' : 'اكتبي الوصف واضغطي إنشاء');
   }
 }
 const _tplThumbCache = new Map();
@@ -7347,9 +7226,9 @@ function renderObjProps(c, o) {
       <button class="btn btn-primary" data-action="bg-remove" style="width:100%">🤖 إزالة خلفية ذكية</button>
     </div>
     <div class="prop-group">
-      <h4>صفحة تلوين 🎨</h4>
+      <h4>صورة ← رسم 🎨</h4>
       <p class="note" style="font-size:11.5px;color:var(--mut);line-height:1.6;margin-bottom:10px">حوّل هذه الصورة الملونة إلى رسم أبيض وأسود بخطوط نظيفة جاهز للتلوين.</p>
-      <button class="btn btn-primary" data-action="coloring" style="width:100%">🎨 حوّل لصفحة تلوين</button>
+      <button class="btn btn-primary" data-action="coloring" style="width:100%">🎨 صورة ← رسم</button>
     </div>
     <div class="prop-group">
       <h4>أدوات احترافية ✨</h4>
@@ -7956,6 +7835,21 @@ const ACTIONS = {
     else { toast('اختاري صورة من الاستوديو لإزالة خلفيتها 🤖', 'image'); pickPhotoForTool('bgremove', true); }
   },
   'coloring': () => openColoringTool(),
+  /* Round 56: editor bottom-toolbar — current selected/design image to drawing; none -> pick photo, keep current project. */
+  'coloring-editor': () => {
+    const sel = selObjects().find(o => o.type === 'image' && o.src);
+    const imgs = (state.objects || []).filter(o => o.type === 'image' && o.src && o.visible !== false);
+    const cur = sel || imgs.sort((a, b) => (b.w * b.h) - (a.w * a.h))[0];
+    if (cur) openColoringTool(cur.src, cur.name || 'صورة ← رسم');
+    else { toast('اختاري صورة من الاستوديو لتحويلها لرسم 🎨', 'image'); pickPhotoForTool('coloring', true); }
+  },
+  'replace-editor': () => {
+    const sel = selObjects().find(o => o.type === 'image' && o.src);
+    const imgs = (state.objects || []).filter(o => o.type === 'image' && o.src && o.visible !== false);
+    const cur = sel || imgs.sort((a, b) => ((b.w||b.width||0) * (b.h||b.height||0)) - ((a.w||a.width||0) * (a.h||a.height||0)))[0];
+    if (cur) replacePhoto(cur);
+    else toast('ما كو صورة بالتصميم لاستبدالها — ضيفي صورة أولاً ⇄', 'x');
+  },
   'free-images': () => { $('#topOverflow')?.removeAttribute('open'); _freeImgFreshPending = false; openFreeImages(); },
   'magic-resize': () => openMagicResize(),
   'edit-text': () => { const o = selObjects().find(x => x.type === 'text'); if (o) { if (isMobile()) closeMobilePanels(); startTextEdit(o); } },
@@ -8048,7 +7942,7 @@ function coloringFromPixels(data, w, h, strength, detail) {
   return out;
 }
 window.__coloringFromPixels = coloringFromPixels;
-let _coloring = { src: '', name: 'صفحة تلوين', strength: 55, detail: 60, ref: true, result: '' };
+let _coloring = { src: '', name: 'صورة ← رسم', strength: 55, detail: 60, ref: true, result: '' };
 function coloringProcess() {
   const cv = $('#coloringPreview'); if (!cv || !_coloring.src) return;
   ensureImage(_coloring.src).then(img => {
@@ -8077,13 +7971,13 @@ function coloringProcess() {
 function openColoringTool(src, name) {
   const sel = selObjects().find(o => o.type === 'image' && o.src);
   _coloring.src = src || (sel && sel.src) || '';
-  _coloring.name = name || (sel && sel.name) || 'صفحة تلوين';
+  _coloring.name = name || (sel && sel.name) || 'صورة ← رسم';
   let m = $('#coloringModal');
   if (!m) {
     m = document.createElement('div');
     m.id = 'coloringModal'; m.className = 'modal hidden';
     m.innerHTML = `<div class="modal-card coloring-card">
-      <div class="modal-head"><h3>🎨 حوّل لصفحة تلوين</h3><button class="btn-icon" data-coloring-close aria-label="إغلاق">✕</button></div>
+      <div class="modal-head"><h3>🎨 صورة ← رسم</h3><button class="btn-icon" data-coloring-close aria-label="إغلاق">✕</button></div>
       <p class="note">حوّلي أي صورة ملونة إلى رسم أبيض وأسود بخطوط نظيفة جاهز للتلوين والطباعة، مثل صورة الدب.</p>
       <canvas id="coloringPreview" class="coloring-preview"></canvas>
       <p class="note" id="coloringStatus">اختاري صورة للبدء</p>
@@ -8115,22 +8009,22 @@ function openColoringTool(src, name) {
     m.querySelector('[data-coloring-add]').addEventListener('click', () => {
       if (!_coloring.result) { toast('اختاري صورة أولاً', 'x'); return; }
       m.classList.add('hidden'); openEditor();
-      addImageToCanvas(_coloring.result, 'تلوين: ' + _coloring.name, 900, 900);
-      toast('أُضيفت صفحة التلوين كعنصر 🎨', 'check');
+      addImageToCanvas(_coloring.result, 'رسم: ' + _coloring.name, 900, 900);
+      toast('أُضيف الرسم كعنصر 🎨', 'check');
     });
     m.querySelector('[data-coloring-page]').addEventListener('click', () => {
       if (!_coloring.result) { toast('اختاري صورة أولاً', 'x'); return; }
       m.classList.add('hidden');
-      homeBlank(1240, 1754, 'صفحة تلوين');
+      homeBlank(1240, 1754, 'صورة ← رسم');
       const src = _coloring.result;
       ensureImage(src).then(img => {
         const ratio = img ? img.naturalWidth / img.naturalHeight : .8;
         let w = 1040, h = w / ratio; if (h > 1500) { h = 1500; w = h * ratio; }
-        const o = newImage(src, (1240 - w) / 2, (1754 - h) / 2, Math.round(w), Math.round(h), 'تلوين: ' + _coloring.name);
+        const o = newImage(src, (1240 - w) / 2, (1754 - h) / 2, Math.round(w), Math.round(h), 'رسم: ' + _coloring.name);
         o.radius = 0; o.fit = 'contain';
         state.objects.push(o); state.selection = [o.id];
         renderRight(); renderFloat(); render(); pushHistory();
-        toast('صفحة تلوين A4 جاهزة للطباعة 🎨', 'check');
+        toast('رسم A4 جاهز للطباعة 🎨', 'check');
       });
     });
   }
@@ -9291,7 +9185,7 @@ function openMagicResize() {
     { name: 'يوتيوب مصغرة', w: 1280, h: 720 },
     { name: 'كراسة A4', w: 2480, h: 3508 },
     { name: 'غلاف كتاب 6×9', w: 1800, h: 2700 },
-    { name: 'صفحة تلوين A4', w: 2480, h: 3508 },
+    { name: 'صورة ← رسم A4', w: 2480, h: 3508 },
   ];
   let m = $('#magicModal');
   if (!m) {
@@ -9490,7 +9384,7 @@ const SIZE_PRESETS = [
   { g: 'كراسات وكتب ومذكرات', name: 'غلاف كتاب 6×9 إنش', w: 1800, h: 2700, note: '6×9 بوصة' },
   { g: 'كراسات وكتب ومذكرات', name: 'غلاف كتاب 8×10 إنش', w: 2400, h: 3000, note: '8×10 بوصة' },
   { g: 'كراسات وكتب ومذكرات', name: 'غلاف 8.5×11 إنش', w: 2550, h: 3300, note: 'Letter' },
-  { g: 'كراسات وكتب ومذكرات', name: 'صفحة تلوين A4', w: 2480, h: 3508, note: 'للطباعة' },
+  { g: 'كراسات وكتب ومذكرات', name: 'صورة ← رسم A4', w: 2480, h: 3508, note: 'للطباعة' },
   { g: 'كراسات وكتب ومذكرات', name: 'ورقة عمل أطفال', w: 1240, h: 1754, note: 'A4 خفيفة' },
   { g: 'كراسات وكتب ومذكرات', name: 'بطاقة تعليمية', w: 1050, h: 600, note: '3.5×2 إنش' },
   { g: 'سوشيال ميديا', name: 'مربّع إنستغرام', w: 1080, h: 1080, note: '1:1' },
@@ -9721,14 +9615,8 @@ document.addEventListener('click', e => {
   if (gc) { applyGradient(GRADIENTS[+gc.dataset.gradient]); return; }
   const ge = e.target.closest('[data-gen]');
   if (ge) {
-    if (ge.dataset.gen === 'images') generateGallery(PRO.genState.prompt);
-    else if (ge.dataset.gen === 'design') generateDesign(PRO.genState.prompt);
-    return;
-  }
-  const ex = e.target.closest('[data-example]');
-  if (ex) {
-    PRO.genState.prompt = ex.dataset.example;
-    renderGenBodyInto();
+    const ta = $('#genPrompt'); if (ta) PRO.genState.prompt = ta.value;
+    generateGallery(PRO.genState.prompt);
     return;
   }
 });
@@ -10321,7 +10209,7 @@ const HOME_START = [
   { id:'pdf', label:'تحميل PDF', sub:'لحد 200 صفحة', ic:'upload', grad:'linear-gradient(160deg,#0f766e,#22c55e)', shape:'portrait', action:'pdf' },
 ];
 const HOME_TOOLS = [
-  { id: 'coloring', label: '🎨 صفحة تلوين', ic: 'palette', grad: 'linear-gradient(160deg,#111827,#f59e0b)' },
+  { id: 'coloring', label: '🎨 صورة ← رسم', ic: 'palette', grad: 'linear-gradient(160deg,#111827,#f59e0b)' },
   { id: 'freeimages', label: '🔎 صور مجانية', ic: 'search', grad: 'linear-gradient(160deg,#0ea5e9,#7c3aed)' },
   { id: 'bgremove', label: 'إزالة ذكية 🤖', ic: 'image', grad: 'linear-gradient(160deg,#f59e0b,#ef4444)' },
   { id: 'eraser', label: 'الممحاة', ic: 'eraser', grad: 'linear-gradient(160deg,#38bdf8,#818cf8)' },
@@ -10381,7 +10269,7 @@ function handleQuickToolFile(file) {
     const name = (file.name || 'صورة').replace(/\.[^.]+$/, '').slice(0, 24) || 'صورة';
     PRO.uploaded.push({ id: uid(), src, name, w: 0, h: 0 });
     if (tool === 'coloring') {
-      startFreshProjectForTool('صفحة تلوين 🎨', 1240, 1754);
+      if (!inEditor) startFreshProjectForTool('صورة ← رسم 🎨', 1240, 1754);
       openColoringTool(src, name); return;
     }
     const img = await ensureImage(src).catch(() => null);
@@ -10512,51 +10400,19 @@ function renderTemplatesPage() {
 
 function renderInamPage() {
   const g = PRO.genState;
-  const suggestions = ['غلاف كراسة فراشات ذهبية فخم', 'رسم تعليمي للأطفال حيوانات لطيفة', 'خلفية هلال ونجوم بنفسجية', 'غلاف كتاب خيالي أسلاك ذهبية', 'بطاقة معايدة زهور وفراشات', 'ملصق تلوين أطفال فراشة كبيرة'];
   return `<div class="home-page-head inam-head">
     <div class="home-hero-bfly"><span class="bfly-flap" aria-hidden="true"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles"></span></span></div>
-    <div><h1>Inam <i>AI</i></h1><p>صفحة Inam الخاصة بإنشاء الصور بالذكاء ✨ اكتبي وصفك</p></div></div>
+    <div><h1>Inam <i>AI</i></h1><p>اكتبي وصف الصورة بس، واضغطي إنشاء ✨</p></div></div>
   <div class="inam-chat">
-    <div class="inam-msg">🦋 أهلاً! أنا Inam، أكدر أنشئ لك صور وتصاميم احترافية. شنو تريدين اليوم؟</div>
-    <div class="gen-examples">${suggestions.map(s => `<button class="gen-ex" data-inam-suggest="${escapeHtml(s)}">${s}</button>`).join('')}</div>
+    <div class="inam-msg">🦋 أهلاً! أنا Inam، أكدر أنشئ لك صورة احترافية. شنو تريدين اليوم؟</div>
     <div id="inamResults">${genResultsHtml()}</div>
     <div class="gen-status" id="inamStatus"><span class="dot"></span><span id="inamStatusTxt">${PRO.gen.some(x => x.status === 'loading') ? 'جارٍ إنشاء Inam...' : 'جاهزة للإنشاء'}</span></div>
   </div>
   <div class="inam-controls">
-    <div class="gen-row">
-      <div class="in"><label>الموديل الذكي (${GEN_MODELS.length} خيارات)</label>
-        <select id="inamModel">${GEN_MODELS.map(m => `<option value="${m.id}" ${g.model === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}</select></div>
-      <div class="in"><label>النمط الفني</label>
-        <select id="inamStyle">${Object.keys(GEN_STYLE_KW).map(s => `<option ${g.style === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-    </div>
-    <div class="gen-row" style="margin-top:8px">
-      <div class="in"><label>الحجم / النسبة</label>
-        <select id="inamRatio">${[...Object.keys(GEN_RATIO), 'مخصص ✏️', 'بدون تحديد'].map(s => `<option ${g.ratio === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-      <div class="in"><label>عدد الصور</label>
-        <select id="inamCount">${[1, 2, 4, 6].map(n => `<option value="${n}" ${(+g.count || 4) === n ? 'selected' : ''}>${n} ${n === 1 ? 'صورة' : 'صور'}</option>`).join('')}</select></div>
-    </div>
-    <div class="gen-row">
-      <div class="in"><label>التكوين</label>
-        <select id="inamLayout">${Object.keys(GEN_LAYOUT_KW).map(s => `<option ${g.layout === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-      <div class="in"><label>ألوان اللوحة</label>
-        <select id="inamPalette">${Object.keys(GEN_PALETTE_KW).map(s => `<option ${g.palette === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-    </div>
-    <div class="gen-row">
-      <div class="in"><label>الإضاءة</label>
-        <select id="inamLighting">${Object.keys(GEN_LIGHTING_KW).map(s => `<option ${g.lighting === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-      <div class="in"><label>مستوى الذكاء</label>
-        <select id="inamQuality">${['فائق', 'احترافي', 'سريع', 'بدون تحديد'].map(s => `<option ${g.quality === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-    </div>
-    ${genFreeFieldsHtml('inam')}
-    <div class="inam-input-row">
-      <textarea id="inamPrompt" rows="2" placeholder="كيف يمكنني مساعدتك؟ صفي الصورة…">${escapeHtml(g.prompt)}</textarea>
-      <button class="inam-send" data-inam-generate aria-label="Inam — إنشاء صورة">${icon('sparkle', 'ic-lg')}<span>Inam</span></button>
-    </div>
-    <div class="gen-actions">
-      <button class="btn" data-inam-design>${icon('layout', 'ic-sm')} Inam — أنشئ تصميم كامل</button>
-      <button class="btn" data-action="ai-settings">${icon('sparkle', 'ic-sm')} الإعدادات</button>
-    </div>
-    <p class="note inam-note">اضغطي أي صورة من Inam لإضافتها لتصميمك وفتح المحرر. يظهر اسم الموديل المستخدم تحت كل صورة، وهو مجاني بدون مفاتيح 🦋</p>
+    <textarea id="inamPrompt" rows="3" placeholder="صفي الصورة… مثال: ورد طبيعي دقة عالية">${escapeHtml(g.prompt)}</textarea>
+    ${genModelToggleHtml('data-inam-model')}
+    <button class="btn btn-primary gen-go" data-inam-generate>${icon('sparkle', 'ic-sm')} ✨ أنشئ صورة</button>
+    <p class="note inam-note">صورة واحدة بجودة احترافية وحجم على نسبة صفحتك تلقائياً. اضغطي الصورة لإضافتها لتصميمك 🦋</p>
   </div>`;
 }
 function renderMorePage() {
@@ -10575,7 +10431,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • صفحات متعددة 📄</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • استبدال ⇄</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -10629,11 +10485,8 @@ function homeBlank(w, h, name) {
 }
 function wireInamPage() {
   const ta = $('#inamPrompt'); if (!ta) return;
-  ta.addEventListener('input', () => { PRO.genState.prompt = ta.value; genOptionChanged(); });
-  const bind = (id, key, num) => { const el = $(id); if (el) el.addEventListener('change', e => { PRO.genState[key] = num ? +e.target.value : e.target.value; genOptionChanged(); }); };
-  bind('#inamModel', 'model'); bind('#inamStyle', 'style'); bind('#inamRatio', 'ratio'); bind('#inamCount', 'count', true);
-  bind('#inamLayout', 'layout'); bind('#inamPalette', 'palette'); bind('#inamLighting', 'lighting'); bind('#inamQuality', 'quality');
-  wireGenFreeFields('inam');
+  ta.addEventListener('input', () => { PRO.genState.prompt = ta.value; });
+  wireGenModelToggle('data-inam-model');
 }
 /* keep Inam page results live while generating */
 const _renderGenOrig = renderGen;
@@ -10698,20 +10551,9 @@ document.addEventListener('click', e => {
   if (hp) { loadProject(+hp.dataset.homeProject); openEditor(); return; }
   const hd = e.target.closest('[data-home-project-del]');
   if (hd) { deleteProject(+hd.dataset.homeProjectDel); renderHomeApp(); return; }
-  const sug = e.target.closest('[data-inam-suggest]');
-  if (sug) {
-    PRO.genState.prompt = sug.dataset.inamSuggest;
-    const ta = $('#inamPrompt'); if (ta) { ta.value = PRO.genState.prompt; ta.focus(); }
-    return;
-  }
   if (e.target.closest('[data-inam-generate]')) {
     const ta = $('#inamPrompt'); if (ta) PRO.genState.prompt = ta.value;
     generateGallery(PRO.genState.prompt); return;
-  }
-  if (e.target.closest('[data-inam-design]')) {
-    const ta = $('#inamPrompt'); if (ta) PRO.genState.prompt = ta.value;
-    generateDesign(PRO.genState.prompt).then(() => { if (state.pages[0] && state.pages[0].name === 'تصميم Inam') openEditor(); });
-    return;
   }
   const gi = e.target.closest('#inamResults [data-genimg]');
   if (gi) {
@@ -10736,6 +10578,48 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-home-save]')) { saveProject(); setTimeout(() => { if (homePage === 'designs') renderHomeApp(); }, 600); return; }
   if (e.target.closest('[data-go-home]')) { flushSave(); showHomePage('home'); return; }
 });
+
+/* Round 55: draggable home FAB — drag anywhere, position remembered,
+   tap (no drag) still opens the gallery via the existing click handler. */
+(function initFabDrag(){
+  const fab=document.getElementById('homeFabAdd'); if(!fab) return;
+  const KEY='inam-fab-pos';
+  const clamp=(x,y)=>{const w=fab.offsetWidth||48,h=fab.offsetHeight||48;
+    return [Math.max(6,Math.min(x,innerWidth-w-6)),Math.max(6,Math.min(y,innerHeight-h-6))];};
+  const place=(x,y)=>{const [cx,cy]=clamp(x,y);
+    fab.style.left=cx+'px';fab.style.top=cy+'px';
+    fab.style.right='auto';fab.style.bottom='auto';fab.style.insetInlineEnd='auto';};
+  try{const p=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(p&&isFinite(p.x)&&isFinite(p.y)) place(p.x,p.y);}catch(e){}
+  let sx=0,sy=0,ox=0,oy=0,dragging=false,moved=false,suppress=false;
+  fab.addEventListener('pointerdown',e=>{
+    const r=fab.getBoundingClientRect();
+    sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;dragging=true;moved=false;
+    try{fab.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  fab.addEventListener('pointermove',e=>{
+    if(!dragging) return;
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!moved&&Math.hypot(dx,dy)<8) return;
+    moved=true;fab.classList.add('dragging');e.preventDefault();
+    place(ox+dx,oy+dy);
+  },{passive:false});
+  const end=e=>{
+    if(!dragging) return; dragging=false;fab.classList.remove('dragging');
+    if(moved){suppress=true;const r=fab.getBoundingClientRect();
+      try{localStorage.setItem(KEY,JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(err){}
+      setTimeout(()=>{suppress=false},350);}
+  };
+  fab.addEventListener('pointerup',end);
+  fab.addEventListener('pointercancel',end);
+  fab.addEventListener('click',e=>{
+    if(suppress){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();suppress=false;}
+  },true);
+  fab.addEventListener('contextmenu',e=>e.preventDefault());
+  addEventListener('resize',()=>{const r=fab.getBoundingClientRect();
+    if(fab.style.left) place(r.left,r.top);});
+})();
+
 function initHomeNav() {
   /* home button in editor: topbar + mobile bar */
   const top = $('#topbar');
@@ -11641,7 +11525,7 @@ function replacePhoto(o) {
     const f = inp.files && inp.files[0]; if (!f) return;
     const r = new FileReader();
     r.onload = () => {
-      o.src = String(r.result || ''); o.placeholder = false;
+      o.src = String(r.result || ''); o.placeholder = false; delete o.galId;
       ensureImage(o.src).then(() => render());
       state.selection = [o.id];
       renderRight(); renderFloat(); render(); pushHistory();
@@ -13748,3 +13632,5 @@ document.addEventListener('click', e => {
 });
 window.__inam53 = { addPageSameBg53, openPagesOverview53, handleSwipe53, updatePageBar53, pageBackgroundObjs53, state,
   get TEMPLATES() { return TEMPLATES; } };
+window.__inam54 = { renderGenBody, renderInamPage, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
+  get genState() { return PRO.genState; }, get gen() { return PRO.gen; }, state };
