@@ -6745,7 +6745,7 @@ function renderLeft() {
     const list = tplCat === DESIGNER_CAT ? [] : pool.filter(t => (tplCat === 'الكل' || tplCat === 'المفضلة ⭐' || tplCat === 'الأخيرة 🕘' || t.cat === tplCat) && (!nq || normAr(t.name).includes(nq) || normAr(t.cat).includes(nq)));
     body = `<div class="welcome-card">
         <div class="welcome-bfly"><span class="bfly-flap" role="img" aria-label="فراشة ذهبية واقعية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
-        <div><b>أهلاً بك في Inam Designer</b>
+        <div><b>أهلاً بك في Inam Almakki Designer</b>
         <p>${TEMPLATES.length} قالباً احترافياً جاهزاً — اختر قالباً وعدّله على ذوقك، أو ابدأ من الصفر.</p></div>
       </div>
       <button class="btn btn-primary" data-publish-current style="width:100%;min-height:52px;font-size:16px;margin:10px 0">🌐 انشر تصميمي كقالب</button>
@@ -7929,7 +7929,23 @@ function renderFloat() {
       const _fonts68 = (window.INAM_FONT_LIST || []);
       const _fontSel68 = (o.type === 'text' && !o.locked && _fonts68.length)
         ? `<span class="float-font-label">خطوط</span><select class="float-font-select" data-float-font title="خطوط النص" aria-label="خطوط النص">${_fonts68.map(ff => `<option value="${ff.family}" ${ff.family === o.fontFamily ? 'selected' : ''} style="font-family:'${ff.family}'">${ff.label || ff.family}</option>`).join('')}</select>` : '';
-      f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 : ''}
+      /* round73: لون النص بجانب الخطوط — عيّنة لون تفتح لوحة الألوان */
+      const _tc73 = /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : '#1f2430';
+      const _colorSel73 = (o.type === 'text' && !o.locked)
+        ? `<span class="float-font-label">لون</span><button class="fbtn float-text-color" data-float-text-color title="لون النص" aria-label="لون النص"><span class="ftc-a" style="color:${_tc73}">A</span><span class="ftc-bar" style="background:${_tc73}"></span></button>` : '';
+      /* round73: لون تعبئة الشكل/العنصر بنفس العيّنة واللوحة */
+      const _isLine73 = o.type === 'shape' && ['line','arrow','dashed','dotted','wavy','doubleline','line-diamond','line-dots','line-double-arrow'].includes(o.shape);
+      const _fillCol73 = o.type === 'draw' ? o.color
+        : _isLine73 ? (o.stroke && o.stroke.color)
+        : (o.fill && o.fill.type === 'gradient' && o.fill.gradient && o.fill.gradient.stops && o.fill.gradient.stops[0]) ? o.fill.gradient.stops[0].color
+        : (o.fill && o.fill.color);
+      const _fillBg73 = (o.type === 'shape' && !_isLine73 && o.fill && o.fill.type === 'gradient' && o.fill.gradient && o.fill.gradient.stops && o.fill.gradient.stops.length > 1)
+        ? `linear-gradient(135deg,${o.fill.gradient.stops.map(st => st.color).join(',')})`
+        : (/^#[0-9a-f]{6}$/i.test(_fillCol73 || '') ? _fillCol73 : 'transparent');
+      const _fillSel73 = ((o.type === 'shape' || o.type === 'icon' || o.type === 'draw') && !o.locked)
+        ? `<span class="float-font-label">لون</span><button class="fbtn float-text-color float-fill-color" data-float-fill-color title="لون التعبئة" aria-label="لون التعبئة"><span class="ftc-dot" style="background:${_fillBg73}"></span><span class="ftc-bar" style="background:${_fillBg73}"></span></button>` : '';
+      f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 + _colorSel73 : ''}
+        ${_fillSel73}
         ${o.type === 'group' ? `<button class="fbtn" data-action="ungroup" title="فك التجميع">${icon('group')}</button>` : ''}
         <button class="fbtn" data-action="copy" title="نسخ">${icon('copy')}</button>
         <button class="fbtn" data-action="paste" title="لصق">${icon('copy')}</button>
@@ -7952,6 +7968,58 @@ function renderFloat() {
       if (sc) sc.scrollBy({ left: Number(b.dataset.floatScroll) * 140, behavior: 'smooth' });
     }));
   }
+  /* round73: أزرار اللون (نص/تعبئة شكل/عنصر) — لوحة ألوان جاهزة + منتقي مخصص، تطبيق مباشر */
+  const _bindFloatColor73 = (btn, getCol, applyCol, doneMsg) => {
+    if (!btn) return;
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const o = state.selection.length === 1 ? objById(state.selection[0]) : null;
+      if (!o || o.locked) return;
+      const pop = $('#colorPop');
+      if (pop && !pop.classList.contains('hidden')) { pop.classList.add('hidden'); popCallback = null; return; }
+      const paintSwatch73 = col => {
+        const a = btn.querySelector('.ftc-a'), dot = btn.querySelector('.ftc-dot'), bar = btn.querySelector('.ftc-bar');
+        if (a) a.style.color = col;
+        if (dot) dot.style.background = col;
+        if (bar) bar.style.background = col;
+      };
+      openColorPop(btn, getCol(o), col => {
+        if (col) { applyCol(o, col); paintSwatch73(col === 'none' ? 'transparent' : col); }
+        render(); renderRight(); pushHistory();
+        toast(doneMsg, 'check');
+      }, col => {
+        if (col) { applyCol(o, col); paintSwatch73(col === 'none' ? 'transparent' : col); render(); }
+      });
+      /* إبقاء اللوحة داخل الشاشة مهما كان موضع الزر */
+      if (pop) {
+        const pr = pop.getBoundingClientRect();
+        if (pr.left < 6) { pop.style.left = '6px'; pop.style.right = 'auto'; }
+        else if (pr.right > window.innerWidth - 6) { pop.style.right = '6px'; pop.style.left = 'auto'; }
+      }
+    });
+  };
+  _bindFloatColor73(f.querySelector('[data-float-text-color]'),
+    o => o.color,
+    (o, col) => { if (col !== 'none') o.color = col; },
+    'تم تغيير لون النص 🎨');
+  _bindFloatColor73(f.querySelector('[data-float-fill-color]'),
+    o => {
+      const isLine = o.type === 'shape' && ['line','arrow','dashed','dotted','wavy','doubleline','line-diamond','line-dots','line-double-arrow'].includes(o.shape);
+      if (o.type === 'draw') return o.color;
+      if (isLine) return o.stroke && o.stroke.color;
+      if (o.fill && o.fill.type === 'gradient' && o.fill.gradient && o.fill.gradient.stops && o.fill.gradient.stops[0]) return o.fill.gradient.stops[0].color;
+      return o.fill && o.fill.color;
+    },
+    (o, col) => {
+      const isLine = o.type === 'shape' && ['line','arrow','dashed','dotted','wavy','doubleline','line-diamond','line-dots','line-double-arrow'].includes(o.shape);
+      if (o.type === 'draw') { if (col !== 'none') o.color = col; return; }
+      if (isLine) { if (col !== 'none') { o.stroke = o.stroke || { enabled: true, width: 8 }; o.stroke.color = col; o.stroke.enabled = true; } return; }
+      o.fill = o.fill || { type: 'solid', color: '#6d5ef0' };
+      if (col === 'none') { o.fill.type = 'none'; o.fill.color = 'none'; return; }
+      if (o.type === 'shape' && o.fill.type === 'gradient' && o.fill.gradient && o.fill.gradient.stops && o.fill.gradient.stops[0]) o.fill.gradient.stops[0].color = col;
+      else { o.fill.type = 'solid'; o.fill.color = col; }
+    },
+    'تم تغيير لون التعبئة 🎨');
 }
 
 /* =====================================================================
@@ -8003,7 +8071,7 @@ function openColorPop(anchor, color, cb, liveCb) {
 document.addEventListener('mousedown', e => {
   const pop = $('#colorPop');
   if (pop.classList.contains('hidden')) return;
-  if (!pop.contains(e.target) && !e.target.closest('[data-color-path]') && !e.target.closest('[data-pro-base]')) {
+  if (!pop.contains(e.target) && !e.target.closest('[data-color-path]') && !e.target.closest('[data-pro-base]') && !e.target.closest('[data-float-text-color]') && !e.target.closest('[data-float-fill-color]')) {
     pop.classList.add('hidden'); popCallback = null;
   }
 });
@@ -8685,8 +8753,8 @@ function openColoringTool(src, name) {
    Only CC / public-domain results: Openverse queried with
    license_type=commercial,modification (excludes NC/ND so images are safe
    even in sold templates); Wikimedia fallback filtered by license name.
-   License + creator shown on every result; CC-BY(-SA) attribution can be
-   auto-added as a small credit line on the design. */
+   License + creator shown in search UI only; image is added alone,
+   never with a credit/rights text layer on the design (round75). */
 let _freeImg = { q: '', page: 1, results: [], sel: null, loading: false, hasMore: false, source: '', tab: 'photos', wikiOffset: 0, wikiQuery: '' };
 const FREE_IMG_AR_EN = {
   'إطار ذهبي':'golden frame','اطار ذهبي':'golden frame','فراشات':'butterfly','فراشة':'butterfly','فراشه':'butterfly',
@@ -8889,8 +8957,7 @@ function freeImgPreview(i) {
       <span>المصوّر/المبدع: ${escapeHtml(it.creator)}</span>
       <span class="freeimg-lic">⚖️ الرخصة: ${escapeHtml(lic.label)}${it.licenseUrl ? ` — <a href="${escapeHtml(it.licenseUrl)}" target="_blank" rel="noopener">نص الرخصة</a>` : ''}</span>
       <span>المصدر: <a href="${escapeHtml(it.source)}" target="_blank" rel="noopener">${escapeHtml(it.sourceName)}</a>${it.width ? ` • <span dir="ltr">${it.width}×${it.height}</span>` : ''}</span>
-      ${lic.credit ? '<span class="freeimg-warn">هاي الرخصة تطلب ذكر اسم المبدع عند النشر — فعّلي الخيار الجوّه وينضاف سطر صغير تلقائياً.</span>' : '<span class="freeimg-ok">بدون حقوق — استخدميها بحرية حتى بالتصاميم اللي تبيعينها ✅</span>'}
-      <label class="dd-check"><input type="checkbox" id="freeImgCredit" ${lic.credit ? 'checked' : ''}> أضف سطر ذكر المصدر صغير بأسفل التصميم</label>
+      ${lic.credit ? '<span class="freeimg-warn">معلومات الرخصة والمبدع معروضة هنا للمعرفة بس — الصورة تنضاف للتصميم وحدها بدون أي سطر حقوق.</span>' : '<span class="freeimg-ok">بدون حقوق — استخدميها بحرية حتى بالتصاميم اللي تبيعينها ✅</span>'}
       ${it.sticker ? '<span class="freeimg-ok">🌸 ستيكر شفاف — ينقصّ تلقائياً وينضاف بحواف بيضاء وظل خفيف، مو صورة مستطيلة</span>' : ''}
       <button class="btn btn-primary" id="freeImgAdd" style="width:100%;min-height:50px;font-size:16px">${it.sticker ? '🌸 أضف الستيكر للتصميم' : '➕ أضف للتصميم'}</button>
     </div>`;
@@ -8997,19 +9064,13 @@ async function freeImgAddToDesign(it) {
     }
     if (_freeImgFreshPending) { _freeImgFreshPending = false; startFreshProjectForTool(it.sticker ? 'ستيكر 🌸' : 'صورة مجانية 🔎', 1080, 1350); }
     const lic = freeImgLicenseAr(it.license);
-    const credit = '📷 ' + it.creator + ' — ' + lic.label.split(' —')[0] + ' (' + it.sourceName + ')';
-    PRO.uploaded.push({ id: uid(), src, name: it.title.slice(0, 40), w, h, license: it.license, creator: it.creator, source: it.source });
+    PRO.uploaded.push({ id: uid(), src, name: it.title.slice(0, 40), w, h });
     $('#freeImgModal')?.classList.add('hidden');
     openEditor();
     const addW = it.sticker ? Math.round(state.canvas.width * .35) : 900;
     const o = await addImageToCanvas(src, (it.sticker ? 'ستيكر: ' : '') + it.title.slice(0, 40), addW, addW);
-    if (o) { o.credit = credit; o.license = it.license; o.creator = it.creator; o.sourceUrl = it.source;
+    if (o) {
       if (it.sticker) { o.sticker = true; o.radius = 0; o.fit = 'contain'; o.shadow = { enabled: true, color: '#000000', x: 0, y: 8, blur: 16, opacity: .25 }; render(); } }
-    if (($('#freeImgCredit') || {}).checked) {
-      const t = newText(24, state.canvas.height - 54, credit, Math.max(20, Math.round(state.canvas.width * .018)), 400);
-      t.width = state.canvas.width - 48; t.align = 'right'; t.color = '#555555'; t.name = 'ذكر مصدر الصورة';
-      state.objects.push(t); render(); pushHistory();
-    }
     toast(it.sticker ? 'أُضيف الستيكر الشفاف بحواف بيضاء 🌸' : 'أُضيفت الصورة الحرة لتصميمك 🔎 ' + lic.label, 'check', 5000);
   } catch (e) {
     toast('تعذّر تحميل الصورة — تأكدي من الإنترنت وجرّبي صورة ثانية', 'x', 5000);
@@ -11035,7 +11096,7 @@ function renderHomePage() {
   return `
   <div class="home-hero">
     <div class="home-hero-bfly"><span class="bfly-flap" aria-hidden="true"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles"></span></span></div>
-    <div><h1>Inam <i>Designer</i></h1><p>أهلاً ${escapeHtml((designerName() || '').split(' ')[0])} 🦋 شنو تريدين تصممين اليوم؟</p></div>
+    <div><h1>Inam Almakki <i>Designer</i></h1><p>أهلاً ${escapeHtml((designerName() || '').split(' ')[0])} 🦋 شنو تريدين تصممين اليوم؟</p></div>
   </div>
   <label class="home-search">${icon('search')}<input type="search" id="homeSearch" placeholder="ما الذي ترغب في إنشائه؟ ابحثي عن قالب…"></label>
   <div class="home-sec-head"><h2>ما تم فتحه مؤخراً</h2><button data-home-nav="designs">عرض الكل</button></div>
@@ -11327,7 +11388,7 @@ function renderMorePage() {
   return `<div class="home-page-head"><h1>المزيد</h1></div>
   <div class="more-profile">
     <div class="home-hero-bfly"><span class="bfly-flap" aria-hidden="true"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles"></span></span></div>
-    <div><b>Designer Inam</b><span>مصممة تطبيقات ومواقع وكراسات وفيديوهات 🦋</span></div>
+    <div><b>Inam Almakki Designer</b><span>مصممة تطبيقات ومواقع وكراسات وفيديوهات 🦋</span></div>
   </div>
   <div class="more-list">
     <button data-more="account"><span>👤 حساب المصممة</span><i>‹</i></button>
@@ -11339,7 +11400,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • شفافية 🫧</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • بدون حقوق 🔎</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11662,24 +11723,45 @@ function openDesignerAccount(welcome) {
   const old = $('#designerAccountModal'); if (old) old.remove();
   const registered = validEmail(designerEmail());
   const m = document.createElement('div');
-  m.id = 'designerAccountModal'; m.className = 'modal'; if (welcome) { m.dataset.gate = '1'; m.style.zIndex = '9999'; }
+  m.id = 'designerAccountModal';
+  if (welcome) { m.className = 'splash74'; m.dataset.gate = '1'; } else m.className = 'modal';
+  const bfly74 = '<div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>';
+  if (welcome) {
+    const savedName74 = (localStorage.getItem(KEY_DESIGNER_NAME) || '').trim();
+    m.innerHTML = `<div class="splash74-inner">
+      ${bfly74}
+      <h1>Inam Almakki <i>Designer</i></h1>
+      <p class="splash74-sub">أهلاً بيج بعالم التصميم 🦋<br>شنو تحب يكون اسمك داخل التطبيق؟</p>
+      <div class="splash74-card">
+        <label for="accName">شنو تحب يكون اسمك داخل التطبيق؟ 👑</label>
+        <input type="text" id="accName" autocomplete="name" placeholder="مثال: إنعام" value="${escapeHtml(savedName74)}">
+        <label for="accEmail" style="margin-top:14px">الإيميل 📧</label>
+        <input type="email" id="accEmail" dir="ltr" autocomplete="email" placeholder="name@example.com" value="${escapeHtml(designerEmail())}">
+        <button class="splash74-enter" id="accSave">🦋 دخول التطبيق</button>
+        <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
+        <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
+      </div>
+      <p class="splash74-version">إصدار 2026-12-30 • بدون حقوق 🔎</p>
+    </div>`;
+  } else {
   m.innerHTML = `<div class="box">
-    ${welcome ? '' : '<button class="btn btn-icon close-x" data-acc-close>✕</button>'}
-    <h3>${welcome ? 'أهلاً بيج بـ Inam Designer 🦋' : '👤 حساب المصممة'}</h3>
+    <button class="btn btn-icon close-x" data-acc-close>✕</button>
+    <h3>👤 حساب المصممة</h3>
     ${registered ? `<p class="size-note">👑 <b>${escapeHtml(designerName())}</b><br>📧 ${escapeHtml(designerEmail())}<br>🏆 أعمال أرسلتيها للنشر: <b>${myPublishedCount()}</b></p>` : ''}
-    <p class="size-note">${welcome ? 'سجّلي اسمج وإيميلج حتى تدخلين التطبيق ويصير عندج حساب مصممة 👑' : registered ? 'عدّلي اسمج أو إيميلج:' : 'سجّلي اسمج وإيميلج حتى تنشرين أعمالج بمعرض المصممين باسمج 👑'} التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة، يوصل بس لصاحبة التطبيق ويا عملج للمراجعة.</p>
+    <p class="size-note">${registered ? 'عدّلي اسمج أو إيميلج:' : 'سجّلي اسمج وإيميلج حتى تنشرين أعمالج بمعرض المصممين باسمج 👑'} التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة، يوصل بس لصاحبة التطبيق ويا عملج للمراجعة.</p>
     <button class="btn" id="accGoogle" style="width:100%;min-height:52px;margin-bottom:12px;font-weight:800">🔵 التسجيل بحساب Google</button>
     <div class="size-field" style="margin-bottom:12px"><label>اسم المصممة 👑</label>
       <input type="text" id="accName" value="${escapeHtml(designerName())}"></div>
     <div class="size-field" style="margin-bottom:14px"><label>الإيميل 📧</label>
       <input type="email" id="accEmail" dir="ltr" placeholder="name@example.com" value="${escapeHtml(designerEmail())}"></div>
     <div style="display:flex;gap:10px">
-      ${welcome ? '' : '<button class="btn" style="flex:1" data-acc-close>إلغاء</button>'}
+      <button class="btn" style="flex:1" data-acc-close>إلغاء</button>
       ${registered ? '<button class="btn btn-danger" style="flex:1" id="accLogout">تسجيل خروج</button>' : ''}
       <button class="btn btn-primary" style="flex:1.4" id="accSave">${registered ? 'حفظ التعديل' : '✅ تسجيل'}</button>
     </div></div>`;
+  }
   document.body.appendChild(m);
-  const done = v => { m.remove(); try { localStorage.setItem('inam-welcome-seen', '1'); } catch {}
+  const done = v => { if (m.classList.contains('splash74')) { m.classList.add('splash74-out'); setTimeout(() => m.remove(), 420); } else m.remove(); try { localStorage.setItem('inam-welcome-seen', '1'); } catch {}
     if (typeof renderHomeApp === 'function') try { renderHomeApp(); } catch {}
     if (_accountResolve) { const r = _accountResolve; _accountResolve = null; r(v); } };
   m.querySelectorAll('[data-acc-close]').forEach(b => b.addEventListener('click', () => done(false)));
@@ -11688,6 +11770,7 @@ function openDesignerAccount(welcome) {
     try { localStorage.removeItem(KEY_DESIGNER_EMAIL); } catch {}
     toast('تم تسجيل الخروج 👤', 'check'); done(false); setTimeout(() => openDesignerAccount(true), 350);
   });
+  m.querySelectorAll('#accName,#accEmail').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); m.querySelector('#accSave').click(); } }));
   m.querySelector('#accSave').addEventListener('click', () => {
     const name = m.querySelector('#accName').value.trim();
     const email = m.querySelector('#accEmail').value.trim().toLowerCase();
@@ -11722,7 +11805,25 @@ function openDesignerAccount(welcome) {
     };
     try { bridge.getGoogleAccount(id); } catch (e) { toast('تعذّر فتح قائمة حسابات Google — اكتبي إيميلج يدوياً 📧', 'x', 6000); }
   });
-  setTimeout(() => { const i = m.querySelector(registered ? '#accName' : '#accEmail'); i.focus(); }, 30);
+  setTimeout(() => { const i = m.querySelector(welcome || registered ? '#accName' : '#accEmail'); if (i) i.focus(); }, 60);
+}
+
+/* round74: شاشة ترحيب سريعة للمسجّلات — تختفي وحدها أو بلمسة */
+function showSplashGreeting74() {
+  if (document.getElementById('splashGreet74')) return;
+  const first = (designerName() || '').trim().split(' ')[0];
+  const d = document.createElement('div');
+  d.id = 'splashGreet74'; d.className = 'splash74';
+  d.innerHTML = `<div class="splash74-inner">
+    <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
+    <h1>Inam Almakki <i>Designer</i></h1>
+    <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
+    <p class="splash74-version">إصدار 2026-12-30 • بدون حقوق 🔎</p>
+  </div>`;
+  document.body.appendChild(d);
+  const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
+  d.addEventListener('click', hide);
+  setTimeout(hide, 1500);
 }
 function ensureDesignerAccount() {
   if (validEmail(designerEmail())) return Promise.resolve(true);
@@ -13588,7 +13689,8 @@ initHomeNav();
 /* 👤 بوابة تسجيل إلزامية: ما ينفتح التطبيق إلا بعد الاسم والإيميل */
 setTimeout(() => { try {
   if (!validEmail(designerEmail())) openDesignerAccount(true);
-} catch {} }, 700);
+  else showSplashGreeting74();
+} catch {} }, 350);
 ensureAnimLoop();
 
 /* =====================================================================
