@@ -117,6 +117,7 @@ const ICONS = {
   mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  opacity:'<rect x="3" y="3" width="9" height="9" rx="1" fill="currentColor" stroke="none"/><rect x="12" y="12" width="9" height="9" rx="1" fill="currentColor" stroke="none"/><rect x="12" y="3" width="9" height="9" rx="1"/><rect x="3" y="12" width="9" height="9" rx="1"/>',
   ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2"/>',
 };
 function icon(name, cls = '') {
@@ -7780,14 +7781,18 @@ function renderLayers(c) {
     const name = o.name || (o.type === 'shape' ? shapeName(o.shape) : o.type === 'text' ? ('نص: ' + (o.text || '').slice(0, 24)) : o.type === 'image' ? 'صورة' : o.type === 'icon' ? 'أيقونة: ' + o.name : o.type === 'draw' ? 'رسم حر' : o.type === 'table' ? 'جدول' : 'مجموعة');
     const typeAr = { shape: 'شكل', text: 'نص', image: 'صورة/عنصر', icon: 'أيقونة', draw: 'رسم', group: 'مجموعة', table: 'جدول' }[o.type] || o.type;
     const ic = o.type === 'shape' ? 'grid' : o.type === 'text' ? 'type' : o.type === 'image' ? 'image' : o.type === 'icon' ? 'star' : o.type === 'draw' ? 'brush' : 'group';
-    const thumb = o.type === 'image' && o.src
-      ? `<img class="layer-thumb" src="${o.src}" alt="">`
-      : o.type === 'shape' && o.fill && o.fill.type === 'solid'
-        ? `<span class="layer-thumb" style="background:${escapeHtml(o.fill.color || '#ccc')}"></span>`
-        : `<span class="layer-thumb layer-thumb-ic">${icon(ic, 'ic')}</span>`;
+    const _tc71 = (o.color && typeof o.color === 'string') ? o.color : '#2b1055';
+    const _light71 = /^#f/i.test(_tc71) || _tc71 === '#fff' || _tc71 === 'white';
+    const preview71 = o.type === 'text'
+      ? `<span class="layer-preview layer-text-preview" style="font-family:'${escapeHtml(o.fontFamily || 'Amiri')}',serif;color:${escapeHtml(_tc71)};font-weight:${o.fontWeight || 700};${_light71 ? 'text-shadow:0 0 3px #7c3aed,0 1px 2px #7c3aed;' : ''}">${escapeHtml((o.text || '').trim() || 'نص فارغ')}</span>`
+      : o.type === 'image' && o.src
+        ? `<span class="layer-preview"><img class="layer-preview-img" src="${o.src}" alt=""></span>`
+        : o.type === 'shape'
+          ? `<span class="layer-preview"><canvas class="layer-shape-canvas" data-layer-shape="${o.id}" width="160" height="72"></canvas></span>`
+          : `<span class="layer-preview layer-preview-ic">${icon(ic, 'ic')}<small>${escapeHtml(name)}</small></span>`;
     return `<div class="layer-item ${state.selection.includes(o.id) ? 'sel' : ''} ${!o.visible ? 'layer-hidden' : ''}" data-layer-id="${o.id}" draggable="true">
-      ${thumb}
-      <span class="lname">${escapeHtml(name)}<small class="ltype">${typeAr}${o.locked ? ' • 🔒 مقفل' : ''}${!o.visible ? ' • مخفي' : ''}</small></span>
+      <span class="layer-drag" title="اسحبي لإعادة الترتيب">⠿</span>
+      <span class="lname71">${preview71}<small class="ltype">${typeAr}${o.locked ? ' • 🔒 مقفل' : ''}${!o.visible ? ' • مخفي' : ''}</small></span>
       <span class="lic" data-layer-act="lock" title="قفل/فتح">${icon(o.locked ? 'lock' : 'unlock', 'ic-sm')}</span>
       <span class="lic ${!o.visible ? 'off' : ''}" data-layer-act="vis" title="إظهار/إخفاء">${icon(o.visible ? 'eye' : 'eyeoff', 'ic-sm')}</span>
       <span class="lic" data-layer-act="up" title="رفع">${icon('atop', 'ic-sm')}</span>
@@ -7796,6 +7801,22 @@ function renderLayers(c) {
       <span class="lic" data-layer-act="del" title="حذف">${icon('trash', 'ic-sm')}</span>
     </div>`;
   }).join('');
+  c.querySelectorAll('[data-layer-shape]').forEach(cv71 => {
+    const o71 = state.objects.find(x => x.id === cv71.dataset.layerShape);
+    if (!o71) return;
+    const x71 = cv71.getContext('2d');
+    x71.clearRect(0,0,160,72);
+    const w71 = o71.width || 100, h71 = o71.height || 100;
+    const sc71 = Math.min(140 / Math.max(w71, 1), 56 / Math.max(h71, 1));
+    x71.save(); x71.translate(80 - w71 * sc71 / 2, 36 - h71 * sc71 / 2); x71.scale(sc71, sc71);
+    try { shapePath(x71, { shape: o71.shape, x: 0, y: 0, width: w71, height: h71, radius: o71.radius || 0, star: o71.star || 5, id: o71.id });
+      const f71 = o71.fill;
+      if (f71 && f71.type === 'gradient') { const g71 = x71.createLinearGradient(0,0,w71,h71); g71.addColorStop(0, f71.from || '#7c3aed'); g71.addColorStop(1, f71.to || '#e53170'); x71.fillStyle = g71; }
+      else x71.fillStyle = (f71 && f71.color) || o71.color || '#7c3aed';
+      x71.fill(['donut','ring','tag','pin','gear','frame'].includes(o71.shape) ? 'evenodd' : 'nonzero');
+      if (o71.stroke) { x71.strokeStyle = o71.stroke; x71.lineWidth = 2 / sc71; x71.stroke(); } } catch(e) {}
+    x71.restore();
+  });
   let dragFromId = null;
   c.querySelectorAll('.layer-item').forEach(item => {
     item.addEventListener('click', e => {
@@ -7833,6 +7854,30 @@ function renderLayers(c) {
         else state.selection = state.selection.includes(id) ? state.selection.filter(x => x !== id) : [...state.selection, id];
         render(); renderRight(); renderFloat();
       }
+    });
+    const handle71 = item.querySelector('.layer-drag');
+    if (handle71) handle71.addEventListener('pointerdown', e71 => {
+      e71.preventDefault(); e71.stopPropagation();
+      const fromId71 = item.dataset.layerId;
+      item.style.opacity = .6;
+      const move71 = ev71 => {
+        const t71 = document.elementFromPoint(ev71.clientX, ev71.clientY);
+        const row71 = t71 && t71.closest ? t71.closest('.layer-item') : null;
+        c.querySelectorAll('.layer-item').forEach(r71 => r71.style.outline = (row71 && r71 === row71 && r71.dataset.layerId !== fromId71) ? '2px dashed #d4af37' : '');
+        item._drop71 = row71 ? row71.dataset.layerId : null;
+      };
+      const up71 = () => {
+        document.removeEventListener('pointermove', move71); document.removeEventListener('pointerup', up71);
+        item.style.opacity = '';
+        const toId71 = item._drop71; item._drop71 = null;
+        if (toId71 && toId71 !== fromId71) {
+          const from71 = state.objects.findIndex(x => x.id === fromId71);
+          const to71 = state.objects.findIndex(x => x.id === toId71);
+          if (from71 >= 0 && to71 >= 0) { const [mv71] = state.objects.splice(from71, 1); state.objects.splice(to71, 0, mv71); render(); pushHistory(); }
+        }
+        renderRight();
+      };
+      document.addEventListener('pointermove', move71); document.addEventListener('pointerup', up71);
     });
     item.addEventListener('dragstart', () => { dragFromId = item.dataset.layerId; item.style.opacity = .5; });
     item.addEventListener('dragend', () => { item.style.opacity = ''; dragFromId = null; });
@@ -8168,6 +8213,57 @@ function wireBrandKit() {
 /* =====================================================================
    ACTIONS
    ===================================================================== */
+
+/* Round 72: زر الشفافية بشريط المحرر السفلي مثل كانفا */
+function syncOpacityPop72() {
+  const pop = $('#opacityPop'); if (!pop) return;
+  const sel = selObjects();
+  const v = sel.length ? Math.round((sel[0].opacity ?? 1) * 100) : 100;
+  const r = $('#opacityRange72'); if (r) r.value = v;
+  const val = $('#opacityVal72'); if (val) val.textContent = v + '%';
+  pop.querySelectorAll('[data-op-preset72]').forEach(b =>
+    b.classList.toggle('on', +b.dataset.opPreset72 === v));
+}
+function applyOpacity72(pct, commit) {
+  const sel = selObjects(); if (!sel.length) return;
+  const v = clamp(pct / 100, 0, 1);
+  sel.forEach(o => { o.opacity = v; });
+  syncOpacityPop72(); render();
+  if (commit) { renderRight(); pushHistory(); }
+}
+function toggleOpacityPop72(force) {
+  const pop = $('#opacityPop'); if (!pop) return;
+  const show = force !== undefined ? force : pop.classList.contains('hidden');
+  if (show) {
+    if (typeof isHomeOpen61 === 'function' && isHomeOpen61()) {
+      toast('افتحي تصميم وحدّدي عنصر أو ستيكر أولاً 🫧', 'opacity'); return;
+    }
+    if (!selObjects().length) {
+      toast('حدّدي عنصر أو ستيكر أولاً حتى تتحكمين بشفافيته 🫧', 'opacity'); return;
+    }
+    closeMobilePanels();
+    syncOpacityPop72();
+  }
+  pop.classList.toggle('hidden', !show);
+  const btn = document.querySelector('[data-action="opacity-pop"]');
+  if (btn) btn.classList.toggle('active', show);
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'opacityRange72') applyOpacity72(parseFloat(e.target.value) || 0, false);
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'opacityRange72') applyOpacity72(parseFloat(e.target.value) || 0, true);
+});
+document.addEventListener('click', e => {
+  const preset = e.target.closest('[data-op-preset72]');
+  if (preset) { applyOpacity72(+preset.dataset.opPreset72, true); return; }
+  if (e.target.closest('#opacityDone72')) { toggleOpacityPop72(false); return; }
+  const pop = $('#opacityPop');
+  if (pop && !pop.classList.contains('hidden') &&
+      !e.target.closest('#opacityPop') &&
+      !e.target.closest('[data-action="opacity-pop"]')) toggleOpacityPop72(false);
+});
+
 const ACTIONS = {
   undo, redo,
   'zoom-in': () => { const r = cvRect(); const [x, y] = toCanvas(r.left + r.width / 2, r.top + r.height / 2); zoomAt(x, y, state.zoom * 1.25); },
@@ -8185,6 +8281,7 @@ const ACTIONS = {
   'video-maker': () => openVideoMaker(),
   'video-export': () => exportVideo(),
   'brush-toggle': () => toggleBrush(),
+  'opacity-pop': () => toggleOpacityPop72(),
   'qr-open': () => openQrModal(),
   'eyedropper': () => startEyedropper(),
   'rulers-toggle': () => { state.showRulers = !state.showRulers; render(); renderRight(); toast(state.showRulers ? 'المساطر ظاهرة' : 'المساطر مخفية', 'ruler'); },
@@ -11242,7 +11339,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • أزرار صغيرة 📄</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • شفافية 🫧</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;

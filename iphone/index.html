@@ -120,7 +120,7 @@
         <button class="dd-item" data-action="save-as-template">💾 حفظ كقالب بقوالبي</button>
         <button class="dd-item" data-action="ai-settings">✨ إعدادات الذكاء الاصطناعي</button>
         <button class="dd-item" data-action="help-toggle">؟ اختصارات لوحة المفاتيح</button>
-        <div class="dd-version">إصدار 2026-12-30 • تلوين احترافي 🎨</div>
+        <div class="dd-version">إصدار 2026-12-30 • شفافية 🫧</div>
       </div>
     </details>
   </header>
@@ -150,7 +150,7 @@
       <div id="floatTools" class="hidden"></div>
       <div id="pageBar53" aria-label="التنقل بين الصفحات">
         <button data-p53-prev title="الصفحة السابقة">◀</button>
-        <button data-pages-overview title="عرض كل الصفحات">📄 عرض الصفحات <b data-page-indicator>1 / 1</b></button>
+        <button data-pages-overview title="عرض كل الصفحات">📄 <b data-page-indicator>1 / 1</b></button>
         <button data-p53-next title="الصفحة التالية">▶</button>
         <button data-p53-add title="صفحة جديدة بنفس الخلفية">＋ صفحة</button>
       </div>
@@ -192,6 +192,7 @@
     <button class="mb-btn" data-mtab="projects"><span class="mb-ic" data-micon="copy"></span><span class="mb-tx">مصنفاتي</span></button>
     <button class="mb-btn" data-msheet="right"><span class="mb-ic" data-micon="sliders"></span><span class="mb-tx">خصائص</span></button>
     <button class="mb-btn mb-layers" data-mlayers="1"><span class="mb-ic" data-micon="layers"></span><span class="mb-tx">🧱 طبقات</span></button>
+    <button class="mb-btn mb-wide" data-action="opacity-pop"><span class="mb-ic" data-micon="opacity"></span><span class="mb-tx">🫧 الشفافية</span></button>
     <button class="mb-btn" data-action="magic-resize"><span class="mb-ic" data-micon="resize"></span><span class="mb-tx">الحجم</span></button>
     <button class="mb-btn" data-action="brush-toggle"><span class="mb-ic" data-micon="brush"></span><span class="mb-tx">رسم</span></button>
     <button class="mb-btn" data-action="export-png"><span class="mb-ic" data-micon="download"></span><span class="mb-tx">تصدير</span></button>
@@ -223,6 +224,20 @@
   </div>
 </div>
 
+<!-- Round 72: transparency popover (Canva-style) -->
+<div id="opacityPop" class="opacity-pop hidden" role="dialog" aria-label="الشفافية">
+  <div class="opacity-head"><span>🫧 الشفافية</span><b id="opacityVal72">100%</b></div>
+  <input type="range" id="opacityRange72" min="0" max="100" step="1" value="100" aria-label="شفافية العنصر المحدد">
+  <div class="opacity-presets">
+    <button type="button" data-op-preset72="0">0%</button>
+    <button type="button" data-op-preset72="25">25%</button>
+    <button type="button" data-op-preset72="50">50%</button>
+    <button type="button" data-op-preset72="75">75%</button>
+    <button type="button" data-op-preset72="100">100%</button>
+    <button type="button" id="opacityDone72" class="opacity-done">✓ تم</button>
+  </div>
+</div>
+
 <!-- Freehand brush bar -->
 <div id="brushBar" class="brush-bar hidden">
   <span class="brush-title">🖌️ رسم حر</span>
@@ -248,7 +263,7 @@
   <div class="box">
     <button class="btn btn-icon close-x" data-action="help-toggle" id="helpClose">✕</button>
     <h3><span id="helpIcon"></span> اختصارات لوحة المفاتيح</h3>
-    <p class="app-version">إصدار 2026-12-30 • تلوين احترافي 🎨</p>
+    <p class="app-version">إصدار 2026-12-30 • شفافية 🫧</p>
     <table>
       <tr><td><span class="kbd">Ctrl</span> <span class="kbd">Z</span></td><td>تراجع</td></tr>
       <tr><td><span class="kbd">Ctrl</span> <span class="kbd">Y</span></td><td>إعادة</td></tr>
