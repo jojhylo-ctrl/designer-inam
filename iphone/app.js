@@ -7733,7 +7733,10 @@ function renderFloat() {
     const o = objById(state.selection[0]);
     if (o) {
       f.classList.remove('hidden');
-      f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-edit-text" data-action="edit-text" title="تعديل النص">✏️ تعديل النص</button>' : ''}
+      const _fonts68 = (window.INAM_FONT_LIST || []);
+      const _fontSel68 = (o.type === 'text' && !o.locked && _fonts68.length)
+        ? `<select class="float-font-select" data-float-font title="خطوط النص" aria-label="خطوط النص">${_fonts68.map(ff => `<option value="${ff.family}" ${ff.family === o.fontFamily ? 'selected' : ''} style="font-family:'${ff.family}'">${ff.label || ff.family}</option>`).join('')}</select>` : '';
+      f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 : ''}
         ${o.type === 'group' ? `<button class="fbtn" data-action="ungroup" title="فك التجميع">${icon('group')}</button>` : ''}
         <button class="fbtn" data-action="copy" title="نسخ">${icon('copy')}</button>
         <button class="fbtn" data-action="paste" title="لصق">${icon('copy')}</button>
@@ -7741,7 +7744,7 @@ function renderFloat() {
         <button class="fbtn" data-action="to-front" title="للمقدمة">${icon('atop')}</button>
         <button class="fbtn" data-action="to-back" title="للخلف">${icon('abottom')}</button>
         <button class="fbtn" data-action="lock-toggle" title="${o.locked ? 'فتح القفل' : 'قفل'}">${icon(o.locked ? 'lock' : 'unlock')}</button>
-        <button class="fbtn" data-action="delete" title="حذف">${icon('trash')}</button>`;
+        ${o.type === 'text' && !o.locked ? '' : `<button class="fbtn" data-action="delete" title="حذف">${icon('trash')}</button>`}`;
     } else { f.classList.add('hidden'); f.innerHTML = ''; }
   } else {
     f.classList.add('hidden');
@@ -10061,6 +10064,7 @@ document.addEventListener('dblclick', e => {
   if (chip && !e.target.closest('[data-page-act]')) renamePage(chip.dataset.pageId);
 });
 document.addEventListener('change', e => {
+  if (e.target.matches && e.target.matches('[data-float-font]')) { applyFontChoice(e.target.value); return; }
   if (e.target.id === 'pdfTextOpt') { pdfTextEditable = e.target.checked; return; }
   if (e.target.id === 'pdfInput') {
     const f = e.target.files && e.target.files[0];
@@ -10252,7 +10256,7 @@ function pdfTextObjects(tc, viewport, scaleX, scaleY, sampleBg) {
    image is evicted back to a placeholder. */
 const PDF_MAX_PAGES = 200;
 const PDF_MAX_BYTES = 200 * 1024 * 1024;
-const PDF_CACHE_MAX = 12;
+const PDF_CACHE_MAX = 8; /* round68: fewer, sharper pages in memory */
 const PDF_PLACEHOLDER_SRC = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 let pdfSession = null;      // { doc, total, count, cw, ch, longEdge, textEditable, meta:Map, cache:Map, inflight:Map }
 let pdfImporting = false;
@@ -10261,7 +10265,7 @@ document.addEventListener('click', e => {
   if (e.target && e.target.id === 'pdfCancelBtn') pdfCancelRequested = true;
 });
 function pdfRenderLongEdge(count) {
-  return count <= 30 ? 1800 : count <= 80 ? 1500 : count <= 140 ? 1350 : 1200;
+  return count <= 30 ? 2600 : count <= 80 ? 2200 : count <= 140 ? 1900 : 1600; /* round68 hi-res */
 }
 function pdfStripPages(pages) {
   /* Never serialize rendered PDF page images (history/autosave/projects):
@@ -10320,15 +10324,16 @@ async function ensurePdfPageRendered(pageIndex) {
       pg = await sess.doc.getPage(num);
       if (pdfSession !== sess) return false;
       const vpPt = pg.getViewport({ scale: 1 });
-      const renderScale = clamp(sess.longEdge / Math.max(vpPt.width, vpPt.height), .4, 3);
+      const renderScale = clamp(sess.longEdge / Math.max(vpPt.width, vpPt.height), .4, 4.5);
       const vp = pg.getViewport({ scale: renderScale });
       const c = document.createElement('canvas');
       c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const cx = c.getContext('2d');
       cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c.width, c.height);
-      await pg.render({ canvasContext: cx, viewport: vp }).promise;
+      cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+      await pg.render({ canvasContext: cx, viewport: vp, intent: 'print' }).promise;
       if (pdfSession !== sess) return false;
-      const src = c.toDataURL('image/jpeg', sess.count > 30 ? .88 : .92);
+      const src = c.toDataURL('image/jpeg', sess.count > 80 ? .92 : .95);
       sess.cache.set(num, { src });
       pdfSetSrcEverywhere(num, src);
       /* correct the fit geometry if the placeholder used estimated size
@@ -10460,7 +10465,7 @@ async function importPdfFile(file) {
     const first = await pdf.getPage(1);
     const vp1 = first.getViewport({ scale: 1 });
     /* canvas size from first page aspect; slightly smaller for big files */
-    const canvasLong = count <= 30 ? 1754 : count <= 80 ? 1600 : 1400;
+    const canvasLong = count <= 30 ? 2480 : count <= 80 ? 2100 : 1754; /* round68 A4-grade canvas */
     const cScale = canvasLong / Math.max(vp1.width, vp1.height);
     const cw = Math.max(200, Math.round(vp1.width * cScale));
     const ch = Math.max(200, Math.round(vp1.height * cScale));
@@ -11080,7 +11085,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • صور واضحة 🖼️</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • PDF واضح 📄</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
