@@ -1647,3 +1647,42 @@ body.page-hidden .bfly-sparkles{animation-play-state:paused}
 #presOverlay.pres-controls-hidden .pres-progress,
 #presOverlay.pres-controls-hidden .pres-close,
 #presOverlay.pres-controls-hidden .pres-menu{opacity:0;pointer-events:none}
+
+/* round59 projects organization */
+.proj-actions59{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.proj-actions59 .btn{min-height:48px;font-size:13px;padding:6px}
+.proj-filters59{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.proj-filters59 label{flex:1;min-width:100px;color:#f5d76e;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.proj-filters59 select{min-height:44px;border-radius:12px;border:1px solid rgba(245,215,110,.5);background:rgba(255,255,255,.95);color:#2b1055;font-size:14px;padding:0 8px;width:100%}
+.proj-view59{min-height:44px;white-space:nowrap}
+.proj-list59{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.proj-row59{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(245,215,110,.35);border-radius:16px;padding:8px}
+.proj-row-main59{flex:1;display:flex;align-items:center;gap:12px;text-align:right;color:#fff;background:none;border:none;padding:0;min-width:0;cursor:pointer}
+.proj-thumb59{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#fff;flex:none}
+.proj-thumb-empty59{display:flex;align-items:center;justify-content:center;font-size:28px}
+.proj-row-txt59{display:flex;flex-direction:column;gap:2px;min-width:0}
+.proj-row-txt59 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.proj-row-txt59 small{color:#d9c8ff;font-size:13px}
+.proj-dots59{background:none;border:none;color:#f5d76e;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;letter-spacing:2px}
+.proj-card59{position:relative}
+.proj-card59 .proj-dots59{align-self:flex-end}
+.proj-menu-box{max-width:420px}
+.proj-menu-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.proj-menu-list .btn{min-height:48px;text-align:right}
+
+/* Round60: محادثة Inam */
+.chat-title{margin:0 0 10px;color:#fff;font-size:19px}
+.chat-title span{font-size:12px;color:#2b1055;background:linear-gradient(135deg,#f5d76e,#e53170);border-radius:999px;padding:2px 10px;font-weight:900}
+.chat-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chat-quick button{min-height:44px;border-radius:999px;border:1.5px solid rgba(245,215,110,.6);background:rgba(255,255,255,.08);color:#ffe9a8;font-weight:800;font-size:14px;padding:8px 14px;cursor:pointer}
+.chat-log{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;padding:2px}
+.chat-bubble{max-width:88%;padding:12px 15px;font-size:16px;line-height:1.75;border-radius:18px;word-break:break-word}
+.chat-ai{align-self:flex-start;background:rgba(255,255,255,.95);color:#2b1055;border-bottom-right-radius:6px}
+.chat-user{align-self:flex-end;background:linear-gradient(135deg,#7c3aed,#e53170);color:#fff;border-bottom-left-radius:6px}
+.chat-typing{opacity:.75}
+.chat-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chat-actions button{min-height:42px;border-radius:12px;border:1.5px solid rgba(124,58,237,.45);background:#f3eaff;color:#4c1d95;font-weight:800;font-size:13.5px;padding:7px 11px;cursor:pointer}
+.chat-input-row{display:flex;gap:9px;margin-top:12px;align-items:stretch}
+.chat-input-row textarea{flex:1;min-width:0;box-sizing:border-box;border-radius:16px;border:2px solid rgba(245,215,110,.6);padding:11px 13px;font-size:16px;background:rgba(255,255,255,.96);color:#2b1055;resize:vertical}
+.chat-send{flex:0 0 92px;border:none;border-radius:16px;background:linear-gradient(135deg,#f5d76e,#e53170);color:#2b1055;font-weight:900;font-size:16px;cursor:pointer;min-height:56px}
+.chat-send:disabled{opacity:.55}

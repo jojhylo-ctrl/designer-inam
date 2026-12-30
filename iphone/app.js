@@ -10352,31 +10352,141 @@ function renderHomePage() {
   </div>`;
 }
 let _projQuery46 = '';
-function renderDesignsPage() {
-  const allProjs = homeProjects(); ensureProjectIds(allProjs);
-  const q46 = _projQuery46.trim();
-  const projs = q46 ? allProjs.filter(p => matchSearch40(p.name || '', q46)) : allProjs;
-  return `<div class="home-page-head"><h1>تصاميمك 👑</h1><p>${projs.length} مشروع — كل واحد ينحفظ تلقائياً</p></div>
-  <button class="btn btn-primary home-wide" data-home-open-editor>🦋 متابعة: ${escapeHtml(currentProjectName())}</button>
-  <button class="btn home-wide" data-proj-new>＋ مشروع جديد</button>
-  <button class="btn home-wide" data-home-save>💾 حفظ / تسمية المشروع الحالي</button>
-  <button class="btn home-wide" data-publish-current>🌐 انشر التصميم الحالي كقالب أونلاين</button>
-  <label class="home-search">${icon('search')}<input type="search" id="projSearch46" placeholder="ابحثي بمشاريعك…" value="${escapeHtml(_projQuery46)}"></label>
-  ${projs.length ? `<div class="home-design-grid">${projs.map((p, i) => `
-    <div class="home-design" style="${p.id === _curProjId ? 'outline:2px solid #d4af37;border-radius:16px' : ''}">
+let _projType59 = 'الكل', _projFolder59 = 'الكل', _projSort59 = 'recent';
+let _projView59 = 'list';
+try { _projView59 = localStorage.getItem('inam-proj-view') || 'list'; _projSort59 = localStorage.getItem('inam-proj-sort') || 'recent'; } catch (e) {}
+function projType59(p) {
+  const w = (p.canvas && p.canvas.width) || 0, h = (p.canvas && p.canvas.height) || 0;
+  const name = p.name || '', pages = (p.pages || []).length;
+  if (/pdf/i.test(name)) return 'PDF';
+  if (pages > 1 && w > h) return 'عرض تقديمي';
+  if (w && h && Math.abs(w / h - 210 / 297) < .04) return 'مستند A4';
+  if (w && h && Math.abs(w / h - 9 / 16) < .04) return 'قصة';
+  if (w === h && w) return 'منشور مربع';
+  if (pages > 1) return 'متعدد الصفحات';
+  return 'تصميم';
+}
+function projDate59(p) {
+  const t = p.updatedAt || p.ts; if (!t) return '';
+  try { return new Date(t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
+}
+function projMenu59(id) {
+  const p = homeProjects().find(x => x.id === id); if (!p) return;
+  let m = $('#projMenuModal');
+  if (!m) { m = document.createElement('div'); m.id = 'projMenuModal'; m.className = 'modal hidden'; document.body.appendChild(m); }
+  const folders = [...new Set(homeProjects().map(x => x.folder).filter(Boolean))];
+  m.innerHTML = `<div class="box proj-menu-box">
+    <h3>${escapeHtml(p.name || 'تصميم')}</h3>
+    <p class="note">${escapeHtml(projType59(p))} • خاص 🔒 • ${projDate59(p)}${p.folder ? ' • 📁 ' + escapeHtml(p.folder) : ''}</p>
+    <div class="proj-menu-list">
+      <button class="btn btn-primary" data-pm="open">📂 فتح</button>
+      <button class="btn" data-pm="rename">✏️ إعادة تسمية</button>
+      <button class="btn" data-pm="dup">📋 نسخ المشروع</button>
+      <button class="btn" data-pm="publish">🌐 نشر كقالب</button>
+      <button class="btn" data-pm="folder">📁 نقل إلى مجلد…</button>
+      ${folders.map(f => `<button class="btn" data-pm-folder="${escapeHtml(f)}">📁 ${escapeHtml(f)}</button>`).join('')}
+      ${p.folder ? '<button class="btn" data-pm="nofolder">📁 إخراج من المجلد</button>' : ''}
+      <button class="btn btn-danger" data-pm="del">🗑️ حذف</button>
+      <button class="btn" data-pm="close">إلغاء</button>
+    </div></div>`;
+  m.classList.remove('hidden');
+  const close = () => m.classList.add('hidden');
+  m.onclick = e => { if (e.target === m) close(); };
+  m.querySelectorAll('[data-pm],[data-pm-folder]').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.pm, fol = b.dataset.pmFolder;
+    close();
+    if (fol) { setProjFolder59(id, fol); return; }
+    if (act === 'open') openProjectById(id);
+    else if (act === 'rename') renameProjectById(id);
+    else if (act === 'dup') duplicateProjectById(id);
+    else if (act === 'del') deleteProjectById(id);
+    else if (act === 'nofolder') setProjFolder59(id, '');
+    else if (act === 'folder') askName('اسم المجلد', p.folder || '', name => setProjFolder59(id, name));
+    else if (act === 'publish') {
+      const q = homeProjects().find(x => x.id === id); if (!q) return;
+      openPublishDialog((name, cat) => ({
+        inamTemplate: 1, id: tplSlug(name) + '-' + Date.now().toString(36), name, cat, ts: Date.now(),
+        canvas: q.canvas, pages: JSON.parse(JSON.stringify(pdfStripPages(q.pages))), pageIdx: 0, thumb: q.thumb || '',
+      }), q.name || 'قالب Inam');
+    }
+  }));
+}
+function setProjFolder59(id, folder) {
+  const projs = loadProjects(); const p = projs.find(x => x.id === id); if (!p) return;
+  if (folder) p.folder = folder; else delete p.folder;
+  saveProjectsList(projs);
+  toast(folder ? 'اننقل إلى مجلد: ' + folder + ' 📁' : 'طلع من المجلد 📁', 'check');
+  if (typeof renderHomeApp === 'function') renderHomeApp();
+}
+function projRow59(p) {
+  const cur = p.id === _curProjId;
+  if (_projView59 === 'grid') return `
+    <div class="home-design proj-card59" style="${cur ? 'outline:2px solid #d4af37' : ''}">
       <button class="home-design-open" data-proj-open="${p.id}">
         ${p.thumb ? `<img src="${p.thumb}" alt="">` : '<span class="home-recent-art">🎨</span>'}
-        <span class="home-recent-name">${escapeHtml(p.name || 'تصميم')}${p.id === _curProjId ? ' 👑' : ''}</span>
-        <span class="home-recent-sub">${(p.updatedAt || p.ts) ? new Date(p.updatedAt || p.ts).toLocaleDateString('ar-EG') : ''} • ${(p.pages || []).length} صفحة</span></button>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn home-design-del" style="flex:1" data-proj-rename="${p.id}">✏️ اسم</button>
-        <button class="btn home-design-del" style="flex:1" data-proj-dup="${p.id}">نسخة</button>
-        <button class="btn home-design-del" style="flex:1" data-publish-project="${i}">🌐 انشر</button>
-        <button class="btn btn-danger home-design-del" style="flex:1" data-proj-del="${p.id}" aria-label="حذف">${icon('trash', 'ic-sm')} حذف</button>
-      </div>
-    </div>`).join('')}</div>`
-  : '<div class="home-empty">🎨<b>لا توجد مشاريع بعد</b><span>اضغطي مشروع جديد وابدئي</span></div>'}`;
+        <span class="home-recent-name">${escapeHtml(p.name || 'تصميم')}${cur ? ' 👑' : ''}</span>
+        <span class="home-recent-sub">${escapeHtml(projType59(p))} • خاص 🔒</span>
+        <span class="home-recent-sub">${projDate59(p)} • ${(p.pages || []).length} صفحة${p.folder ? ' • 📁 ' + escapeHtml(p.folder) : ''}</span></button>
+      <button class="btn proj-dots59" data-proj-menu="${p.id}" aria-label="خيارات المشروع">•••</button>
+    </div>`;
+  return `
+    <div class="proj-row59" style="${cur ? 'outline:2px solid #d4af37' : ''}">
+      <button class="proj-row-main59" data-proj-open="${p.id}">
+        ${p.thumb ? `<img class="proj-thumb59" src="${p.thumb}" alt="">` : '<span class="proj-thumb59 proj-thumb-empty59">🎨</span>'}
+        <span class="proj-row-txt59">
+          <b>${escapeHtml(p.name || 'تصميم')}${cur ? ' 👑' : ''}</b>
+          <small>${escapeHtml(projType59(p))} • خاص 🔒${p.folder ? ' • 📁 ' + escapeHtml(p.folder) : ''}</small>
+          <small>${projDate59(p)} • ${(p.pages || []).length} صفحة</small>
+        </span></button>
+      <button class="proj-dots59" data-proj-menu="${p.id}" aria-label="خيارات المشروع">•••</button>
+    </div>`;
 }
+function renderDesignsPage() {
+  const allProjs = homeProjects(); ensureProjectIds(allProjs);
+  const q = _projQuery46.trim();
+  const types = ['الكل', ...new Set(allProjs.map(projType59))];
+  const folders = ['الكل', ...new Set(allProjs.map(p => p.folder).filter(Boolean)), 'بدون مجلد'];
+  let projs = allProjs.filter(p =>
+    (!q || matchSearch40((p.name || '') + ' ' + (p.folder || '') + ' ' + projType59(p), q)) &&
+    (_projType59 === 'الكل' || projType59(p) === _projType59) &&
+    (_projFolder59 === 'الكل' || (_projFolder59 === 'بدون مجلد' ? !p.folder : p.folder === _projFolder59)));
+  projs = projs.slice().sort((a, b) =>
+    _projSort59 === 'oldest' ? (a.updatedAt || a.ts || 0) - (b.updatedAt || b.ts || 0)
+    : _projSort59 === 'name' ? String(a.name || '').localeCompare(String(b.name || ''), 'ar')
+    : (b.updatedAt || b.ts || 0) - (a.updatedAt || a.ts || 0));
+  const filtering = q || _projType59 !== 'الكل' || _projFolder59 !== 'الكل';
+  const recent = filtering ? [] : allProjs.slice().sort((a, b) => (b.updatedAt || b.ts || 0) - (a.updatedAt || a.ts || 0)).slice(0, 5);
+  const opt = (v, cur) => `<option value="${escapeHtml(v)}" ${v === cur ? 'selected' : ''}>${escapeHtml(v)}</option>`;
+  return `<div class="home-page-head"><h1>جميع المشروعات 📁</h1><p>${allProjs.length} مشروع — كل واحد ينحفظ تلقائياً</p></div>
+  <button class="btn btn-primary home-wide" data-home-open-editor>🦋 متابعة: ${escapeHtml(currentProjectName())}</button>
+  <div class="proj-actions59">
+    <button class="btn" data-proj-new>＋ مشروع جديد</button>
+    <button class="btn" data-home-save>💾 حفظ / تسمية الحالي</button>
+    <button class="btn" data-publish-current>🌐 انشر الحالي كقالب</button>
+  </div>
+  <label class="home-search">${icon('search')}<input type="search" id="projSearch46" placeholder="ابحث عن التصاميم والمجلدات والتحميلات…" value="${escapeHtml(_projQuery46)}"></label>
+  <div class="proj-filters59">
+    <label>النوع<select id="projType59">${types.map(t => opt(t, _projType59)).join('')}</select></label>
+    <label>الفئة<select id="projFolder59">${folders.map(f => opt(f, _projFolder59)).join('')}</select></label>
+    <label>تاريخ التعديل<select id="projSort59">
+      <option value="recent" ${_projSort59 === 'recent' ? 'selected' : ''}>الأحدث أولاً</option>
+      <option value="oldest" ${_projSort59 === 'oldest' ? 'selected' : ''}>الأقدم أولاً</option>
+      <option value="name" ${_projSort59 === 'name' ? 'selected' : ''}>حسب الاسم</option></select></label>
+    <button class="btn proj-view59" id="projView59" aria-label="تبديل العرض">${_projView59 === 'grid' ? '☰ قائمة' : '⊞ شبكة'}</button>
+  </div>
+  ${recent.length ? `<div class="home-sec-head"><h2>الأنشطة الأحدث</h2></div>
+  <div class="proj-list59">${recent.map(projRow59).join('')}</div>
+  <div class="home-sec-head"><h2>جميع العناصر</h2><span class="home-count">${projs.length} مشروع</span></div>` : ''}
+  ${projs.length
+    ? (_projView59 === 'grid'
+      ? `<div class="home-design-grid">${projs.map(projRow59).join('')}</div>`
+      : `<div class="proj-list59">${projs.map(projRow59).join('')}</div>`)
+    : `<div class="home-empty">🎨<b>${allProjs.length ? 'لا توجد مشاريع مطابقة' : 'لا توجد مشاريع بعد'}</b><span>${allProjs.length ? 'جرّبي بحث أو فلتر ثاني' : 'اضغطي مشروع جديد وابدئي'}</span></div>`}`;
+}
+document.addEventListener('click', e => {
+  const pm = e.target.closest('[data-proj-menu]');
+  if (pm) { e.preventDefault(); e.stopPropagation(); projMenu59(pm.dataset.projMenu); }
+}, true);
 function renderTemplatesPage() {
   const q = tplQuery.trim();
   const normAr = v => (v || '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
@@ -10399,16 +10509,103 @@ function renderTemplatesPage() {
     : '<div class="home-empty">🔍<b>لا توجد قوالب مطابقة</b><span>جرّبي كلمة ثانية</span></div>'}`;
 }
 
+
+/* ---------- Round60: محادثة Inam المجانية (Cloudflare Workers AI) ---------- */
+const CHAT_API = 'https://inam-community.designerinam.workers.dev/chat';
+const CHAT_QUICK = [
+  ['💡 فكرة تصميم', 'اعطيني فكرة تصميم احترافية لمنشور إنستغرام، باختصار وبنقاط واضحة'],
+  ['✍️ نص إعلان', 'اكتبي نص إعلان قصير وجذاب لخدمة تصميم، مع عنوان قوي'],
+  ['🎨 ألوان', 'اقترحي لوحة ألوان فخمة لتصميم بنفسجي وذهبي، مع أكواد الألوان'],
+  ['🖼️ وصف صورة', 'اكتبي وصف صورة واحد مفصّل جاهز للتوليد: فراشة ذهبية فوق ورد بنفسجي فخم'],
+];
+let _chat60 = { msgs: [], busy: false };
+function chatBubblesHtml() {
+  if (!_chat60.msgs.length) return '<div class="chat-bubble chat-ai">🦋 أهلاً! أنا Inam، أكدر أساعدج بأفكار التصميم ونصوص الإعلانات والألوان ووصف الصور. شنو تريدين اليوم؟</div>';
+  return _chat60.msgs.map((m, i) => m.role === 'user'
+    ? `<div class="chat-bubble chat-user">${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>`
+    : `<div class="chat-bubble chat-ai">${escapeHtml(m.content).replace(/\n/g, '<br>')}
+        <div class="chat-actions">
+          <button type="button" data-chat-gen="${i}">✨ ولّد صورة من هذا</button>
+          <button type="button" data-chat-copy="${i}">📋 انسخ</button>
+          <button type="button" data-chat-text="${i}">🅰️ ضيف كنص بالتصميم</button>
+        </div></div>`).join('') +
+    (_chat60.busy ? '<div class="chat-bubble chat-ai chat-typing">Inam تكتب… 🦋</div>' : '');
+}
+function chatSectionHtml() {
+  return `<div class="inam-chat chat60">
+    <h3 class="chat-title">💬 محادثة Inam <span>مجانية</span></h3>
+    <div class="chat-quick">${CHAT_QUICK.map((q, i) => `<button type="button" data-chat-quick="${i}">${q[0]}</button>`).join('')}</div>
+    <div class="chat-log" id="chatLog">${chatBubblesHtml()}</div>
+    <div class="chat-input-row">
+      <textarea id="chatInput" rows="2" placeholder="اسألي Inam… مثال: فكرة تصميم دعوة زفاف"></textarea>
+      <button type="button" class="chat-send" data-chat-send ${_chat60.busy ? 'disabled' : ''}>إرسال 💬</button>
+    </div>
+  </div>`;
+}
+function refreshChat60() {
+  const log = document.getElementById('chatLog');
+  if (log) { log.innerHTML = chatBubblesHtml(); log.scrollTop = log.scrollHeight; }
+  const btn = document.querySelector('[data-chat-send]');
+  if (btn) btn.disabled = _chat60.busy;
+}
+async function sendChat60(text) {
+  const content = String(text || '').trim();
+  if (!content || _chat60.busy) return;
+  _chat60.msgs.push({ role: 'user', content });
+  _chat60.busy = true; refreshChat60();
+  try {
+    const r = await fetch(CHAT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: _chat60.msgs.slice(-12) }) });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d || !d.ok) throw new Error(d && d.error === 'rate_limit' || d && d.error === 'quota'
+      ? 'خلصت حصة المحادثة المجانية اليوم، جرّبي باجر 🦋' : 'ما وصل رد، تأكدي من النت وجرّبي مرة ثانية');
+    _chat60.msgs.push({ role: 'assistant', content: d.reply });
+  } catch (e) {
+    _chat60.msgs.push({ role: 'assistant', content: '⚠️ ' + (e.message || 'صار خطأ بالاتصال') });
+  }
+  _chat60.busy = false; refreshChat60();
+}
+function chatAddAsText60(txt) {
+  const o = newText(state.canvas.width / 2 - 260, state.canvas.height / 2 - 60, String(txt).slice(0, 600), 40, 700);
+  o.width = 520; o.align = 'center'; recalcTextH(o);
+  state.objects.push(o); state.selection = [o.id];
+  openEditor(); renderRight(); renderFloat(); render(); pushHistory();
+  toast('انضاف كنص بالتصميم 🅰️', 'type');
+}
+document.addEventListener('click', e => {
+  const q = e.target.closest('[data-chat-quick]');
+  if (q) { sendChat60(CHAT_QUICK[+q.dataset.chatQuick][1]); return; }
+  if (e.target.closest('[data-chat-send]')) {
+    const ta = document.getElementById('chatInput');
+    const v = ta ? ta.value : ''; if (ta) ta.value = '';
+    sendChat60(v); return;
+  }
+  const cg = e.target.closest('[data-chat-gen]');
+  if (cg) { const m = _chat60.msgs[+cg.dataset.chatGen]; if (m) { PRO.genState.prompt = m.content; PRO.genState.model = 'flux'; generateGallery(m.content); } return; }
+  const cc = e.target.closest('[data-chat-copy]');
+  if (cc) { const m = _chat60.msgs[+cc.dataset.chatCopy];
+    if (m && navigator.clipboard) navigator.clipboard.writeText(m.content).then(() => toast('اننسخ 📋', 'copy')).catch(() => toast('ما كدرت أنسخ', 'x'));
+    return; }
+  const ct = e.target.closest('[data-chat-text]');
+  if (ct) { const m = _chat60.msgs[+ct.dataset.chatText]; if (m) chatAddAsText60(m.content); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'chatInput' && e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault(); const v = e.target.value; e.target.value = ''; sendChat60(v);
+  }
+});
+
 function renderInamPage() {
   const g = PRO.genState;
   return `<div class="home-page-head inam-head">
     <div class="home-hero-bfly"><span class="bfly-flap" aria-hidden="true"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles"></span></span></div>
-    <div><h1>Inam <i>AI</i></h1><p>اكتبي وصف الصورة بس، واضغطي إنشاء ✨</p></div></div>
+    <div><h1>Inam <i>AI</i></h1><p>محادثة أفكار ونصوص 💬 وتوليد صور ✨</p></div></div>
   <div class="inam-chat">
     <div class="inam-msg">🦋 أهلاً! أنا Inam، أكدر أنشئ لك صورة احترافية. شنو تريدين اليوم؟</div>
     <div id="inamResults">${genResultsHtml()}</div>
     <div class="gen-status" id="inamStatus"><span class="dot"></span><span id="inamStatusTxt">${PRO.gen.some(x => x.status === 'loading') ? 'جارٍ إنشاء Inam...' : 'جاهزة للإنشاء'}</span></div>
   </div>
+  ${chatSectionHtml()}
   <div class="inam-controls">
     <textarea id="inamPrompt" rows="3" placeholder="صفي الصورة… مثال: ورد طبيعي دقة عالية">${escapeHtml(g.prompt)}</textarea>
     ${genModelToggleHtml('data-inam-model')}
@@ -10432,7 +10629,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • عرض تقديمي 🎬</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • محادثة Inam 💬</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -10452,6 +10649,10 @@ function renderHomeApp() {
   if (ps46) { let deb = null; ps46.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => {
     _projQuery46 = ps46.value; const pos = ps46.selectionStart; renderHomeApp();
     const n = $('#projSearch46'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }, 220); }); }
+  const pt59 = $('#projType59'); if (pt59) pt59.addEventListener('change', () => { _projType59 = pt59.value; renderHomeApp(); });
+  const pf59 = $('#projFolder59'); if (pf59) pf59.addEventListener('change', () => { _projFolder59 = pf59.value; renderHomeApp(); });
+  const pso59 = $('#projSort59'); if (pso59) pso59.addEventListener('change', () => { _projSort59 = pso59.value; try { localStorage.setItem('inam-proj-sort', _projSort59); } catch (e) {} renderHomeApp(); });
+  const pv59 = $('#projView59'); if (pv59) pv59.addEventListener('click', () => { _projView59 = _projView59 === 'grid' ? 'list' : 'grid'; try { localStorage.setItem('inam-proj-view', _projView59); } catch (e) {} renderHomeApp(); });
   const ts = $('#homeTplSearch');
   if (ts) {
     let deb = null;
