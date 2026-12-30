@@ -1462,7 +1462,7 @@ function drawObject(c, o, scale) {
    painted once to an offscreen canvas and blitted during interaction. */
 let _staticCv = null, _staticKey = '';
 function staticLayerKey(objects, w, h, bg, n) {
-  let k = w + 'x' + h + '|' + (bg.transparent ? 't' : (bg.bgType || bg.type) + bg.bg + (bg.pattern || '') + JSON.stringify(bg.gradient || '')) + '|';
+  let k = w + 'x' + h + '|' + (bg.transparent ? 't' : (bg.bgType || bg.type) + bg.bg + (bg.pattern || '') + '|' + (bg.patternColor || '') + JSON.stringify(bg.gradient || '')) + '|';
   for (let i = 0; i < n; i++) { const o = objects[i]; k += o.id + ',' + o.x + ',' + o.y + ',' + o.width + ',' + o.height + ',' + (o.src ? o.src.length + ':' + o.src.slice(-24) + ':' + (imgCache.has(o.src) ? 1 : 0) : '') + ';'; }
   return k;
 }
@@ -7114,6 +7114,14 @@ function colorLine(path, label, color) {
   </div>`;
 }
 function bindColorLines(container, target) {
+  const liveDot = (path, col) => {
+    container.querySelectorAll('[data-color-path]').forEach(b => {
+      if (b.dataset.colorPath === path) { const d = b.querySelector('.dot'); if (d) d.style.background = col === 'none' ? 'transparent' : col; }
+    });
+    container.querySelectorAll('[data-hex-path]').forEach(i2 => {
+      if (i2.dataset.hexPath === path && document.activeElement !== i2) i2.value = String(col || '').replace('#', '');
+    });
+  };
   container.querySelectorAll('[data-color-path]').forEach(btn => {
     btn.addEventListener('click', () => {
       const path = btn.dataset.colorPath;
@@ -7121,18 +7129,23 @@ function bindColorLines(container, target) {
         setPath(target, path, col);
         render(); renderRight();
         pushHistory();
-      });
+      }, col => { setPath(target, path, col); liveDot(path, col); render(); });
     });
   });
   container.querySelectorAll('[data-hex-path]').forEach(inp => {
-    inp.addEventListener('change', () => {
+    const applyHex = final => {
       let v = inp.value.trim();
       if (/^#?[0-9a-f]{6}$/i.test(v)) {
         if (!v.startsWith('#')) v = '#' + v;
-        setPath(target, inp.dataset.hexPath, v.toLowerCase());
-        render(); renderRight(); pushHistory();
-      } else renderRight();
-    });
+        v = v.toLowerCase();
+        setPath(target, inp.dataset.hexPath, v);
+        liveDot(inp.dataset.hexPath, v);
+        render();
+        if (final) { renderRight(); pushHistory(); }
+      } else if (final) renderRight();
+    };
+    inp.addEventListener('input', () => applyHex(false));
+    inp.addEventListener('change', () => applyHex(true));
   });
 }
 function slider(path, label, min, max, step, value, suffix = '') {
@@ -7739,7 +7752,7 @@ function renderFloat() {
    COLOR POPOVER
    ===================================================================== */
 let popCallback = null;
-function openColorPop(anchor, color, cb) {
+function openColorPop(anchor, color, cb, liveCb) {
   popCallback = cb;
   const pop = $('#colorPop');
   pop.innerHTML = `
@@ -7767,6 +7780,12 @@ function openColorPop(anchor, color, cb) {
   if (native) native.addEventListener('input', () => {
     const hex = $('#colorPop .cp-hex');
     if (hex) hex.value = native.value.replace('#', '');
+    if (liveCb) liveCb(native.value.toLowerCase());
+  });
+  const cpHex = pop.querySelector('.cp-hex');
+  if (cpHex) cpHex.addEventListener('input', () => {
+    const v = cpHex.value.trim();
+    if (liveCb && /^#?[0-9a-f]{6}$/i.test(v)) liveCb((v.startsWith('#') ? v : '#' + v).toLowerCase());
   });
   if (native) native.addEventListener('change', () => apply(native.value.toLowerCase()));
   pop.querySelector('.cp-hex').addEventListener('keydown', e => {
@@ -11059,7 +11078,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • غلاف مفكرة 📓</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • قالب مرتب ✨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -13918,17 +13937,96 @@ try { ensureCurrentProject(); } catch (e) {}
 
 /* ===== Round 46: image template -> editable template (OCR) + pro tools ===== */
 let _conv = null, _tessPromise = null, _fmtClip = null;
-function convOcrLines(data) {
-  const out = [];
+function convOcrCleanText(t) {
+  return String(t || '').replace(/[|~^_=+<>\\\/\[\]{}()«»"“”'‘’`•·:;,.!?؟،؛\-–—]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function convOcrIsRealText(text, conf, box, imgW, imgH) {
+  const clean = convOcrCleanText(text);
+  if (!clean) return false;
+  if (conf != null && conf < 48) return false;
+  const letters = (clean.match(/[\u0600-\u06FFA-Za-z]/g) || []).length;
+  const digits = (clean.match(/[0-9٠-٩]/g) || []).length;
+  const nonSpace = clean.replace(/\s/g, '').length;
+  if (letters < 3 || nonSpace < 3) return false;
+  if (letters / Math.max(1, nonSpace) < .62) return false;
+  const words = clean.split(' ').filter(Boolean);
+  const realWords = words.filter(w => (w.match(/[\u0600-\u06FFA-Za-z]/g) || []).length >= 2);
+  if (!realWords.length) return false;
+  if (words.length === 1 && letters < 4 && (conf == null || conf < 78)) return false;
+  if (words.length >= 3 && realWords.length / words.length < .5) return false;
+  // repeated junk from decorative frames, e.g. "ض ض ض" / "a a a"
+  const counts = {}; words.forEach(w => counts[w] = (counts[w] || 0) + 1);
+  if (words.length >= 3 && Math.max(...Object.values(counts)) / words.length >= .6) return false;
+  if (/^(.)\1{2,}$/.test(clean.replace(/\s/g, ''))) return false;
+  // long thin frame/border detections are not text
+  if (box && imgW && imgH) {
+    const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+    if (bh < imgH * .012) return false;
+    if (bw > imgW * .82 && bh < imgH * .035) return false;
+    if (bh > 0 && bw / bh > 28) return false;
+  }
+  return true;
+}
+function convOcrLines(data, imgW, imgH) {
+  const raw = [];
   const pushLine = l => {
     if (!l || !l.text || !l.bbox) return;
-    const text = String(l.text).trim();
-    if (!text || (l.confidence != null && l.confidence < 35)) return;
-    out.push({ text, x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1, conf: l.confidence });
+    const text = convOcrCleanText(l.text);
+    if (!convOcrIsRealText(text, l.confidence, l.bbox, imgW, imgH)) return;
+    raw.push({ text, x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1, conf: l.confidence == null ? 60 : l.confidence });
   };
   if (data && Array.isArray(data.lines) && data.lines.length) data.lines.forEach(pushLine);
-  else if (data && Array.isArray(data.blocks)) data.blocks.forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(pushLine)));
-  return out;
+  else if (data && Array.isArray(data.blocks)) data.blocks.forEach(b => (b.paragraphs || []).forEach(pg => (pg.lines || []).forEach(pushLine)));
+  // drop overlapping duplicates, keep higher confidence
+  raw.sort((a, b) => b.conf - a.conf);
+  const kept = [];
+  raw.forEach(l => {
+    const dup = kept.some(k => {
+      const ix = Math.max(0, Math.min(l.x1, k.x1) - Math.max(l.x0, k.x0));
+      const iy = Math.max(0, Math.min(l.y1, k.y1) - Math.max(l.y0, k.y0));
+      const inter = ix * iy, minA = Math.min((l.x1-l.x0)*(l.y1-l.y0), (k.x1-k.x0)*(k.y1-k.y0));
+      return minA > 0 && inter / minA > .55;
+    });
+    if (!dup) kept.push(l);
+  });
+  // merge fragments on the same visual line (Arabic: right fragment first)
+  kept.sort((a, b) => (a.y0 - b.y0) || (b.x0 - a.x0));
+  const merged = [];
+  kept.forEach(l => {
+    const m = merged.find(k => {
+      const overlapY = Math.min(l.y1, k.y1) - Math.max(l.y0, k.y0);
+      const gapX = Math.max(k.x0 - l.x1, l.x0 - k.x1);
+      return overlapY > Math.min(l.y1-l.y0, k.y1-k.y0) * .5 && gapX < Math.max(l.y1-l.y0, k.y1-k.y0) * 1.6;
+    });
+    if (m) {
+      const arabic = /[\u0600-\u06FF]/.test(m.text + l.text);
+      m.text = arabic ? (l.x0 > m.x0 ? l.text + ' ' + m.text : m.text + ' ' + l.text)
+                      : (l.x0 < m.x0 ? l.text + ' ' + m.text : m.text + ' ' + l.text);
+      m.x0 = Math.min(m.x0, l.x0); m.x1 = Math.max(m.x1, l.x1);
+      m.y0 = Math.min(m.y0, l.y0); m.y1 = Math.max(m.y1, l.y1);
+      m.conf = Math.max(m.conf, l.conf);
+    } else merged.push({ ...l });
+  });
+  merged.sort((a, b) => (a.y0 - b.y0) || (b.x0 - a.x0));
+  return merged.slice(0, 20);
+}
+function convOcrImageSrc() {
+  // grayscale + contrast stretch + upscale: cleaner OCR, decorative frame fades
+  try {
+    const img = _conv.imgEl, scale = Math.min(2, 2400 / Math.max(_conv.imgW, _conv.imgH));
+    const c = document.createElement('canvas');
+    c.width = Math.round(_conv.imgW * scale); c.height = Math.round(_conv.imgH * scale);
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let g = .299 * d[i] + .587 * d[i+1] + .114 * d[i+2];
+      g = Math.max(0, Math.min(255, (g - 128) * 1.45 + 128));
+      d[i] = d[i+1] = d[i+2] = g;
+    }
+    x.putImageData(id, 0, 0);
+    return { src: c.toDataURL('image/png'), scale };
+  } catch (e) { return { src: _conv.src, scale: 1 }; }
 }
 function convSampleColors(px, w, h, box) {
   const clamp = (v, m) => Math.max(0, Math.min(m - 1, Math.round(v)));
@@ -13975,9 +14073,11 @@ async function convRunOcr() {
       if (m && m.status === 'recognizing text') setSt('🔎 جارٍ قراءة النصوص بالصورة… ' + Math.round((m.progress || 0) * 100) + '%');
       else if (m && /loading|initializing/.test(m.status || '')) setSt('⏳ جارٍ تحميل لغة القراءة… ' + Math.round((m.progress || 0) * 100) + '%');
     } });
-    const { data } = await worker.recognize(_conv.src);
+    const ocrImg = convOcrImageSrc();
+    const { data } = await worker.recognize(ocrImg.src);
     await worker.terminate();
-    const lines = convOcrLines(data);
+    const lines = convOcrLines(data, _conv.imgW * ocrImg.scale, _conv.imgH * ocrImg.scale)
+      .map(l => ({ ...l, x0: l.x0 / ocrImg.scale, y0: l.y0 / ocrImg.scale, x1: l.x1 / ocrImg.scale, y1: l.y1 / ocrImg.scale }));
     if (!lines.length) { setSt('ما لقينا نص واضح بالصورة 😔 جرّبي الوضع اليدوي: اضغطي على مكان النص بالصورة.'); _conv.manual = true; convRender(); return; }
     const px = convPixels();
     _conv.items = lines.map(l => {
@@ -14109,36 +14209,36 @@ function convRender() {
         color:${it.color};font-weight:700;font-size:clamp(10px,3.4vw,20px);overflow:hidden;text-align:center;padding:2px">${escapeHtml(it.text)}</div>`).join('') : ''}`;
   const list = document.getElementById('convList');
   if (list) list.innerHTML = _conv.items.length ? _conv.items.map((it, i) => `
-    <div style="display:flex;gap:6px;margin:6px 0">
-      <input data-conv-text="${i}" value="${escapeHtml(it.text)}" style="flex:1;min-width:0">
+    <div class="conv-item">
+      <input data-conv-text="${i}" value="${escapeHtml(it.text)}">
       <button class="btn btn-danger" data-conv-del="${i}" title="حذف">🗑️</button>
-    </div>`).join('') : '<p class="note">لا توجد نصوص بعد — اضغطي «قراءة النص تلقائياً» أو فعّلي اليدوي واضغطي على الصورة.</p>';
+    </div>`).join('') : '<p class="conv-note">لا توجد نصوص بعد — اضغطي «قراءة النص تلقائياً» أو فعّلي اليدوي واضغطي على الصورة.</p>';
   const mb = document.getElementById('convSize');
   if (mb) { try { mb.textContent = 'حجم الخلفية المحفوظة تقريباً ' + (convBgDataUrl().length / 1048576).toFixed(1) + 'MB (جودة عالية JPEG)'; } catch (e) {} }
 }
 function openConvertTemplate(src, name) {
   let m = document.getElementById('convTplModal');
   if (m) m.remove();
-  m = document.createElement('div'); m.id = 'convTplModal'; m.className = 'modal-backdrop';
-  m.innerHTML = `<div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
-    <h3>✨ حوّل لقالب قابل للتعديل</h3>
-    <p class="note">نقرأ النصوص من الصورة (عربي + إنجليزي) ونحوّلها لنصوص تقدرين تعدّلينها، ونغطي النص الأصلي بلون الخلفية. كل نص وكل عنصر جرافيك يصير طبقة منفصلة تقدرين تنقلينها وتكبرينها وتحذفينها من زر 🧱 طبقات. الخطوط المزخرفة جداً قد تُقرأ خطأ — راجعي وعدّلي قبل الحفظ. أول مرة تحتاج نت.</p>
-    <div id="convPreview" style="position:relative;cursor:crosshair"></div>
-    <p id="convStatus" class="note">جاهز — اضغطي قراءة النص تلقائياً.</p>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
-      <button class="btn btn-primary" id="convOcrBtn" style="flex:1">🔎 قراءة النص تلقائياً</button>
-      <button class="btn" id="convManualBtn" style="flex:1">✍️ وضع يدوي</button>
-      <button class="btn" id="convToggleBtn" style="flex:1">👁️ الأصلي / المحوّل</button>
+  m = document.createElement('div'); m.id = 'convTplModal'; m.className = 'modal conv-modal';
+  m.innerHTML = `<div class="box conv-box">
+    <div class="conv-head"><h3>✨ حوّل لقالب قابل للتعديل</h3>
+      <button class="btn conv-x" id="convCloseBtn" aria-label="إغلاق">✕</button></div>
+    <p class="conv-note">نقرأ النصوص الحقيقية من الصورة ونحوّلها لنصوص تقدرين تعدّلينها وتحركينها. راجعي النتائج واحذفي أي خطأ قبل الحفظ. أول مرة تحتاج نت.</p>
+    <div id="convPreview" class="conv-preview"></div>
+    <p id="convStatus" class="conv-status">جاهز — اضغطي قراءة النص تلقائياً.</p>
+    <button class="btn btn-primary conv-wide" id="convOcrBtn">🔎 قراءة النص تلقائياً</button>
+    <div class="conv-row2">
+      <button class="btn" id="convManualBtn">✍️ وضع يدوي</button>
+      <button class="btn" id="convToggleBtn">👁️ الأصلي / المحوّل</button>
     </div>
-    <div id="convList"></div>
-    <label class="note">اسم القالب</label>
-    <input id="convName" value="${escapeHtml(name || 'قالب محوّل ✨')}" style="width:100%">
-    <p id="convSize" class="note"></p>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn btn-primary" id="convSaveBtn" style="flex:1">💾 حفظ بقوالبي</button>
-      <button class="btn" id="convOpenBtn" style="flex:1">🎨 فتح بالمحرر</button>
-      <button class="btn" id="convPublishBtn" style="flex:1">🌐 نشر أونلاين</button>
-      <button class="btn" id="convCloseBtn">إغلاق</button>
+    <div id="convList" class="conv-list"></div>
+    <label class="conv-label">اسم القالب</label>
+    <input id="convName" class="conv-name" value="${escapeHtml(name || 'قالب محوّل ✨')}">
+    <p id="convSize" class="conv-size"></p>
+    <div class="conv-actions">
+      <button class="btn btn-primary conv-wide" id="convSaveBtn">💾 حفظ بقوالبي</button>
+      <button class="btn conv-wide" id="convOpenBtn">🎨 فتح بالمحرر</button>
+      <button class="btn conv-wide" id="convPublishBtn">🌐 نشر أونلاين</button>
     </div></div>`;
   document.body.appendChild(m);
   const img = new Image();
