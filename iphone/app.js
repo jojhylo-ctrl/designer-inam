@@ -1516,6 +1516,31 @@ function rotateHandlePos(o) {
   return { x: top.x + dx / len * (26 / state.zoom), y: top.y + dy / len * (26 / state.zoom) };
 }
 
+/* Round76: animated GIFs — canvas only draws first frame, so an <img>
+   overlay (which animates natively) tracks each GIF element on stage. */
+function isAnimatedGifSrc76(src) { return /^data:image\/gif[;,]/i.test(src || '') || /\.gif(\?|#|$)/i.test(src || ''); }
+const _gifEls76 = new Map();
+function syncGifOverlay76() {
+  const box = document.getElementById('gifOverlay'); if (!box) return;
+  const seen = new Set();
+  for (const o of state.objects) {
+    if (!o || o.type !== 'image' || o.pdfPage || o.visible === false || !(o.animated || isAnimatedGifSrc76(o.src))) continue;
+    seen.add(o.id);
+    let el = _gifEls76.get(o.id);
+    if (!el) { el = document.createElement('img'); el.alt = ''; el.draggable = false; _gifEls76.set(o.id, el); box.appendChild(el); }
+    if (el.getAttribute('src') !== o.src) el.src = o.src;
+    const w = o.width * state.zoom, h = o.height * state.zoom;
+    el.style.left = (o.x * state.zoom + state.panX) + 'px';
+    el.style.top = (o.y * state.zoom + state.panY) + 'px';
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.opacity = o.opacity == null ? 1 : o.opacity;
+    el.style.objectFit = o.fit === 'cover' ? 'cover' : 'contain';
+    el.style.borderRadius = ((o.radius || 0) * state.zoom) + 'px';
+    el.style.transform = 'rotate(' + (o.rotation || 0) + 'deg) scale(' + (o.flipH ? -1 : 1) + ',' + (o.flipV ? -1 : 1) + ')';
+  }
+  for (const [id, el] of _gifEls76) if (!seen.has(id)) { el.remove(); _gifEls76.delete(id); }
+}
+
 function render() {
   if (_renderQueued) return;
   _renderQueued = true;
@@ -1615,6 +1640,7 @@ function renderNow() {
   }
   const zl = Math.round(state.zoom * 100) + '%';
   if (zl !== _zoomLabel) { _zoomLabel = zl; $('#zoomVal').textContent = zl; const z2 = $('#zoomVal2'); if (z2) z2.textContent = zl; }
+  try { syncGifOverlay76(); } catch {}
 }
 
 /* =====================================================================
@@ -7222,6 +7248,7 @@ function addImageToCanvas(src, name, w0, h0) {
     let h = w / ratio;
     if (h > state.canvas.height * .7) { h = state.canvas.height * .7; w = h * ratio; }
     const o = newImage(src, state.canvas.width / 2 - w / 2, state.canvas.height / 2 - h / 2, Math.round(w), Math.round(h), name);
+    if (isAnimatedGifSrc76(src)) { o.animated = true; o.fit = 'contain'; o.radius = 0; }
     state.objects.push(o);
     state.selection = [o.id];
     renderRight(); renderFloat(); if (viewFitMode) scheduleFit(); render(); pushHistory();
@@ -8888,6 +8915,7 @@ async function freeImgOpenverseSearch(q, page, type, orient) {
 async function freeImgSearch(page) {
   const rawQ = _freeImg.q.trim();
   if (!rawQ || _freeImg.loading) return;
+  if (_freeImg.tab === 'gifs') return freeImgSearchGifs76();
   if (_freeImg.tab === 'icons') return freeImgSearchIcons();
   if (_freeImg.tab === 'stickers') return freeImgSearchStickers();
   const q = freeImgTranslateQuery(rawQ) || rawQ;
@@ -8933,13 +8961,53 @@ async function freeImgSearch(page) {
     ? 'لقينا ' + _freeImg.results.length + ' صورة حرة من ' + sourceName + ' — اضغطي أي صورة لمعاينتها ورخصتها'
     : 'ما لقينا نتائج بهذا البحث 😔 جرّبي كلمة ثانية مثل: فراشة، ورد، رمضان';
 }
+/* Round76: free animated GIF search (Wikimedia Commons GIFs, Openverse fallback) */
+async function freeImgSearchGifs76() {
+  const rawQ = _freeImg.q.trim(); if (!rawQ || _freeImg.loading) return;
+  const q = freeImgTranslateQuery(rawQ) || rawQ;
+  _freeImg.loading = true;
+  const status = $('#freeImgStatus'), moreBtn = $('#freeImgMore');
+  if (status) status.textContent = 'جارٍ البحث عن GIF متحرك… 🎞️';
+  if (moreBtn) moreBtn.classList.add('hidden');
+  let items = [], sourceName = 'Wikimedia Commons';
+  const firstWord = q.split(/\s+/)[0] || q;
+  for (const gsrsearch of ['intitle:' + firstWord + ' filetype:gif', 'filetype:gif ' + q, q + ' gif']) {
+    try {
+      const wp = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search',
+        gsrsearch, gsrnamespace: '6', gsrlimit: '50', prop: 'imageinfo',
+        iiprop: 'url|extmetadata|size|mime', iiurlwidth: '400' });
+      const wd = await freeImgFetchJson('https://commons.wikimedia.org/w/api.php?' + wp.toString());
+      if (wd && wd.error) continue;
+      items = Object.values((wd.query && wd.query.pages) || {}).map(freeImgNormWiki)
+        .filter(it => it.url && it.mime === 'image/gif' && freeImgLicenseOk(it.license))
+        .map(it => ({ ...it, gif: true, thumb: it.url }));
+      if (items.length) break;
+    } catch (e) { /* try next variant */ }
+  }
+  if (!items.length) {
+    try {
+      const params = new URLSearchParams({ q, page: '1', page_size: '24', license_type: 'commercial,modification', filter_dead: 'false', extension: 'gif' });
+      const data = await freeImgFetchJson('https://api.openverse.org/v1/images/?' + params.toString());
+      items = (data.results || []).filter(r => r.url && /\.gif(\?|$)/i.test(r.url))
+        .map(r => ({ ...freeImgNormOpenverse(r), gif: true, mime: 'image/gif', thumb: r.url }));
+      if (items.length) sourceName = 'Openverse';
+    } catch (e) { /* throttled */ }
+  }
+  _freeImg.page = 1; _freeImg.hasMore = false; _freeImg.source = sourceName;
+  _freeImg.results = items.slice(0, 48); _freeImg.loading = false;
+  freeImgRender();
+  if (status) status.textContent = _freeImg.results.length
+    ? 'لقينا ' + _freeImg.results.length + ' GIF متحرك من ' + sourceName + ' — اضغطي أي واحد لمعاينته 🎞️'
+    : 'ما لقينا GIF بهذا البحث 😔 جرّبي كلمة ثانية مثل: فراشة، قطة، butterfly';
+}
+
 function freeImgRender() {
   const grid = $('#freeImgGrid'); if (!grid) return;
   grid.innerHTML = _freeImg.results.map((it, i) => {
     const lic = freeImgLicenseAr(it.license);
     return `<button class="freeimg-cell" data-freeimg="${i}" title="${escapeHtml(it.title)}">
       <img src="${escapeHtml(it.thumb)}" alt="" loading="lazy" class="${it.sticker ? 'freeimg-checker' : ''}">
-      <span class="freeimg-badge">${escapeHtml(lic.label.split(' —')[0])}</span>
+      <span class="freeimg-badge">${it.gif ? '🎞️ GIF' : escapeHtml(lic.label.split(' —')[0])}</span>
       <span class="freeimg-creator">${escapeHtml(it.creator)}</span></button>`;
   }).join('');
   const moreBtn = $('#freeImgMore');
@@ -8959,12 +9027,26 @@ function freeImgPreview(i) {
       <span>المصدر: <a href="${escapeHtml(it.source)}" target="_blank" rel="noopener">${escapeHtml(it.sourceName)}</a>${it.width ? ` • <span dir="ltr">${it.width}×${it.height}</span>` : ''}</span>
       ${lic.credit ? '<span class="freeimg-warn">معلومات الرخصة والمبدع معروضة هنا للمعرفة بس — الصورة تنضاف للتصميم وحدها بدون أي سطر حقوق.</span>' : '<span class="freeimg-ok">بدون حقوق — استخدميها بحرية حتى بالتصاميم اللي تبيعينها ✅</span>'}
       ${it.sticker ? '<span class="freeimg-ok">🌸 ستيكر شفاف — ينقصّ تلقائياً وينضاف بحواف بيضاء وظل خفيف، مو صورة مستطيلة</span>' : ''}
-      <button class="btn btn-primary" id="freeImgAdd" style="width:100%;min-height:50px;font-size:16px">${it.sticker ? '🌸 أضف الستيكر للتصميم' : '➕ أضف للتصميم'}</button>
+      <button class="btn btn-primary" id="freeImgAdd" style="width:100%;min-height:50px;font-size:16px">${it.gif ? '🎞️ أضف الـGIF المتحرك للتصميم' : it.sticker ? '🌸 أضف الستيكر للتصميم' : '➕ أضف للتصميم'}</button>
     </div>`;
   box.scrollIntoView && box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   $('#freeImgAdd').addEventListener('click', () => freeImgAddToDesign(it));
 }
 async function freeImgDownloadDataUrl(it) {
+  if (it.gif || it.mime === 'image/gif') {
+    // Keep original GIF bytes so animation survives (canvas would freeze it).
+    for (const u of [it.url, it.thumb]) {
+      if (!u) continue;
+      try {
+        const res = await fetch(u); if (!res.ok) continue;
+        const blob = await res.blob();
+        if (blob.size > 8 * 1024 * 1024) continue;
+        const src = await new Promise((res2, rej) => { const r = new FileReader(); r.onload = () => res2(String(r.result)); r.onerror = rej; r.readAsDataURL(blob); });
+        if (/^data:image\/gif/i.test(src)) return { src, w: it.width || 480, h: it.height || 480 };
+      } catch (e) { /* next */ }
+    }
+    return { src: it.url, w: it.width || 480, h: it.height || 480 };
+  }
   // 1) fetch blob (CORS-open hosts)  2) Image+canvas  3) thumbnail  4) remote URL
   const toData = async (blobUrl) => {
     const img = await ensureImage(blobUrl);
@@ -9062,16 +9144,17 @@ async function freeImgAddToDesign(it) {
       if (btn) btn.textContent = 'دا أقصّ الستيكر الشفاف… ✂️';
       const st = await freeImgMakeSticker(src); src = st.src; w = st.w; h = st.h;
     }
-    if (_freeImgFreshPending) { _freeImgFreshPending = false; startFreshProjectForTool(it.sticker ? 'ستيكر 🌸' : 'صورة مجانية 🔎', 1080, 1350); }
+    if (_freeImgFreshPending) { _freeImgFreshPending = false; startFreshProjectForTool(it.gif ? 'GIF متحرك 🎞️' : it.sticker ? 'ستيكر 🌸' : 'صورة مجانية 🔎', 1080, 1350); }
     const lic = freeImgLicenseAr(it.license);
     PRO.uploaded.push({ id: uid(), src, name: it.title.slice(0, 40), w, h });
     $('#freeImgModal')?.classList.add('hidden');
     openEditor();
-    const addW = it.sticker ? Math.round(state.canvas.width * .35) : 900;
+    const addW = (it.sticker || it.gif) ? Math.round(state.canvas.width * .45) : 900;
     const o = await addImageToCanvas(src, (it.sticker ? 'ستيكر: ' : '') + it.title.slice(0, 40), addW, addW);
     if (o) {
-      if (it.sticker) { o.sticker = true; o.radius = 0; o.fit = 'contain'; o.shadow = { enabled: true, color: '#000000', x: 0, y: 8, blur: 16, opacity: .25 }; render(); } }
-    toast(it.sticker ? 'أُضيف الستيكر الشفاف بحواف بيضاء 🌸' : 'أُضيفت الصورة الحرة لتصميمك 🔎 ' + lic.label, 'check', 5000);
+      if (it.sticker) { o.sticker = true; o.radius = 0; o.fit = 'contain'; o.shadow = { enabled: true, color: '#000000', x: 0, y: 8, blur: 16, opacity: .25 }; render(); }
+      if (it.gif) { o.animated = true; o.fit = 'contain'; o.radius = 0; render(); } }
+    toast(it.gif ? 'أُضيف الـGIF المتحرك لتصميمك 🎞️ يتحرك بالمحرر 🎞️' : it.sticker ? 'أُضيف الستيكر الشفاف بحواف بيضاء 🌸' : 'أُضيفت الصورة الحرة لتصميمك 🔎 ' + lic.label, 'check', 5000);
   } catch (e) {
     toast('تعذّر تحميل الصورة — تأكدي من الإنترنت وجرّبي صورة ثانية', 'x', 5000);
   } finally {
@@ -9221,6 +9304,7 @@ function openFreeImages() {
         <button class="freeimg-tab active" data-freeimg-tab="photos">🖼️ صور</button>
         <button class="freeimg-tab" data-freeimg-tab="stickers">🌸 ستيكرات</button>
         <button class="freeimg-tab" data-freeimg-tab="icons">⭐ أيقونات ورموز</button>
+        <button class="freeimg-tab" data-freeimg-tab="gifs">🎞️ GIF متحرك</button>
       </div>
       <div class="freeimg-searchrow">
         <input type="search" id="freeImgQuery" placeholder="مثال: فراشة، ورد، butterfly, school kids…" autocomplete="off">
@@ -9246,8 +9330,9 @@ function openFreeImages() {
       m.querySelectorAll('[data-freeimg-tab]').forEach(x => x.classList.toggle('active', x === tb));
       const typeSel = $('#freeImgType');
       if (typeSel) typeSel.disabled = _freeImg.tab !== 'photos';
+      const orientSel = $('#freeImgOrient'); if (orientSel) orientSel.disabled = _freeImg.tab === 'gifs';
       const st = $('#freeImgStatus');
-      if (st && !_freeImg.q) st.textContent = _freeImg.tab === 'icons' ? 'ابحثي بالإنجليزي عن أيقونة أو رمز (مثال: butterfly, star)' : _freeImg.tab === 'stickers' ? 'ستيكرات ورسوم حرة — اكتبي شنو تريدين واضغطي ابحث' : 'اكتبي شنو تريدين واضغطي ابحث';
+      if (st && !_freeImg.q) st.textContent = _freeImg.tab === 'gifs' ? 'صور GIF متحركة حرة — اكتبي شنو تريدين واضغطي ابحث 🎞️' : _freeImg.tab === 'icons' ? 'ابحثي بالإنجليزي عن أيقونة أو رمز (مثال: butterfly, star)' : _freeImg.tab === 'stickers' ? 'ستيكرات ورسوم حرة — اكتبي شنو تريدين واضغطي ابحث' : 'اكتبي شنو تريدين واضغطي ابحث';
       if (_freeImg.q) { $('#freeImgPreview').classList.add('hidden'); freeImgSearch(1); }
     }));
     m.querySelector('#freeImgType').addEventListener('change', () => { if (_freeImg.q) freeImgSearch(1); });
@@ -11400,7 +11485,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • بدون حقوق 🔎</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • ستيكرات GIF 🎞️</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11741,7 +11826,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-30 • بدون حقوق 🔎</p>
+      <p class="splash74-version">إصدار 2026-12-30 • ستيكرات GIF 🎞️</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -11818,7 +11903,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-30 • بدون حقوق 🔎</p>
+    <p class="splash74-version">إصدار 2026-12-30 • ستيكرات GIF 🎞️</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -14292,7 +14377,7 @@ function addDroppedImageFile(file) {
     var name = (file.name || 'صورة').replace(/\.[^.]+$/, '').slice(0, 24) || 'صورة';
     try { PRO.uploaded.push({ id: uid(), src: src, name: name, w: 0, h: 0 }); } catch (e) {}
     if (typeof openEditor === 'function') openEditor();
-    addImageToCanvas(src, name).then(function () { toast('أُضيفت الصورة 📷', 'check'); });
+    addImageToCanvas(src, isAnimatedGifSrc76(src) ? 'ستيكر متحرك 🎞️' : name).then(function () { toast(isAnimatedGifSrc76(src) ? 'أُضيف الستيكر المتحرك 🎞️' : 'أُضيفت الصورة 📷', 'check'); });
   };
   reader.readAsDataURL(file);
   return true;
@@ -14307,8 +14392,6 @@ document.addEventListener('drop', function (e) {
   Array.from(files).forEach(addDroppedImageFile);
 });
 document.addEventListener('paste', function (e) {
-  var t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   var items = (e.clipboardData && e.clipboardData.items) || [];
   for (var i = 0; i < items.length; i++) {
     if (/^image\//.test(items[i].type || '')) {
@@ -14317,6 +14400,19 @@ document.addEventListener('paste', function (e) {
     }
   }
 });
+/* Round76: keyboard sticker/GIF insertion (Android rich content bridge).
+   Native side calls this with a data URL; add it as a design element. */
+window.__inamKeyboardImage = function (dataUrl, mime) {
+  if (!dataUrl) return;
+  try {
+    var gif = /gif/i.test(mime || '') || isAnimatedGifSrc76(dataUrl);
+    try { PRO.uploaded.push({ id: uid(), src: dataUrl, name: gif ? 'ستيكر متحرك' : 'ستيكر لوحة المفاتيح', w: 0, h: 0 }); } catch (e) {}
+    if (typeof openEditor === 'function') openEditor();
+    addImageToCanvas(dataUrl, gif ? 'ستيكر متحرك 🎞️' : 'ستيكر لوحة المفاتيح 🌸', Math.round(state.canvas.width * .45), Math.round(state.canvas.width * .45))
+      .then(function (o) { if (o && gif) { o.animated = true; o.fit = 'contain'; o.radius = 0; render(); }
+        toast(gif ? 'أُضيف الستيكر المتحرك من لوحة مفاتيحك 🎞️' : 'أُضيف الستيكر من لوحة مفاتيحك 🌸', 'check'); });
+  } catch (e) { toast('تعذّرت إضافة الستيكر — جرّبي مرة ثانية', 'x'); }
+};
 
 /* ---------- project / fav / zip delegated clicks ---------- */
 document.addEventListener('click', function (e) {
