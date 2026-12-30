@@ -5708,7 +5708,25 @@ const AR_MODIFIERS = [
 ];
 const PERSON_RE = /بنت|امرأة|امراه|نساء|رجل|رجال|شخص|أشخاص|اشخاص|إنسان|انسان|وجه|بورتريه|محجبة|محجبه|حجاب|طفل|طفلة|طفله|أطفال|اطفال|عروس|عريس|girl|woman|women|man|men|person|people|human|face|portrait|hijabi|child|children|bride|groom/i;
 const STICKER_RE = /ستيكر|ملصق|sticker/i;
+const DESIGN_RE = /تصميم|دعوة|دعوه|بوستر|بطاقة|بطاقه|غلاف|منشور|ستوري|إعلان|اعلان|قالب|خلفية تصميم|invitation|poster|flyer|card design|cover design/i;
 const TEXT_RE = /خط عربي|خطاط|كتابة|كتابه|نص مكتوب|حروف|أبجدية|ابجدية|calligraphy|typography|lettering|written text|with text|words/i;
+/* Round65: نص صريح مطلوب كتابته حرفياً — بين علامتي تنصيص أو بعد «مكتوب عليه» إلخ */
+function explicitText65(raw) {
+  const t = String(raw || '');
+  const clean = v => String(v || '').replace(/[\u200e\u200f]/g, '').trim().replace(/\s{2,}/g, ' ').slice(0, 60);
+  let m = t.match(/[«"“]([^»"”]{1,60})[»"”]/) || t.match(/'([^']{1,60})'/);
+  if (m && clean(m[1])) return clean(m[1]);
+  m = t.match(/(?:مكتوب(?:ة|ه)?\s+(?:عليه|عليها|فيه|فيها|على|في)|مكتوب|كتابة|كتابه|كلمة|عنوانه|عنوانها|بعنوان|نصه|نصها|text|says|word)\s*[:：\-]?\s*([A-Za-z][A-Za-z0-9 '&\-]{0,58})/i);
+  if (m && clean(m[1])) return clean(m[1]).replace(/\s+(?:please|only)$/i, '');
+  m = t.match(/(?:مكتوب(?:ة|ه)?\s+(?:عليه|عليها|فيه|فيها)|عنوانه|عنوانها|بعنوان)\s*[:：\-]?\s*([\u0600-\u06FF][\u0600-\u06FF\s]{0,40})/);
+  if (m && clean(m[1])) return clean(m[1]);
+  return '';
+}
+function wantsText65(raw) { return !!explicitText65(raw) || TEXT_RE.test(String(raw || '')); }
+function exactTextClause65(raw) {
+  const x = explicitText65(raw);
+  return x ? 'the exact text "' + x + '" written once only, large, clear and correctly spelled exactly as "' + x + '", elegant professional typography, no other text, no other letters, no other words, no gibberish, no fake writing anywhere else' : '';
+}
 function enhanceSubject(raw) {
   const t = (raw || '').trim();
   const hits = AR_SUBJECT.filter(([re]) => re.test(t)).map(([, v]) => v);
@@ -5729,6 +5747,9 @@ function buildPrompt(raw) {
   if (isSticker) {
     parts.push('A single die-cut sticker of ' + subject + ' only');
     parts.push('exactly one subject, centered, whole subject fully visible, clean thick sticker outline, isolated on a plain white background, no scenery, no background scene');
+  } else if (DESIGN_RE.test(t) && !wantsText65(t)) {
+    parts.push('Professional blank design layout background of ' + subject);
+    parts.push('decorative frame and artwork around the edges, large clean empty blank copy space in the center for adding text later, absolutely no writing anywhere');
   } else {
     parts.push('Create exactly this subject: ' + subject);
     parts.push('only the requested subject, do not add any other main subject');
@@ -5736,7 +5757,9 @@ function buildPrompt(raw) {
   if (mods.length) parts.push(mods.join(', '));
   parts.push('professional high-quality artwork, ultra detailed, sharp focus, balanced composition, beautiful lighting, rich harmonious colors, polished, high resolution');
   if (!wantsPerson) parts.push('no people, no human, no person, no girl, no woman, no man, no face, no portrait, no body, no character');
-  if (!TEXT_RE.test(t)) parts.push('no text, no letters, no words, no calligraphy, no typography');
+  if (explicitText65(t)) parts.push(exactTextClause65(t));
+  else if (!TEXT_RE.test(t)) parts.push('no text, no letters, no words, no calligraphy, no typography');
+  else parts.push('only the requested writing, correctly spelled, no gibberish, no fake writing');
   parts.push('no watermark, no signature, no blurry, no distorted, no deformed, no low quality');
   parts.push('the image must show ' + subject + (isSticker ? ' as a sticker' : '') + ' and nothing else as the main subject');
   return parts.filter(Boolean).join(', ');
@@ -5749,7 +5772,9 @@ function promptNegatives63(raw) {
   const t = String(raw || '');
   const neg = [];
   if (!PERSON_RE.test(t)) neg.push('no people, no human, no person, no girl, no woman, no man, no face, no portrait, no body, no character');
-  if (!TEXT_RE.test(t)) neg.push('no text, no letters, no words, no calligraphy, no typography');
+  if (explicitText65(t)) neg.push('no other text, no other letters, no other words, no gibberish, no fake writing');
+  else if (!TEXT_RE.test(t)) neg.push('no text, no letters, no words, no calligraphy, no typography');
+  else neg.push('no gibberish, no fake writing');
   neg.push('no watermark, no signature, no blurry, no distorted, no deformed, no low quality');
   return neg.join(', ');
 }
@@ -5765,6 +5790,8 @@ function cleanSmartPrompt63(reply, raw) {
   const extra = [];
   if (STICKER_RE.test(t) && !/sticker/i.test(p)) extra.push('single die-cut sticker, exactly one subject, centered, whole subject fully visible, clean thick sticker outline, isolated on a plain white background, no scenery');
   else if (STICKER_RE.test(t)) extra.push('exactly one subject, centered, whole subject fully visible, clean thick sticker outline, isolated on a plain white background, no scenery');
+  if (DESIGN_RE.test(t) && !STICKER_RE.test(t) && !wantsText65(t)) extra.push('blank design layout background only, decorative frame and artwork around the edges, large clean empty blank copy space in the center for adding editable text later, absolutely no writing, no names, no dates, no gibberish text anywhere');
+  if (explicitText65(t)) extra.push(exactTextClause65(t));
   extra.push('only the requested subject, do not add any other main subject');
   extra.push('professional high-quality artwork, ultra detailed, sharp focus, polished, high resolution');
   extra.push(promptNegatives63(t));
@@ -5780,18 +5807,19 @@ async function smartPrompt(raw) {
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}') || {}; } catch {}
   if (cache[t]) { const c = cleanSmartPrompt63(cache[t], t); if (c) return c; }
-  const wantsPerson = PERSON_RE.test(t), wantsText = TEXT_RE.test(t), isSticker = STICKER_RE.test(t);
+  const wantsPerson = PERSON_RE.test(t), wantsText = wantsText65(t), exactText = explicitText65(t), isSticker = STICKER_RE.test(t);
   const instruction = [
     'You are an expert image-prompt translator for an image generator.',
     'Translate and expand the Arabic request below into ONE detailed English image-generation prompt (40-90 words).',
     'Output ONLY the English prompt: no explanation, no markdown, no quotes, no Arabic.',
     'Preserve faithfully: the exact subject (any subject at all — animal, object, place, food, vehicle, anything), count, colors, style, pose, setting and background the user asked for. Do not replace the subject with flowers, butterflies or calligraphy.',
     wantsPerson ? 'The user DID ask for a person: include exactly that person as described.' : 'Do NOT add any people, girl, woman, man, face, portrait or character — the user did not ask for a person.',
-    wantsText ? 'The user DID ask for writing/text: include it as described.' : 'Do NOT add any text, letters, words, calligraphy or typography — the user did not ask for writing.',
+    exactText ? 'The user DID ask for exact writing: include the exact text "' + exactText + '" once only, large, clear and correctly spelled exactly as "' + exactText + '", elegant professional typography. No other text, letters, words or gibberish anywhere else.' : wantsText ? 'The user DID ask for writing/text: include only the requested writing, correctly spelled, no gibberish or fake writing.' : 'Do NOT add any text, letters, words, calligraphy or typography — the user did not ask for writing.',
+    (!isSticker && DESIGN_RE.test(t) && !wantsText) ? 'It is a design layout (invitation/poster/card/cover): describe a blank professional design background with decorative frame/artwork around the edges and a large clean EMPTY blank copy space in the center where editable text will be added later. Do NOT write any names, dates or words in the image, even if names are mentioned in the request.' : '',
     isSticker ? 'It is a sticker: one single subject only, centered, whole subject fully visible, clean thick die-cut sticker outline, isolated on a plain white background (transparent is not possible), no scenery.' : 'Describe one clear main subject with a fitting simple setting only if the user implied one.',
     'If the request is a long design idea, extract only the visual scene to draw; ignore headings, instructions and explanations.',
     'Arabic request: ' + t.slice(0, 1200),
-  ].join('\n');
+  ].filter(Boolean).join('\n');
   try {
     const call = httpJson(CHAT_API63, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: { messages: [{ role: 'user', content: instruction }] } });
@@ -11031,7 +11059,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • توليد أذكى ✨</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • غلاف مفكرة 📓</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -14458,6 +14486,6 @@ document.addEventListener('click', e => {
 });
 window.__inam53 = { addPageSameBg53, openPagesOverview53, handleSwipe53, updatePageBar53, pageBackgroundObjs53, state,
   get TEMPLATES() { return TEMPLATES; } };
-window.__inam63 = { smartPrompt, cleanSmartPrompt63, promptNegatives63, buildPrompt };
+window.__inam63 = { smartPrompt, cleanSmartPrompt63, promptNegatives63, buildPrompt, explicitText65, wantsText65, exactTextClause65 };
 window.__inam54 = { renderGenBody, renderInamPage, chatSectionHtml, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
   get genState() { return PRO.genState; }, get gen() { return PRO.gen; }, state };
