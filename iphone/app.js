@@ -7903,47 +7903,172 @@ document.addEventListener('click', e => {
 
 
 /* ===== Round 27: coloring-page tool (colored image -> clean B/W outlines) ===== */
-function coloringFromPixels(data, w, h, strength, detail) {
-  // strength 1..100 (line darkness/thickness), detail 1..100 (more = finer)
-  const gray = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) {
-    const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
-    gray[i] = .299 * r + .587 * g + .114 * b;
+/* Round 61: رسم احترافي — تنعيم حافظ للحواف + Sobel + ترقيق (NMS)
+   + عتبة تكيّفية محلية + هستيريسيس + إزالة مكوّنات صغيرة (نقط).
+   opts: {style:'clean'|'detail'|'soft', strength, detail, smooth,
+          despeckle, contrast} كلها 0..100. التوافق القديم:
+   coloringFromPixels(data,w,h,strength,detail) يبقى شغالاً. */
+const COLORING_STYLES61 = {
+  clean:  { label: 'خطوط نظيفة', strength: 52, detail: 45, smooth: 58, despeckle: 68, contrast: 55 },
+  detail: { label: 'تفصيلي',     strength: 58, detail: 86, smooth: 26, despeckle: 32, contrast: 60 },
+  soft:   { label: 'ناعم',       strength: 50, detail: 30, smooth: 82, despeckle: 78, contrast: 38 },
+};
+function coloringFromPixels(data, w, h, strength, detail, opts) {
+  const o = Object.assign({ style: 'clean', strength: 52, detail: 45, smooth: 58, despeckle: 68, contrast: 55 },
+    (strength && typeof strength === 'object') ? strength : (opts || {}));
+  if (typeof strength === 'number') o.strength = strength;
+  if (typeof detail === 'number') o.detail = detail;
+  const clamp100 = v => Math.max(0, Math.min(100, +v || 0));
+  o.strength = clamp100(o.strength); o.detail = clamp100(o.detail);
+  o.smooth = clamp100(o.smooth); o.despeckle = clamp100(o.despeckle); o.contrast = clamp100(o.contrast);
+  const N = w * h;
+  /* 1) رمادي + تباين (منحنى S خفيف) */
+  let gray = new Float32Array(N);
+  const cAmt = (o.contrast - 50) / 50;              /* -1..1 */
+  const cF = (259 * (cAmt * 90 + 255)) / (255 * (259 - cAmt * 90));
+  for (let i = 0; i < N; i++) {
+    const a = data[i * 4 + 3] / 255;
+    let g = .299 * data[i * 4] + .587 * data[i * 4 + 1] + .114 * data[i * 4 + 2];
+    g = g * a + 255 * (1 - a);
+    gray[i] = Math.max(0, Math.min(255, cF * (g - 128) + 128));
   }
-  // box blur; radius shrinks as detail rises
-  const rad = Math.max(1, Math.round((100 - detail) / 18));
-  const blur = new Float32Array(w * h), tmp = new Float32Array(w * h);
+  /* 2) وسيط 3×3 (إزالة نقط قبل الحواف) عند طلب إزالة نقط عالية */
+  if (o.despeckle > 45 && w > 2 && h > 2) {
+    const src = gray, dst = new Float32Array(N), buf = new Float32Array(9);
+    dst.set(src);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      buf[0] = src[i - w - 1]; buf[1] = src[i - w]; buf[2] = src[i - w + 1];
+      buf[3] = src[i - 1]; buf[4] = src[i]; buf[5] = src[i + 1];
+      buf[6] = src[i + w - 1]; buf[7] = src[i + w]; buf[8] = src[i + w + 1];
+      const sorted = Array.from(buf).sort((p, q) => p - q);
+      dst[i] = sorted[4];
+    }
+    gray = dst;
+  }
+  /* 3) تنعيم غاوسي حافظ للحواف تقريباً (bilateral خفيف عند نعومة عالية) */
+  const sigma = .35 + (o.smooth / 100) * 1.9 - (o.detail / 100) * .55;
+  const rad = Math.max(1, Math.min(6, Math.round(sigma * 2.2)));
+  const kern = []; let kSum = 0;
+  for (let k = -rad; k <= rad; k++) { const v = Math.exp(-(k * k) / (2 * sigma * sigma)); kern.push(v); kSum += v; }
+  for (let k = 0; k < kern.length; k++) kern[k] /= kSum;
+  const tmp = new Float32Array(N), blur = new Float32Array(N);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let sum = 0, n = 0;
-    for (let k = -rad; k <= rad; k++) { const xx = Math.min(w - 1, Math.max(0, x + k)); sum += gray[y * w + xx]; n++; }
-    tmp[y * w + x] = sum / n;
+    let sum = 0;
+    for (let k = -rad; k <= rad; k++) sum += kern[k + rad] * gray[y * w + Math.min(w - 1, Math.max(0, x + k))];
+    tmp[y * w + x] = sum;
   }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let sum = 0, n = 0;
-    for (let k = -rad; k <= rad; k++) { const yy = Math.min(h - 1, Math.max(0, y + k)); sum += tmp[yy * w + x]; n++; }
-    blur[y * w + x] = sum / n;
+    let sum = 0;
+    for (let k = -rad; k <= rad; k++) sum += kern[k + rad] * tmp[Math.min(h - 1, Math.max(0, y + k)) * w + x];
+    blur[y * w + x] = sum;
   }
-  const out = new Uint8ClampedArray(w * h * 4);
-  const thr = 95 - strength * 0.85; // stronger => lower threshold, more/darker lines
-  const edge = new Float32Array(w * h);
+  /* مزج: الحواف القوية تبقى من الأصل، المناطق الهادئة من المموّه */
+  const sm = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const d = Math.abs(gray[i] - blur[i]);
+    const keep = Math.max(0, Math.min(1, (d - 14) / 46));   /* حافة قوية -> أصل */
+    sm[i] = blur[i] * (1 - keep * .65) + gray[i] * keep * .65;
+  }
+  /* 4) Sobel + اتجاه */
+  const mag = new Float32Array(N), dir = new Uint8Array(N);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
     const i = y * w + x;
-    const gx = -blur[i - w - 1] - 2 * blur[i - 1] - blur[i + w - 1] + blur[i - w + 1] + 2 * blur[i + 1] + blur[i + w + 1];
-    const gy = -blur[i - w - 1] - 2 * blur[i - w] - blur[i - w + 1] + blur[i + w - 1] + 2 * blur[i + w] + blur[i + w + 1];
-    edge[i] = Math.sqrt(gx * gx + gy * gy) / 4;
+    const gx = -sm[i - w - 1] - 2 * sm[i - 1] - sm[i + w - 1] + sm[i - w + 1] + 2 * sm[i + 1] + sm[i + w + 1];
+    const gy = -sm[i - w - 1] - 2 * sm[i - w] - sm[i - w + 1] + sm[i + w - 1] + 2 * sm[i + w] + sm[i + w + 1];
+    mag[i] = Math.sqrt(gx * gx + gy * gy) / 4;
+    let ang = Math.atan2(gy, gx) * 180 / Math.PI; if (ang < 0) ang += 180;
+    dir[i] = ang < 22.5 || ang >= 157.5 ? 0 : ang < 67.5 ? 1 : ang < 112.5 ? 2 : 3;
   }
-  const dilate = strength > 62 ? 1 : 0;
+  /* 5) ترقيق: كبت غير الأعظم على اتجاه التدرج -> خطوط بعرض بكسل */
+  const thin = new Float32Array(N);
+  const NB = [[-1, 1], [-w - 1, w + 1], [-w, w], [-w + 1, w - 1]];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, m = mag[i];
+    if (!m) continue;
+    const [a, b] = NB[dir[i]];
+    if (m >= mag[i + a] && m >= mag[i + b]) thin[i] = m;
+  }
+  /* 6) عتبة تكيّفية محلية (متوسط+انحراف بنافذة) عبر صورة تكاملية */
+  const win = Math.max(15, Math.round(Math.min(w, h) / 22) | 1);
+  const half = win >> 1, IW = w + 1;
+  const intA = new Float64Array(IW * (h + 1)), intB = new Float64Array(IW * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let rowA = 0, rowB = 0;
+    for (let x = 0; x < w; x++) {
+      const v = thin[y * w + x]; rowA += v; rowB += v * v;
+      intA[(y + 1) * IW + x + 1] = intA[y * IW + x + 1] + rowA;
+      intB[(y + 1) * IW + x + 1] = intB[y * IW + x + 1] + rowB;
+    }
+  }
+  const boxSum = (I, x0, y0, x1, y1) =>
+    I[y1 * IW + x1] - I[y0 * IW + x1] - I[y1 * IW + x0] + I[y0 * IW + x0];
+  /* قوة أعلى = عتبة أخفض = خطوط أكثر/أغمق؛ تفاصيل أعلى = حساسية أكثر */
+  const kStd = 1.55 - (o.strength / 100) * .95 - (o.detail / 100) * .3;
+  const base = 26 - (o.strength / 100) * 15 - (o.detail / 100) * 6;
+  const strong = new Uint8Array(N), weak = new Uint8Array(N);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x;
-    let m = edge[i];
-    if (dilate) m = Math.max(m, edge[i - 1] || 0, edge[i + 1] || 0, edge[i - w] || 0, edge[i + w] || 0);
-    const v = m > thr ? Math.max(0, 255 - (m - thr) * 7 - strength * 2.2) : 255;
+    const i = y * w + x, m = thin[i];
+    if (!m) continue;
+    const x0 = Math.max(0, x - half), x1 = Math.min(w, x + half + 1);
+    const y0 = Math.max(0, y - half), y1 = Math.min(h, y + half + 1);
+    const cnt = (x1 - x0) * (y1 - y0);
+    const mean = boxSum(intA, x0, y0, x1, y1) / cnt;
+    const varr = Math.max(0, boxSum(intB, x0, y0, x1, y1) / cnt - mean * mean);
+    const thr = Math.max(base, mean + kStd * Math.sqrt(varr));
+    if (m >= thr) strong[i] = 1;
+    else if (m >= thr * .45 && m >= base * .55) weak[i] = 1;
+  }
+  /* 7) هستيريسيس: الضعيف يبقى فقط إذا متصل بقوي */
+  const line = new Uint8Array(N);
+  const stack = [];
+  for (let i = 0; i < N; i++) if (strong[i]) { line[i] = 1; stack.push(i); }
+  while (stack.length) {
+    const i = stack.pop(), x = i % w, y = (i / w) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const j = ny * w + nx;
+      if (weak[j] && !line[j]) { line[j] = 1; stack.push(j); }
+    }
+  }
+  /* 8) إزالة النقط: حذف المكوّنات المتصلة الصغيرة */
+  const minComp = Math.round((o.despeckle / 100) * (o.despeckle / 100) * 90);
+  if (minComp > 1) {
+    const seen = new Uint8Array(N);
+    for (let s0 = 0; s0 < N; s0++) {
+      if (!line[s0] || seen[s0]) continue;
+      const comp = [s0]; seen[s0] = 1;
+      for (let q = 0; q < comp.length; q++) {
+        const i = comp[q], x = i % w, y = (i / w) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (line[j] && !seen[j]) { seen[j] = 1; comp.push(j); }
+        }
+      }
+      if (comp.length < minComp) comp.forEach(i => { line[i] = 0; });
+    }
+  }
+  /* 9) إخراج رمادي مضاد للتعرج: سواد الخط حسب قوة الحافة والتباين */
+  const out = new Uint8ClampedArray(N * 4);
+  const blackLevel = o.style === 'soft' ? 42 : Math.max(0, 34 - o.contrast * .34);
+  const dark = .68 + (o.strength / 100) * .42;
+  for (let i = 0; i < N; i++) {
+    let v = 255;
+    if (line[i]) {
+      const t = Math.max(0, Math.min(1, (thin[i] - base * .5) / 90));
+      v = 255 - (255 - blackLevel) * Math.min(1, (.45 + .55 * t) * dark + .18);
+    } else if (thin[i] > base * .8) {
+      v = 242; /* أثر خفيف جداً حول الخطوط القوية فقط */
+    }
     out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = v; out[i * 4 + 3] = 255;
   }
   return out;
 }
 window.__coloringFromPixels = coloringFromPixels;
-let _coloring = { src: '', name: 'صورة ← رسم', strength: 55, detail: 60, ref: true, result: '' };
+let _coloring = { src: '', name: 'صورة ← رسم', style: 'clean', strength: 52, detail: 45, smooth: 58, despeckle: 68, contrast: 55, ref: true, result: '', compare: 0 };
 function coloringProcess() {
   const cv = $('#coloringPreview'); if (!cv || !_coloring.src) return;
   ensureImage(_coloring.src).then(img => {
@@ -7955,7 +8080,7 @@ function coloringProcess() {
     wx.fillStyle = '#fff'; wx.fillRect(0, 0, w, h); wx.drawImage(img, 0, 0, w, h);
     let px;
     try { px = wx.getImageData(0, 0, w, h); } catch { toast('هذه الصورة الخارجية تمنع التحويل — ارفعيها من هاتفك أولاً', 'x', 6000); return; }
-    const outPx = coloringFromPixels(px.data, w, h, _coloring.strength, _coloring.detail);
+    const outPx = coloringFromPixels(px.data, w, h, _coloring);
     cv.width = w; cv.height = h;
     const cx = cv.getContext('2d');
     cx.putImageData(new ImageData(outPx, w, h), 0, 0);
@@ -7966,7 +8091,8 @@ function coloringProcess() {
       cx.drawImage(img, w - rw - 14, h - rh - 14, rw, rh);
     }
     _coloring.result = cv.toDataURL('image/png');
-    const st = $('#coloringStatus'); if (st) st.textContent = 'جاهزة 🎨 عدّلي قوة الخطوط والتفاصيل حتى تعجبك';
+    const st = $('#coloringStatus'); if (st) st.textContent = 'جاهزة 🎨 جرّبي الأنماط والمنزلقات، واسحبي «قبل/بعد» للمقارنة';
+    const cmpImg = $('#coloringBefore'); if (cmpImg && cmpImg.src !== _coloring.src) cmpImg.src = _coloring.src;
   });
 }
 function openColoringTool(src, name) {
@@ -7980,10 +8106,24 @@ function openColoringTool(src, name) {
     m.innerHTML = `<div class="modal-card coloring-card">
       <div class="modal-head"><h3>🎨 صورة ← رسم</h3><button class="btn-icon" data-coloring-close aria-label="إغلاق">✕</button></div>
       <p class="note">حوّلي أي صورة ملونة إلى رسم أبيض وأسود بخطوط نظيفة جاهز للتلوين والطباعة، مثل صورة الدب.</p>
-      <canvas id="coloringPreview" class="coloring-preview"></canvas>
+      <div class="coloring-compare" id="coloringCompare">
+        <canvas id="coloringPreview" class="coloring-preview"></canvas>
+        <img id="coloringBefore" class="coloring-before" alt="الصورة الأصلية">
+        <span class="coloring-tag coloring-tag-after">بعد</span>
+        <span class="coloring-tag coloring-tag-before">قبل</span>
+      </div>
+      <label class="coloring-slider">قبل / بعد <input type="range" id="coloringCompareRange" min="0" max="100" value="0"></label>
       <p class="note" id="coloringStatus">اختاري صورة للبدء</p>
-      <label class="coloring-slider">قوة الخطوط <input type="range" id="coloringStrength" min="5" max="100" value="55"></label>
-      <label class="coloring-slider">التفاصيل <input type="range" id="coloringDetail" min="5" max="100" value="60"></label>
+      <div class="coloring-styles" role="group" aria-label="نمط الرسم">
+        <button type="button" class="cat-chip active" data-coloring-style="clean">✒️ خطوط نظيفة</button>
+        <button type="button" class="cat-chip" data-coloring-style="detail">🔍 تفصيلي</button>
+        <button type="button" class="cat-chip" data-coloring-style="soft">☁️ ناعم</button>
+      </div>
+      <label class="coloring-slider">قوة الخطوط <b id="coloringStrengthVal">52</b><input type="range" id="coloringStrength" min="5" max="100" value="52"></label>
+      <label class="coloring-slider">التفاصيل <b id="coloringDetailVal">45</b><input type="range" id="coloringDetail" min="5" max="100" value="45"></label>
+      <label class="coloring-slider">نعومة <b id="coloringSmoothVal">58</b><input type="range" id="coloringSmooth" min="0" max="100" value="58"></label>
+      <label class="coloring-slider">إزالة النقط <b id="coloringDespeckleVal">68</b><input type="range" id="coloringDespeckle" min="0" max="100" value="68"></label>
+      <label class="coloring-slider">تباين <b id="coloringContrastVal">55</b><input type="range" id="coloringContrast" min="0" max="100" value="55"></label>
       <label class="dd-check"><input type="checkbox" id="coloringRef" checked> صورة ملونة صغيرة كمرجع بالزاوية</label>
       <div class="gen-actions" style="margin-top:12px">
         <button class="btn" data-coloring-pick>📷 اختر صورة</button>
@@ -7995,8 +8135,34 @@ function openColoringTool(src, name) {
     document.body.appendChild(m);
     let deb = null;
     const re = () => { clearTimeout(deb); deb = setTimeout(coloringProcess, 160); };
-    m.querySelector('#coloringStrength').addEventListener('input', e => { _coloring.strength = +e.target.value; re(); });
-    m.querySelector('#coloringDetail').addEventListener('input', e => { _coloring.detail = +e.target.value; re(); });
+    const sliders61 = [['#coloringStrength', 'strength'], ['#coloringDetail', 'detail'],
+      ['#coloringSmooth', 'smooth'], ['#coloringDespeckle', 'despeckle'], ['#coloringContrast', 'contrast']];
+    const syncColoringUI61 = () => {
+      sliders61.forEach(([sel, key]) => {
+        const inp = m.querySelector(sel); if (inp) inp.value = _coloring[key];
+        const val = m.querySelector(sel + 'Val'); if (val) val.textContent = _coloring[key];
+      });
+      m.querySelectorAll('[data-coloring-style]').forEach(b =>
+        b.classList.toggle('active', b.dataset.coloringStyle === _coloring.style));
+    };
+    sliders61.forEach(([sel, key]) => m.querySelector(sel).addEventListener('input', e => {
+      _coloring[key] = +e.target.value;
+      const val = m.querySelector(sel + 'Val'); if (val) val.textContent = e.target.value;
+      re();
+    }));
+    m.querySelectorAll('[data-coloring-style]').forEach(b => b.addEventListener('click', () => {
+      const st = COLORING_STYLES61[b.dataset.coloringStyle]; if (!st) return;
+      _coloring.style = b.dataset.coloringStyle;
+      Object.assign(_coloring, { strength: st.strength, detail: st.detail, smooth: st.smooth,
+        despeckle: st.despeckle, contrast: st.contrast });
+      syncColoringUI61(); coloringProcess();
+    }));
+    m.querySelector('#coloringCompareRange').addEventListener('input', e => {
+      _coloring.compare = +e.target.value;
+      const before = m.querySelector('#coloringBefore');
+      if (before) before.style.clipPath = 'inset(0 ' + (100 - _coloring.compare) + '% 0 0)';
+    });
+    syncColoringUI61();
     m.querySelector('#coloringRef').addEventListener('change', e => { _coloring.ref = e.target.checked; re(); });
     m.querySelector('[data-coloring-close]').addEventListener('click', () => m.classList.add('hidden'));
     m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
@@ -9299,17 +9465,28 @@ function closeMobilePanels() {
 document.addEventListener('click', e => {
   const mt = e.target.closest('[data-mtab]');
   if (mt) {
+    /* Round 61: من الرئيسية = تصميم جديد (عدا مصنفاتي: إدارة المشاريع) */
+    if (isHomeOpen61()) {
+      if (mt.dataset.mtab === 'projects') { openEditor(); openSheet('left', 'projects'); return; }
+      const names61 = { templates: 'قالب جديد 🎨', elements: 'تصميم جديد 🦋', text: 'نص جديد ✍️',
+        uploads: 'رفع جديد 📷', icons: 'أيقونات ⭐', generate: 'صورة Inam ✨', fonts: 'خطوط 🔤', pro: 'خدمات 🧰' };
+      freshFromHome61(names61[mt.dataset.mtab] || 'تصميم جديد 🦋');
+      openSheet('left', mt.dataset.mtab);
+      return;
+    }
     const key = 'left:' + mt.dataset.mtab;
     if (sheetKey === key) closeMobilePanels(); else openSheet('left', mt.dataset.mtab);
     return;
   }
   const ml = e.target.closest('[data-mlayers]');
   if (ml) {
+    if (isHomeOpen61()) { freshFromHome61('تصميم جديد 🦋'); openSheet('right', 'layers'); return; }
     if (sheetKey === 'right:layers') closeMobilePanels(); else openSheet('right', 'layers');
     return;
   }
   const ms = e.target.closest('[data-msheet]');
   if (ms) {
+    if (isHomeOpen61()) { freshFromHome61('تصميم جديد 🦋'); openSheet(ms.dataset.msheet); return; }
     if (sheetKey && sheetKey.startsWith(ms.dataset.msheet + ':')) closeMobilePanels();
     else openSheet(ms.dataset.msheet);
     return;
@@ -9521,7 +9698,23 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
-  if (el && ACTIONS[el.dataset.action]) { ACTIONS[el.dataset.action](); return; }
+  if (el && ACTIONS[el.dataset.action]) {
+    /* Round 61: أزرار شريط المحرر من الرئيسية تبدأ تصميماً جديداً */
+    if (isHomeOpen61() && el.closest('#mobileBar')) {
+      const act61 = el.dataset.action;
+      if (act61 === 'free-images') { _freeImgFreshPending = true; openFreeImages(); return; }
+      if (act61 === 'replace-editor') {
+        freshFromHome61('صورة جديدة 📷');
+        toast('اختاري صورة من الاستوديو لتصميمك الجديد 📷', 'image');
+        pickPhotoForTool('upload', true); return;
+      }
+      const names61 = { 'bg-remove-editor': 'إزالة خلفية 🤖', 'coloring-editor': 'صورة ← رسم 🎨',
+        'pdf-import': 'ملف PDF 📄', 'magic-resize': 'تصميم جديد 🦋', 'brush-toggle': 'رسم حر ✏️',
+        'export-png': 'تصميم جديد 🦋' };
+      if (names61[act61]) freshFromHome61(names61[act61]);
+    }
+    ACTIONS[el.dataset.action](); return;
+  }
   const al = e.target.closest('[data-align]');
   if (al) { alignSel(al.dataset.align); return; }
   const di = e.target.closest('[data-distribute]');
@@ -10230,6 +10423,39 @@ const QUICK_IMAGE_TOOLS = new Set(['coloring', 'bgremove', 'photoedit', 'eraser'
 let _quickToolPending = null;
 let _quickToolInEditor = false;
 let _freeImgFreshPending = false;
+/* Round 61: الدخول من الرئيسية = تصميم جديد دائماً (القديم يبقى بمشاريعي).
+   شريط أدوات المحرر ظاهر فوق الرئيسية، فبدون هذا كانت عناصر/قوالب/نص
+   تفتح على التصميم القديم ويُضاف العنصر إليه. */
+function isHomeOpen61() {
+  const h = document.getElementById('homeApp');
+  return !!h && !h.classList.contains('hidden');
+}
+function currentIsBlank61() {
+  return state.pages.length === 1 && !(state.pages[0].objects || []).length;
+}
+/* مشروع جديد فارغ من الرئيسية؛ إذا الحالي فارغ أصلاً نعيد استعماله
+   حتى لا تتكدس مشاريع فارغة بكل ضغطة. */
+function freshFromHome61(name, w, h) {
+  if (currentIsBlank61()) {
+    try { flushSave(); } catch (e) {}
+    openEditor(); zoomFit(); renderLeft(); renderRight(); renderFloat(); render();
+    return null;
+  }
+  return startFreshProjectForTool(name || 'تصميم جديد 🦋', w || 1080, h || 1080);
+}
+/* فصل المشروع الحالي وفتح سجل مشروع جديد قبل تحميل قالب/تصميم من
+   الرئيسية، حتى لا يُكتب القالب فوق المشروع القديم بالحفظ التلقائي. */
+function detachToNewProject61(name) {
+  try { flushSave(); syncCurrentProject(snap(), true); } catch (e) {}
+  _curProjId = null;
+  const projs = loadProjects();
+  const proj = { id: uid(), name: name || 'تصميم جديد 🦋', ts: Date.now(), updatedAt: Date.now(),
+    canvas: state.canvas, pages: pdfStripPages(state.pages), pageIdx: 0, thumb: '' };
+  projs.unshift(proj); _curProjId = proj.id;
+  try { localStorage.setItem(KEY_CUR_PROJ, _curProjId); } catch (e) {}
+  saveProjectsList(projs.slice(0, 40));
+  return proj;
+}
 /* Home tools start a NEW project (old design stays saved in مشاريعي);
    editor-internal tools keep the current design. */
 function startFreshProjectForTool(name, w, h) {
@@ -10566,6 +10792,7 @@ async function sendChat60(text) {
   _chat60.busy = false; refreshChat60();
 }
 function chatAddAsText60(txt) {
+  if (isHomeOpen61()) freshFromHome61('نص Inam 💬');
   const o = newText(state.canvas.width / 2 - 260, state.canvas.height / 2 - 60, String(txt).slice(0, 600), 40, 700);
   o.width = 520; o.align = 'center'; recalcTextH(o);
   state.objects.push(o); state.selection = [o.id];
@@ -10629,7 +10856,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • محادثة Inam 💬</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • تصميم جديد 🦋</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -10665,6 +10892,7 @@ function renderHomeApp() {
 }
 function showHomePage(pageName) {
   homePage = pageName || 'home';
+  try { closeMobilePanels(); } catch (e) {}
   $('#homeApp').classList.remove('hidden');
   document.body.classList.add('home-open');
   renderHomeApp();
@@ -10678,12 +10906,15 @@ function openEditor(tab) {
   else if (tab) { leftTab = tab; renderLeft(); }
 }
 function homeBlank(w, h, name) {
+  /* Round 61: سجل مشروع جديد حتى لا يُكتب فوق القديم */
+  detachToNewProject61(name || 'تصميم جديد 🦋');
   state.canvas = { width: w, height: h, bg: '#ffffff', bgType: 'solid', pattern: 'none', patternColor: '#d4af37',
     gradient: { type: 'linear', angle: 45, stops: [{ color: '#d4af37', pos: 0 }, { color: '#9d5cff', pos: 1 }] } };
   state.pages = [{ id: uid(), name: name || 'الصفحة 1', objects: [] }];
   state.pageIdx = 0; state.objects = state.pages[0].objects; state.selection = [];
-  openEditor(); renderLeft(); renderRight(); renderFloat(); pushHistory();
-  toast('تصميم جديد: ' + (name || w + '×' + h), 'plus');
+  history = []; hi = -1;
+  openEditor(); zoomFit(); renderLeft(); renderRight(); renderFloat(); render(); pushHistory();
+  toast('تصميم جديد: ' + (name || w + '×' + h) + ' (السابق محفوظ بمشاريعي)', 'plus');
 }
 function wireInamPage() {
   const ta = $('#inamPrompt'); if (!ta) return;
@@ -10711,13 +10942,13 @@ document.addEventListener('click', e => {
   if (st) {
     const s = HOME_START.find(x => x.id === st.dataset.homeStart);
     if (!s) return;
-    if (s.action === 'custom') { openEditor(); openSizeModal(); }
-    else if (s.action === 'pdf') { openEditor(); $('#pdfInput')?.click(); }
-    else if (s.action === 'videomaker') { openEditor(); openVideoMaker(); }
+    if (s.action === 'custom') { freshFromHome61('حجم مخصص 📐'); openSizeModal(); }
+    else if (s.action === 'pdf') { freshFromHome61('ملف PDF 📄'); $('#pdfInput')?.click(); }
+    else if (s.action === 'videomaker') { freshFromHome61('فيديو قصير 🎬'); openVideoMaker(); }
     else if (s.action === 'upload') pickPhotoForTool('upload');
     else {
       const t = s.tpl && TEMPLATES.find(x => x.id === s.tpl);
-      if (t) { loadTemplate(t);
+      if (t) { detachToNewProject61(t.name); loadTemplate(t);
         if (s.w && (state.canvas.width !== s.w || state.canvas.height !== s.h)) {
           const sx = s.w / state.canvas.width, sy = s.h / state.canvas.height;
           state.objects.forEach(o => { o.x *= sx; o.y *= sy; o.width *= sx; if (o.height) o.height *= sy; if (o.fontSize) o.fontSize *= Math.min(sx, sy); });
@@ -10733,7 +10964,7 @@ document.addEventListener('click', e => {
   if (tool) {
     const id = tool.dataset.homeTool;
     if (QUICK_IMAGE_TOOLS.has(id)) pickPhotoForTool(id);
-    else if (id === 'layers') { openEditor(); if (isMobile()) openSheet('right', 'layers'); else { rightTab = 'layers'; renderRight(); } }
+    else if (id === 'layers') { freshFromHome61('تصميم جديد 🦋'); if (isMobile()) openSheet('right', 'layers'); else { rightTab = 'layers'; renderRight(); } }
     else if (id === 'freeimages') { _freeImgFreshPending = true; openFreeImages(); }
     else if (id === 'qr') { startFreshProjectForTool('رمز QR', 1080, 1080); openQrModal(); }
     else if (id === 'draw') { startFreshProjectForTool('رسم حر ✏️', 1240, 1754); toggleBrush(true); }
@@ -10742,7 +10973,7 @@ document.addEventListener('click', e => {
   const ht = e.target.closest('[data-home-template]');
   if (ht) {
     const t = TEMPLATES.find(x => x.id === ht.dataset.homeTemplate);
-    if (t) { loadTemplate(t); openEditor(); }
+    if (t) { detachToNewProject61(t.name); loadTemplate(t); openEditor(); }
     return;
   }
   const cat = e.target.closest('[data-home-cat]');
@@ -10760,18 +10991,18 @@ document.addEventListener('click', e => {
   const gi = e.target.closest('#inamResults [data-genimg]');
   if (gi) {
     const s = PRO.gen.find(x => x.id === gi.dataset.genimg);
-    if (s && s.url) { addImageToCanvas(s.url, 'صورة Inam', 900, 900); openEditor(); }
+    if (s && s.url) { freshFromHome61('صورة Inam ✨'); addImageToCanvas(s.url, 'صورة Inam', 900, 900); openEditor(); }
     return;
   }
   const more = e.target.closest('[data-more]');
   if (more) {
     const id = more.dataset.more;
     if (id === 'account') openDesignerAccount();
-    else if (id === 'brand') openEditor('elements');
+    else if (id === 'brand') { freshFromHome61('تصميم جديد 🦋'); openEditor('elements'); }
     else if (id === 'ai') openSettingsModal();
     else if (id === 'inam') showHomePage('inam');
     else if (id === 'projects') showHomePage('designs');
-    else if (id === 'pdf') { openEditor(); $('#pdfInput')?.click(); }
+    else if (id === 'pdf') { freshFromHome61('ملف PDF 📄'); $('#pdfInput')?.click(); }
     else if (id === 'help') $('#helpModal').classList.remove('hidden');
     else if (id === 'theme') toast('الموضوع الحالي: بنفسجي فخم وذهبي 🦋', 'sparkle');
     return;
@@ -12983,14 +13214,30 @@ function duplicateProjectById(id) {
   toast('تم تكرار المشروع', 'copy');
 }
 function deleteProjectById(id) {
+  var wasCurrent = _curProjId === id;
   var projs = loadProjects().filter(function (p) { return p.id !== id; });
   saveProjectsList(projs);
-  if (_curProjId === id) {
-    _curProjId = projs.length ? projs[0].id : null;
-    try { if (_curProjId) localStorage.setItem(KEY_CUR_PROJ, _curProjId); else localStorage.removeItem(KEY_CUR_PROJ); } catch (e) {}
+  if (wasCurrent) {
+    /* Round 61: حذف الحالي يمسح التصميم الحالي لصفحة فارغة جديدة —
+       قبلها كان التصميم المحذوف يبقى بالذاكرة ويُكتب فوق المشروع
+       التالي بالحفظ التلقائي، ويرجع «تصميمي الحالي» بعد حذف الكل. */
+    _savePending = null; clearTimeout(_saveTimer); _saveTimer = 0;
+    state.canvas = { width: 1080, height: 1080, bg: '#ffffff', bgType: 'solid', pattern: 'none', patternColor: '#d4af37',
+      gradient: { type: 'linear', angle: 45, stops: [{ color: '#d4af37', pos: 0 }, { color: '#9d5cff', pos: 1 }] } };
+    state.pages = [{ id: uid(), name: 'الصفحة 1', objects: [] }];
+    state.pageIdx = 0; state.objects = state.pages[0].objects; state.selection = [];
+    _curProjId = null;
+    var blank = { id: uid(), name: 'تصميم جديد 🦋', ts: Date.now(), updatedAt: Date.now(),
+      canvas: state.canvas, pages: pdfStripPages(state.pages), pageIdx: 0, thumb: '' };
+    projs.unshift(blank); _curProjId = blank.id;
+    try { localStorage.setItem(KEY_CUR_PROJ, _curProjId); } catch (e) {}
+    saveProjectsList(projs.slice(0, 40));
+    try { localStorage.setItem(KEY_STORE, snap()); } catch (e) {}
+    history = []; hi = -1;
+    zoomFit(); renderRight(); renderFloat(); render(); pushHistory();
   }
   renderLeft(); if (typeof renderHomeApp === 'function') renderHomeApp();
-  toast('تم حذف المشروع', 'trash');
+  toast(wasCurrent ? 'تم حذف المشروع — بدأنا تصميماً جديداً فارغاً 🦋' : 'تم حذف المشروع', 'trash');
 }
 function currentProjectName() {
   var p = loadProjects().find(function (x) { return x.id === _curProjId; });

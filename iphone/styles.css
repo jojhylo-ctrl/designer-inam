@@ -1686,3 +1686,19 @@ body.page-hidden .bfly-sparkles{animation-play-state:paused}
 .chat-input-row textarea{flex:1;min-width:0;box-sizing:border-box;border-radius:16px;border:2px solid rgba(245,215,110,.6);padding:11px 13px;font-size:16px;background:rgba(255,255,255,.96);color:#2b1055;resize:vertical}
 .chat-send{flex:0 0 92px;border:none;border-radius:16px;background:linear-gradient(135deg,#f5d76e,#e53170);color:#2b1055;font-weight:900;font-size:16px;cursor:pointer;min-height:56px}
 .chat-send:disabled{opacity:.55}
+
+/* Round 61: شريط المحرر العلوي لا يظهر فوق الرئيسية (الشريط السفلي يبقى
+   مدخلاً لتصميم جديد) */
+body.home-open #topbar{display:none !important}
+
+/* Round 61: معاينة قبل/بعد + أنماط الرسم */
+.coloring-compare{position:relative;line-height:0}
+.coloring-compare .coloring-preview{width:100%}
+.coloring-before{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;clip-path:inset(0 100% 0 0);pointer-events:none;border-radius:inherit}
+.coloring-tag{position:absolute;top:8px;z-index:2;background:rgba(42,10,74,.78);color:#f7e7b4;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;line-height:1.4;pointer-events:none}
+.coloring-tag-after{inset-inline-start:8px}
+.coloring-tag-before{inset-inline-end:8px}
+.coloring-styles{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.coloring-slider b{color:#b8860b;min-width:26px;text-align:center}
+.coloring-card{max-height:92dvh;overflow-y:auto}
+.coloring-compare .coloring-preview{display:block;height:auto;max-height:44dvh;object-fit:fill}
