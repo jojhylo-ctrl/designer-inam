@@ -6969,10 +6969,11 @@ function renderPro() {
 
 /* ---------- projects panel ---------- */
 function renderProjectsBody() {
+  scheduleThumbUpgrade67();
   const projs = loadProjects(); ensureProjectIds(projs);
   const cards = projs.length ? projs.map(p => `
     <div class="tpl-card" style="${p.id === _curProjId ? 'outline:2px solid #d4af37' : ''}">
-      ${p.thumb ? `<img src="${p.thumb}" style="width:100%;display:block;border-radius:10px;background:#fff" alt="">` : '<div style="font-size:44px;text-align:center;padding:18px">🎨</div>'}
+      ${p.thumb ? `<img data-proj-thumb67="${p.id}" src="${p.thumb}" style="width:100%;display:block;border-radius:10px;background:#fff" alt="">` : '<div style="font-size:44px;text-align:center;padding:18px">🎨</div>'}
       <div class="tpl-meta"><span>${escapeHtml(p.name || 'تصميم')}${p.id === _curProjId ? ' 👑 الحالي' : ''}</span><span>${new Date(p.updatedAt || p.ts).toLocaleDateString('ar-EG')}</span></div>
       <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
         <button class="btn btn-primary" style="flex:1;font-size:11px" data-proj-open="${p.id}">فتح</button>
@@ -10764,7 +10765,7 @@ function homeRecentHtml() {
     <span class="home-recent-art">🦋</span>
     <span class="home-recent-name">تصميمي الحالي</span><span class="home-recent-sub"><span class="sz" dir="ltr">${state.canvas.width}×${state.canvas.height}</span> • اضغط للمتابعة</span></button>`);
   ensureProjectIds(projs); projs.slice(0, 8).forEach((p, i) => cards.push(`<button class="home-recent" data-proj-open="${p.id}">
-    ${p.thumb ? `<img src="${p.thumb}" alt="">` : '<span class="home-recent-art">🎨</span>'}
+    ${p.thumb ? `<img data-proj-thumb67="${p.id}" src="${p.thumb}" alt="">` : '<span class="home-recent-art">🎨</span>'}
     <span class="home-recent-name">${escapeHtml(p.name || 'تصميم')}</span>
     <span class="home-recent-sub">${p.ts ? new Date(p.ts).toLocaleDateString('ar-EG') : ''}</span></button>`));
   return cards.join('');
@@ -10871,7 +10872,7 @@ function projRow59(p) {
   if (_projView59 === 'grid') return `
     <div class="home-design proj-card59" style="${cur ? 'outline:2px solid #d4af37' : ''}">
       <button class="home-design-open" data-proj-open="${p.id}">
-        ${p.thumb ? `<img src="${p.thumb}" alt="">` : '<span class="home-recent-art">🎨</span>'}
+        ${p.thumb ? `<img data-proj-thumb67="${p.id}" src="${p.thumb}" alt="">` : '<span class="home-recent-art">🎨</span>'}
         <span class="home-recent-name">${escapeHtml(p.name || 'تصميم')}${cur ? ' 👑' : ''}</span>
         <span class="home-recent-sub">${escapeHtml(projType59(p))} • خاص 🔒</span>
         <span class="home-recent-sub">${projDate59(p)} • ${(p.pages || []).length} صفحة${p.folder ? ' • 📁 ' + escapeHtml(p.folder) : ''}</span></button>
@@ -10880,7 +10881,7 @@ function projRow59(p) {
   return `
     <div class="proj-row59" style="${cur ? 'outline:2px solid #d4af37' : ''}">
       <button class="proj-row-main59" data-proj-open="${p.id}">
-        ${p.thumb ? `<img class="proj-thumb59" src="${p.thumb}" alt="">` : '<span class="proj-thumb59 proj-thumb-empty59">🎨</span>'}
+        ${p.thumb ? `<img data-proj-thumb67="${p.id}" class="proj-thumb59" src="${p.thumb}" alt="">` : '<span class="proj-thumb59 proj-thumb-empty59">🎨</span>'}
         <span class="proj-row-txt59">
           <b>${escapeHtml(p.name || 'تصميم')}${cur ? ' 👑' : ''}</b>
           <small>${escapeHtml(projType59(p))} • خاص 🔒${p.folder ? ' • 📁 ' + escapeHtml(p.folder) : ''}</small>
@@ -10890,6 +10891,7 @@ function projRow59(p) {
     </div>`;
 }
 function renderDesignsPage() {
+  scheduleThumbUpgrade67();
   const allProjs = homeProjects(); ensureProjectIds(allProjs);
   const q = _projQuery46.trim();
   const types = ['الكل', ...new Set(allProjs.map(projType59))];
@@ -11078,7 +11080,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • قالب مرتب ✨</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • صور واضحة 🖼️</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11329,17 +11331,63 @@ function tplSlug(name) {
   const s = String(name || 'template').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').replace(/^-+|-+$/g, '');
   return (s || 'template').slice(0, 40);
 }
-function makeDesignThumb(canvas, objects) {
+/* Round 67: مصغّرات عالية الدقة (كانت 240px وتتعرض بعرض الشاشة فتبكسل) */
+function hiResThumb67(canvas, objects) {
   try {
+    if (!canvas || !canvas.width || !canvas.height) return '';
+    const longest = 880;
+    const scale = Math.min(1, longest / Math.max(canvas.width, canvas.height));
+    const w = Math.max(40, Math.round(canvas.width * scale));
+    const h = Math.max(40, Math.round(canvas.height * scale));
     const tc = document.createElement('canvas');
-    const w = 240, h = Math.max(40, Math.round(240 * canvas.height / canvas.width));
     tc.width = w; tc.height = h;
     const ctx = tc.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
     ctx.scale(w / canvas.width, h / canvas.height);
     renderScene(ctx, objects || [], canvas.width, canvas.height, canvas);
-    return tc.toDataURL('image/jpeg', 0.72);
+    let url = tc.toDataURL('image/jpeg', 0.86);
+    if (url.length > 200000) url = tc.toDataURL('image/jpeg', 0.76);
+    if (url.length > 200000) { /* صغّر للنصف حتى ما تثقل الذاكرة */
+      const tc2 = document.createElement('canvas');
+      tc2.width = Math.round(w * 0.7); tc2.height = Math.round(h * 0.7);
+      const c2 = tc2.getContext('2d');
+      c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high';
+      c2.drawImage(tc, 0, 0, tc2.width, tc2.height);
+      url = tc2.toDataURL('image/jpeg', 0.8);
+    }
+    return url;
   } catch { return ''; }
 }
+function makeDesignThumb(canvas, objects) { return hiResThumb67(canvas, objects); }
+/* تجديد مصغّرات المشاريع القديمة من بيانات التصميم نفسها */
+const _thumbUpgrade67 = new Set();
+let _thumbUpgrading67 = false;
+async function upgradeProjectThumbs67() {
+  if (_thumbUpgrading67) return;
+  _thumbUpgrading67 = true;
+  try {
+    const projs = loadProjects();
+    const todo = projs.filter(p => p && p.canvas && p.pages && p.pages[0] && p.thumbV !== 67 && !_thumbUpgrade67.has(p.id));
+    let changed = false;
+    for (const p of todo.slice(0, 12)) {
+      _thumbUpgrade67.add(p.id);
+      const objs = JSON.parse(JSON.stringify((p.pages[0] || {}).objects || []));
+      objs.forEach(o => { if (!o.src && o.galId && typeof _galSrc === 'function') o.src = _galSrc(o.galId); });
+      const srcs = [...new Set(objs.filter(o => o.type === 'image' && o.src && !imgCache.has(o.src)).map(o => o.src))].slice(0, 14);
+      if (srcs.length && typeof ensureImage === 'function')
+        await Promise.all(srcs.map(src => ensureImage(src, 9000).catch(() => null)));
+      const url = hiResThumb67(p.canvas, objs);
+      if (url && url.length > 2000) {
+        p.thumb = url; p.thumbV = 67; changed = true;
+        document.querySelectorAll('img[data-proj-thumb67="' + p.id + '"]').forEach(im => { im.src = url; });
+      }
+    }
+    if (changed) saveProjectsList(projs);
+  } catch (e) {}
+  _thumbUpgrading67 = false;
+}
+function scheduleThumbUpgrade67() { setTimeout(() => { upgradeProjectThumbs67(); }, 350); }
 const KEY_DESIGNER_NAME = 'inam-designer-name';
 function designerName() { try { return localStorage.getItem(KEY_DESIGNER_NAME) || 'Designer Inam'; } catch { return 'Designer Inam'; } }
 function setDesignerName(v) { try { localStorage.setItem(KEY_DESIGNER_NAME, String(v || '').trim() || 'Designer Inam'); } catch {} }
@@ -13307,8 +13355,13 @@ function saveProjectsList(projs) {
   try {
     var stripped = JSON.parse(_stripHugeImages(JSON.stringify(projs)));
     attempts.push(stripped);
+    [16, 8, 4].forEach(function (keep) {
+      var part = JSON.parse(JSON.stringify(stripped));
+      part.forEach(function (p, i) { if (i >= keep && p.id !== _curProjId) { p.thumb = ''; delete p.thumbV; } });
+      attempts.push(part);
+    });
     var noThumb = JSON.parse(JSON.stringify(stripped));
-    noThumb.forEach(function (p) { if (p.id !== _curProjId) p.thumb = ''; });
+    noThumb.forEach(function (p) { if (p.id !== _curProjId) { p.thumb = ''; delete p.thumbV; } });
     attempts.push(noThumb);
     var trimmed = noThumb.slice();
     while (trimmed.length > 1) {
@@ -13323,17 +13376,7 @@ function saveProjectsList(projs) {
   }
   return null;
 }
-function projectThumb() {
-  try {
-    var tc = document.createElement('canvas');
-    var tw = 220, th = Math.max(40, Math.round(tw * state.canvas.height / state.canvas.width));
-    tc.width = tw; tc.height = th;
-    var x = tc.getContext('2d');
-    x.scale(tw / state.canvas.width, th / state.canvas.height);
-    renderScene(x, state.objects, state.canvas.width, state.canvas.height, state.canvas);
-    return tc.toDataURL('image/jpeg', .72);
-  } catch (e) { return ''; }
-}
+function projectThumb() { return hiResThumb67(state.canvas, state.objects); }
 function ensureProjectIds(projs) {
   var changed = false;
   projs.forEach(function (p) { if (!p.id) { p.id = uid(); changed = true; } if (!p.updatedAt) p.updatedAt = p.ts || Date.now(); });
@@ -13356,7 +13399,7 @@ function syncCurrentProject(dataStr, forceThumb) {
     }
     p.canvas = d.canvas; p.pages = d.pages; p.pageIdx = d.pageIdx;
     p.updatedAt = now; p.ts = p.ts || now;
-    if (forceThumb || now - _lastThumbAt > 12000 || !p.thumb) { p.thumb = projectThumb(); _lastThumbAt = now; }
+    if (forceThumb || now - _lastThumbAt > 12000 || !p.thumb || p.thumbV !== 67) { p.thumb = projectThumb(); p.thumbV = 67; _lastThumbAt = now; }
     projs.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
     saveProjectsList(projs.slice(0, 40));
   } catch (e) {}
