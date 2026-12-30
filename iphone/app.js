@@ -2261,6 +2261,7 @@ function startTextEdit(o, opts = {}) {
     <button type="button" class="te-hist" data-te-hist="undo" title="راجع — تراجع عن آخر خطوة" aria-label="راجع">↩</button>
     <button type="button" class="te-hist" data-te-hist="redo" title="متقدم — إعادة الخطوة" aria-label="متقدم">↪</button>
     <textarea class="te-input" rows="2" dir="auto" enterkeyhint="enter" aria-label="تعديل النص"></textarea>
+    <button type="button" class="te-sticker77" title="ستيكر أو GIF من لوحة مفاتيحك" aria-label="ستيكر من لوحة المفاتيح">🌸 ستيكر</button>
     <button type="button" class="te-done" aria-label="تم">✓ تم</button>`;
   document.body.appendChild(bar);
   _editBar = bar;
@@ -2289,6 +2290,16 @@ function startTextEdit(o, opts = {}) {
     if (ev.key === 'Escape') { o.text = orig; if (o.autoH !== false) recalcTextH(o); commitTextEdit(); }
     ev.stopPropagation();
   });
+  const stk77 = bar.querySelector('.te-sticker77');
+  if (stk77) {
+    if (!(window.AndroidBridge && AndroidBridge.openKeyboardStickers)) stk77.style.display = 'none';
+    stk77.addEventListener('pointerdown', ev => ev.preventDefault());
+    stk77.addEventListener('click', () => {
+      window._kbSticker77 = true;
+      try { AndroidBridge.openKeyboardStickers(); toast('اختاري ستيكر أو GIF من لوحة مفاتيحك 🌸', 'sparkle'); }
+      catch (e) { window._kbSticker77 = false; toast('تعذّر فتح لوحة الستيكرات', 'x'); }
+    });
+  }
   const done = bar.querySelector('.te-done');
   done.addEventListener('pointerdown', ev => ev.preventDefault());
   done.addEventListener('click', () => commitTextEdit());
@@ -2302,7 +2313,7 @@ function startTextEdit(o, opts = {}) {
   });
   updateUndoRedo();
   ta.addEventListener('blur', () => setTimeout(() => {
-    if (editing === o && _editBar && !_editBar.contains(document.activeElement)) commitTextEdit();
+    if (editing === o && _editBar && !window._kbSticker77 && !_editBar.contains(document.activeElement)) commitTextEdit();
   }, 60));
   bar._orig = orig;
   renderRight(); renderFloat(); render();
@@ -8377,6 +8388,13 @@ const ACTIONS = {
   'video-export': () => exportVideo(),
   'brush-toggle': () => toggleBrush(),
   'opacity-pop': () => toggleOpacityPop72(),
+  'kb-sticker77': () => { /* Round77: ستيكر/GIF من لوحة المفاتيح بدون تعديل نص */
+    if (window.AndroidBridge && AndroidBridge.openKeyboardStickers) {
+      window._kbSticker77 = true;
+      try { AndroidBridge.openKeyboardStickers(); toast('اختاري ستيكر أو GIF من لوحة مفاتيحك 📱', 'sparkle'); }
+      catch (e) { window._kbSticker77 = false; pickPhotoForTool('upload', true); }
+    } else pickPhotoForTool('upload', true); /* متصفح/آيفون: منتقي صور/ستيكرات الاستوديو */
+  },
   'qr-open': () => openQrModal(),
   'eyedropper': () => startEyedropper(),
   'rulers-toggle': () => { state.showRulers = !state.showRulers; render(); renderRight(); toast(state.showRulers ? 'المساطر ظاهرة' : 'المساطر مخفية', 'ruler'); },
@@ -10336,7 +10354,7 @@ document.addEventListener('click', e => {
       }
       const names61 = { 'bg-remove-editor': 'إزالة خلفية 🤖', 'coloring-editor': 'صورة ← رسم 🎨',
         'pdf-import': 'ملف PDF 📄', 'magic-resize': 'تصميم جديد 🦋', 'brush-toggle': 'رسم حر ✏️',
-        'export-png': 'تصميم جديد 🦋' };
+        'export-png': 'تصميم جديد 🦋', 'kb-sticker77': 'ستيكر من الهاتف 📱', 'opacity-pop': 'تصميم جديد 🦋' };
       if (names61[act61]) freshFromHome61(names61[act61]);
     }
     ACTIONS[el.dataset.action](); return;
@@ -11485,7 +11503,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • ستيكرات GIF 🎞️</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • أزرار الرئيسية 🏠</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11584,8 +11602,7 @@ document.addEventListener('click', e => {
           state.canvas.width = s.w; state.canvas.height = s.h; zoomFit(); render();
         }
         openEditor(); toast('بدأنا بـ' + s.label + ' — عدّلي النصوص والعناصر، أو افتحي القوالب للمزيد', 'layout', 5000); }
-      else if (s.cat) { tplCat = s.cat; tplQuery = ''; showHomePage('templates'); }
-      else homeBlank(s.w, s.h, s.label);
+      else homeBlank(s.w || 1080, s.h || 1080, s.label); /* Round77: كل زر بداية يفتح تصميماً جديداً بمقاسه — لا صفحة قوالب */
     }
     return;
   }
@@ -11826,7 +11843,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-30 • ستيكرات GIF 🎞️</p>
+      <p class="splash74-version">إصدار 2026-12-30 • أزرار الرئيسية 🏠</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -11903,7 +11920,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-30 • ستيكرات GIF 🎞️</p>
+    <p class="splash74-version">إصدار 2026-12-30 • أزرار الرئيسية 🏠</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -14403,6 +14420,7 @@ document.addEventListener('paste', function (e) {
 /* Round76: keyboard sticker/GIF insertion (Android rich content bridge).
    Native side calls this with a data URL; add it as a design element. */
 window.__inamKeyboardImage = function (dataUrl, mime) {
+  window._kbSticker77 = false;
   if (!dataUrl) return;
   try {
     var gif = /gif/i.test(mime || '') || isAnimatedGifSrc76(dataUrl);
@@ -14410,7 +14428,8 @@ window.__inamKeyboardImage = function (dataUrl, mime) {
     if (typeof openEditor === 'function') openEditor();
     addImageToCanvas(dataUrl, gif ? 'ستيكر متحرك 🎞️' : 'ستيكر لوحة المفاتيح 🌸', Math.round(state.canvas.width * .45), Math.round(state.canvas.width * .45))
       .then(function (o) { if (o && gif) { o.animated = true; o.fit = 'contain'; o.radius = 0; render(); }
-        toast(gif ? 'أُضيف الستيكر المتحرك من لوحة مفاتيحك 🎞️' : 'أُضيف الستيكر من لوحة مفاتيحك 🌸', 'check'); });
+        toast(gif ? 'أُضيف الستيكر المتحرك من لوحة مفاتيحك 🎞️' : 'أُضيف الستيكر من لوحة مفاتيحك 🌸', 'check');
+        if (_editBar) { const t = _editBar.querySelector('textarea'); if (t) setTimeout(() => t.focus(), 150); } });
   } catch (e) { toast('تعذّرت إضافة الستيكر — جرّبي مرة ثانية', 'x'); }
 };
 

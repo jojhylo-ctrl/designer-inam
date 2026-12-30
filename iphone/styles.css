@@ -1828,3 +1828,5 @@ html,body{overflow-x:clip;max-width:100vw}
   #btnExport{padding:0 9px;font-size:13px;min-height:38px}
   .top-overflow summary{width:36px;height:36px}
 }
+
+.te-sticker77{flex:0 0 auto;min-height:44px;padding:0 10px;border-radius:14px;border:1px solid #d4af37;background:linear-gradient(160deg,#7c3aed,#e53170);color:#fff;font-weight:800;font-size:13px;white-space:nowrap}
