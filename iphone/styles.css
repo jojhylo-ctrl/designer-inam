@@ -1830,3 +1830,8 @@ html,body{overflow-x:clip;max-width:100vw}
 }
 
 .te-sticker77{flex:0 0 auto;min-height:44px;padding:0 10px;border-radius:14px;border:1px solid #d4af37;background:linear-gradient(160deg,#7c3aed,#e53170);color:#fff;font-weight:800;font-size:13px;white-space:nowrap}
+
+/* Round 79 Ramadan phrases */
+.phrase-grid79{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.phrase-cell79{min-height:76px;padding:12px 10px;border-radius:16px;border:1.5px solid rgba(212,175,55,.55);background:linear-gradient(170deg,#fffdf5,#f5e6ff);font-size:21px;font-weight:700;line-height:1.5;cursor:pointer}
+.phrase-cell79:active{transform:scale(.96)}

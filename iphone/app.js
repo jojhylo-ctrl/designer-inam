@@ -5398,6 +5398,69 @@ TC('p70-worksheet-arabic','ورقة عمل لغة عربية ✍️','أطفال
 TEMPLATES.push(..._color70, ..._pro70);
 
 
+/* ===== Round 79: adult professional book-cover templates (3 per subject) ===== */
+const _cover79 = (id,name,bg,objs) => TC(id,name,'📚 أغلفة كتب',1240,1754,bg,objs);
+TEMPLATES.push(
+ _cover79('cover79-arabic-1','غلاف لغة عربية ملكي ✍️',_bgG('#1b0738','#4c1d95',160),[
+  _art('arabic79-4',820,60,360,{op:.9}),_art('arabic79-2',270,430,700),_art('arabic79-1',70,1180,340),..._fr(1240,1754,44,'#f5d76e'),
+  ..._pillTx(420,120,400,'اللغة العربية',_gr('#d4af37','#f5d76e'),'#2b1055',42),
+  _H('اللغة\nالعربية',220,1080,800,150,'#ffffff'),_B('نحو • صرف • بلاغة • أدب',320,1400,600,46,'#f5d76e'),
+  ..._nameBox(370,1500,500,['الاسم: ............................'])]),
+ _cover79('cover79-arabic-2','غلاف لغة عربية مخطوطة 📜',_bgS('#fdf6e3'),[
+  _art('arabic79-3',170,300,900),_art('arabic79-5',820,1150,330),_art('arabic79-8',90,1120,240),..._fr(1240,1754,44,'#b8860b'),
+  _tx('اللغة العربية',220,110,800,110,'#5b21b6',{font:'Amiri',w:700}),
+  _B('لغة الضاد… جمال البيان وروعة التعبير',220,900,800,52,'#7c2d12'),
+  ..._nameBox(320,1050,600,['الاسم: ............................','الصف: ............................'])]),
+ _cover79('cover79-arabic-3','غلاف لغة عربية مكتبة 📚',_bgG('#042f2e','#0f766e',155),[
+  _art('arabic79-7',320,520,600),_art('arabic79-6',60,1250,380),_art('arabic79-4',880,90,300,{op:.85}),..._fr(1240,1754,44,'#f5d76e'),
+  _tx('كراسة\nاللغة العربية',220,120,800,120,'#ffffff',{font:'Reem Kufi',w:800,lh:1.25}),
+  _B('قراءة • كتابة • إملاء • تعبير',320,1180,600,48,'#ccfbf1'),
+  ..._nameBox(370,1400,500,['الاسم: ............................'])]),
+ _cover79('cover79-chem-1','غلاف كيمياء مختبر 🧪',_bgG('#071a2e','#0e4a6e',160),[
+  _art('chem79-1',250,480,740),_art('chem79-2',830,90,340),_art('chem79-4',70,1250,360),..._fr(1240,1754,44,'#22d3ee'),
+  ..._pillTx(470,110,300,'الكيمياء',_gr('#06b6d4','#7c3aed'),'#ffffff',44),
+  _tx('الكيمياء',220,1080,800,140,'#ffffff',{font:'Cairo',w:900}),
+  _B('تفاعلات • عناصر • مركبات',320,1280,600,48,'#a5f3fc'),
+  ..._nameBox(370,1420,500,['الاسم: ............................'])]),
+ _cover79('cover79-chem-2','غلاف كيمياء جدول دوري ⚗️',_bgS('#f5f3ff'),[
+  _art('chem79-3',220,430,800),_art('chem79-4',760,1180,400),_art('chem79-8',70,1200,360),..._fr(1240,1754,44,'#7c3aed'),
+  _tx('الكيمياء',220,110,800,120,'#4c1d95',{font:'Reem Kufi',w:800}),
+  _B('الجدول الدوري والروابط الكيميائية',220,980,800,50,'#6d28d9'),
+  ..._nameBox(320,1080,600,['الاسم: ............................','الصف: ............................'])]),
+ _cover79('cover79-chem-3','غلاف كيمياء ذرة وتفاعل ⚛️',_bgG('#2b0738','#701a4d',160),[
+  _art('chem79-5',300,400,640),_art('chem79-7',300,1020,640),..._fr(1240,1754,44,'#f0abfc'),
+  _H('عالم\nالكيمياء',220,90,800,120,'#ffffff'),_B('من الذرة إلى التفاعل',370,1580,500,46,'#fbcfe8')]),
+ _cover79('cover79-phys-1','غلاف فيزياء ذرة وكون 🌌',_bgG('#050816','#1e1b4b',160),[
+  _art('phys79-1',270,420,700),_art('phys79-7',720,1150,440),_art('phys79-3',60,1200,380),..._fr(1240,1754,44,'#f5d76e'),
+  _tx('الفيزياء',220,110,800,140,'#ffffff',{font:'Cairo',w:900}),
+  _B('طاقة • حركة • ضوء • كون',320,1050,600,50,'#c7d2fe'),
+  ..._nameBox(320,1180,600,['الاسم: ............................'])]),
+ _cover79('cover79-phys-2','غلاف فيزياء ضوء ومغناطيس 🧲',_bgS('#fffaf2'),[
+  _art('phys79-3',220,380,800),_art('phys79-4',700,1050,460),_art('phys79-2',70,1100,420),..._fr(1240,1754,44,'#d97706'),
+  _tx('الفيزياء',220,110,800,120,'#7c2d12',{font:'Amiri',w:700}),
+  _B('الضوء والمغناطيسية والحركة',220,900,800,52,'#9a3412'),
+  ..._nameBox(370,1550,500,['الاسم: ............................'])]),
+ _cover79('cover79-phys-3','غلاف فيزياء كهرباء وبندول 💡',_bgG('#042f2e','#155e75',155),[
+  _art('phys79-5',250,430,740),_art('phys79-6',800,1120,360),_art('phys79-8',60,1180,420),..._fr(1240,1754,44,'#67e8f9'),
+  _tx('كراسة\nالفيزياء',220,90,800,120,'#ffffff',{font:'Reem Kufi',w:800,lh:1.25}),
+  _B('كهرباء • صوت • اهتزاز',370,1040,500,48,'#cffafe'),
+  ..._nameBox(370,1400,500,['الاسم: ............................'])]),
+ _cover79('cover79-bio-1','غلاف أحياء DNA وبومة 🧬',_bgG('#052e16','#14532d',160),[
+  _art('bio79-1',120,430,520),_art('bio79-7',600,430,520),_art('bio79-4',420,1120,400),..._fr(1240,1754,44,'#f5d76e'),
+  _H('الأحياء',220,110,800,140,'#ffffff'),_B('خلية • وراثة • بيئة • حياة',320,1000,600,50,'#bbf7d0'),
+  ..._nameBox(370,1520,500,['الاسم: ............................'])]),
+ _cover79('cover79-bio-2','غلاف أحياء مجهر ونبات 🔬',_bgS('#f0fdf4'),[
+  _art('bio79-2',270,380,700),_art('bio79-5',700,1100,460),_art('bio79-6',70,1120,420),..._fr(1240,1754,44,'#16a34a'),
+  _tx('الأحياء',220,110,800,120,'#14532d',{font:'Cairo',w:900}),
+  _B('من الخلية إلى الكائن الحي',220,980,800,52,'#166534'),
+  ..._nameBox(320,1080,600,['الاسم: ............................','الصف: ............................'])]),
+ _cover79('cover79-bio-3','غلاف أحياء قلب ودماغ 🫀',_bgG('#2b0738','#5b21b6',160),[
+  _art('bio79-3',110,450,500),_art('bio79-8',630,450,500),_art('bio79-6',420,1080,400),..._fr(1240,1754,44,'#f0abfc'),
+  _tx('علم\nالأحياء',220,80,800,120,'#ffffff',{font:'Amiri',w:700,lh:1.25}),
+  _B('جسم الإنسان والجهاز العصبي',320,1420,600,48,'#e9d5ff'),
+  ..._nameBox(370,1520,500,['الاسم: ............................'])]),
+);
+
 const DESIGNER_CAT = '👑 قوالب المصممة';
 const TEMPLATE_CATEGORIES = ['الكل', DESIGNER_CAT, ...new Set(TEMPLATES.map(t => t.cat || 'عام'))];
 function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0); } catch { return 0; } }
@@ -12566,7 +12629,7 @@ const SHAPE_GROUPS = [
 let elemMainCat = 'all';
 const ELEM_MAIN_CATS = [
   ['all','⭐ الكل'], ['shapes','🔷 الأشكال'], ['graphics','🎨 تصاميم جرافيك'], ['gold','✨ الذهبيات'],
-  ['ramadan','🌙 رمضان'], ['school','🎒 مدرسة'], ['business','💼 أعمال وتصميم'], ['women','👑 أناقة نسائية'],
+  ['ramadan','🌙 رمضان'], ['books','📚 أغلفة كتب'], ['school','🎒 مدرسة'], ['business','💼 أعمال وتصميم'], ['women','👑 أناقة نسائية'],
   ['social','📱 مواقع التواصل'], ['planners','🌸 مخططات'], ['hijabi','🧕 محجبة'], ['letters','🔤 حروف'],
   ['3d','🧊 ثلاثية الأبعاد'], ['anim','🎞️ رسوم متحركة'], ['frames','🖼️ الإطارات'],
   ['grids','▦ الشبكات'], ['tables','📊 الجداول'], ['fav','⭐ مفضلة'], ['more','🌸 المزيد'],
@@ -13009,9 +13072,54 @@ function tablesSectionHtml() {
     <div class="elem-grid">${list.map(t =>
       `<button class="elem-btn frame-btn" data-table="${t[0]}"><canvas class="shape-thumb" data-table-thumb="${t[0]}" width="96" height="72"></canvas><span>${t[1]}</span></button>`).join('')}</div>`;
 }
+
+/* ===== Round 79: Ramadan phrases (editable text) + book-cover elements ===== */
+const RAMADAN_PHRASES79 = [
+ 'رمضان كريم 🌙','مبارك عليكم الشهر','تقبّل الله صيامكم وقيامكم','اللهم بلّغنا رمضان',
+ 'أهلاً رمضان ✨','رمضان يجمعنا','صوماً مقبولاً وإفطاراً شهياً','كل عام وأنتم بخير',
+ 'عساكم من عوّاده','ليلة القدر خيرٌ من ألف شهر','اللهم إنك عفوٌّ تحب العفو فاعفُ عنّا',
+ 'يا باغي الخير أقبل','رمضان شهر القرآن 📖','رمضان شهر الرحمة والمغفرة','إفطار صائم',
+ 'سحور مبارك 🌙','دعاءٌ مستجاب بإذن الله','قيام الليل','ختمة مباركة','صدقة جارية',
+ 'زكاة الفطر','وداعاً رمضان','عيدكم مبارك 🎉','من العايدين الفايزين'];
+const _phraseStyles79 = [
+ {font:'AL-Gemah-Alhoda',color:'#b8860b',size:64},{font:'Amiri',color:'#065f46',size:56},
+ {font:'Reem Kufi',color:'#6d28d9',size:54},{font:'Cairo',color:'#be185d',size:50}];
+function ramadanPhrasesHtml79() {
+ const q = elemQuery.trim();
+ const list = RAMADAN_PHRASES79.map((t,i)=>[t,i]).filter(([t]) => matchSearch40(t + ' رمضان عبارة عبارات', q));
+ if (!list.length) return '';
+ return `<div class="sec-title">✍️ عبارات رمضانية جاهزة <span class="hint">نص قابل للتعديل — اضغطي العبارة وتنضاف للتصميم</span></div>
+  <div class="phrase-grid79">${list.map(([t,i]) => { const st=_phraseStyles79[i%4];
+   return `<button class="phrase-cell79" data-ram-phrase="${i}" style="font-family:'${st.font}';color:${st.color}">${escapeHtml(t)}</button>`; }).join('')}</div>`;
+}
+function addRamadanPhrase79(i) {
+ const txt = RAMADAN_PHRASES79[i]; if (!txt) return null;
+ const st = _phraseStyles79[i % 4];
+ const w = Math.min(state.canvas.width * .84, 900);
+ const size = Math.max(30, Math.round(st.size * state.canvas.width / 1080));
+ const o = newText(Math.round(state.canvas.width/2 - w/2), Math.round(state.canvas.height/2 - size), txt, size, 700);
+ o.width = Math.round(w); o.fontFamily = st.font; o.color = st.color; o.align = 'center'; o.name = 'عبارة رمضانية';
+ o.shadow = { enabled: true, color: '#000000', x: 0, y: 4, blur: 14, opacity: .18 };
+ recalcTextH(o); o.y = Math.round(state.canvas.height/2 - (o.height || size) / 2);
+ state.objects.push(o); state.selection = [o.id];
+ renderRight(); renderFloat(); render(); pushHistory();
+ toast('🌙 أُضيفت العبارة — اضغطي عليها مرتين لتعديلها', 'sparkle');
+ return o;
+}
+function bookCoverSectionsHtml79() {
+ const q = elemQuery.trim(); let html = '';
+ const groups = [['arabic79','✍️ لغة عربية — أغلفة كتب'],['chem79','🧪 كيمياء — أغلفة كتب'],
+                 ['phys79','⚛️ فيزياء — أغلفة كتب'],['bio79','🧬 أحياء — أغلفة كتب']];
+ groups.forEach(([kind,title]) => { const g = artGridHtml([kind], q);
+   if (g) html += `<div class="sec-title" style="margin-top:16px">${title}</div>` + g; });
+ return html;
+}
 function graphicsSectionHtml() {
   const q = elemQuery.trim();
   let html = '';
+  const ram79 = artGridHtml(['ramadan79'], q);
+  if (ram79) html += `<div class="sec-title">🌙 رمضان جديد — عناصر جرافيك</div>` + ram79 + ramadanPhrasesHtml79();
+  html += bookCoverSectionsHtml79();
   const rameid = artGridHtml(['rameid'], q);
   if (rameid) html += `<div class="sec-title">🌙 رمضان وعيد</div>` + rameid;
   const school46 = artGridHtml(['school'], q);
@@ -13079,7 +13187,8 @@ function elementsPanelHtml(existingBody, shapes) {
     case 'frames': return head + framesSectionHtml();
     case 'grids': return head + gridsSectionHtml();
     case 'tables': return head + tablesSectionHtml();
-    case 'ramadan': return head + kindSection46(['rameid','ramadan','eid','gislamic'], '🌙 رمضان وعيد');
+    case 'ramadan': return head + kindSection46(['ramadan79'], '🌙 رمضان جديد — عناصر جرافيك') + ramadanPhrasesHtml79() + kindSection46(['rameid','ramadan','eid','gislamic'], '🌙 رمضان وعيد');
+    case 'books': return head + bookCoverSectionsHtml79();
     case 'school': return head + kindSection46(['school','gschool','ideas'], '🎒 مدرسة');
     case 'business': return head + kindSection46(['business'], '💼 أعمال وتصميم');
     case 'women': return head + kindSection46(['women'], '👑 أناقة نسائية');
@@ -13296,6 +13405,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-online-elem-refresh]')) { fetchOnlineElements(true); return; }
   const oe = e.target.closest('[data-online-element]');
   if (oe) { addOnlineElement(oe.dataset.onlineElement); return; }
+  const rp = e.target.closest('[data-ram-phrase]');
+  if (rp) { addRamadanPhrase79(+rp.dataset.ramPhrase); if (isMobile()) closeMobilePanels(); return; }
   const art = e.target.closest('[data-art]');
   if (art) { addArtElement(art.dataset.art); if (isMobile()) closeMobilePanels(); return; }
   const fr = e.target.closest('[data-frame]');
@@ -14080,7 +14191,10 @@ var SEARCH_SYN = {
   'ملاحظات': ['ملاحظه', 'مربع كتابه', 'ورقه'], 'مخطط': ['مخططات', 'مهام', 'يومي'],
   'حجاب': ['محجبه', 'بنات'], 'محجبه': ['حجاب'], 'فكره': ['مصباح', 'عقل', 'افكار'],
   'عقل': ['فكره', 'دماغ'], 'حرف': ['حروف', 'انجليزي'], 'انجليزي': ['حروف'],
-  'ختم': ['قران', 'تختيم'], 'قران': ['ختم', 'تختيم', 'مصحف']
+  'ختم': ['قران', 'تختيم'], 'قران': ['ختم', 'تختيم', 'مصحف'],
+  'كيمياء': ['دورق', 'جزيء', 'مختبر', 'جدول دوري'], 'فيزياء': ['ذره', 'مغناطيس', 'تلسكوب', 'بندول'],
+  'احياء': ['خليه', 'قلب', 'دماغ', 'نبته', 'dna'], 'عربي': ['خط', 'قلم', 'مخطوطه', 'لغه'],
+  'غلاف': ['كتاب', 'كراسه'], 'عبارات': ['رمضان', 'عباره'], 'عباره': ['رمضان']
 };
 function matchSearch40(name, query) {
   var q = normAr40(query);
