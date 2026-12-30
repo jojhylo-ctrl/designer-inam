@@ -8395,6 +8395,15 @@ const ACTIONS = {
       catch (e) { window._kbSticker77 = false; pickPhotoForTool('upload', true); }
     } else pickPhotoForTool('upload', true); /* متصفح/آيفون: منتقي صور/ستيكرات الاستوديو */
   },
+  'paste-clip78': async () => { /* Round78: لصق صورة/ستيكر من الحافظة */
+    if (window.AndroidBridge && AndroidBridge.pasteClipboardImage) { AndroidBridge.pasteClipboardImage(); return; }
+    try { const items = await navigator.clipboard.read();
+      for (const it of items) { const ty = it.types.find(x=>x.startsWith('image/'));
+        if (ty) { const b = await it.getType(ty); const r=new FileReader();
+          r.onload=()=>window.__inamKeyboardImage(r.result,ty); r.readAsDataURL(b); return; } }
+      toast('انسخي صورة أولاً بعدين الصقيها 📋','x');
+    } catch(e){ toast('انسخي صورة أولاً بعدين الصقيها 📋','x'); }
+  },
   'qr-open': () => openQrModal(),
   'eyedropper': () => startEyedropper(),
   'rulers-toggle': () => { state.showRulers = !state.showRulers; render(); renderRight(); toast(state.showRulers ? 'المساطر ظاهرة' : 'المساطر مخفية', 'ruler'); },
@@ -11503,7 +11512,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • أزرار الرئيسية 🏠</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • ستيكر الهاتف 📱</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11843,7 +11852,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-30 • أزرار الرئيسية 🏠</p>
+      <p class="splash74-version">إصدار 2026-12-30 • ستيكر الهاتف 📱</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -11920,7 +11929,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-30 • أزرار الرئيسية 🏠</p>
+    <p class="splash74-version">إصدار 2026-12-30 • ستيكر الهاتف 📱</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
