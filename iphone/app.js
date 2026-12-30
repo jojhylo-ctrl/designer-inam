@@ -5388,7 +5388,7 @@ try { localStorage.removeItem(AI_KEYS_KEY); localStorage.removeItem('inam-ai-set
 /* ---------- محرك الذكاء المحلي الذكي (Muse-like) ---------- */
 function localAIWrite(request, style, layout, palette) {
   // محرك ذكي محلي يفهم الطلب ويبني prompt احترافي مفصل
-  const subject = enhanceSubject(request);
+  const _es = enhanceSubject(request); const subject = _es.subject + (_es.mods.length ? ', ' + _es.mods.join(', ') : '');
   const styleKw = GEN_STYLE_KW[style] || GEN_STYLE_KW['مائي'];
   let layoutKw = '';
   if (layout === 'أمامي وخلفي') layoutKw = 'book cover design, front and back views side by side, open book spread layout, symmetrical balanced composition, professional cover artwork, clear central subject';
@@ -5402,7 +5402,7 @@ function localAIWrite(request, style, layout, palette) {
   else if (palette === 'ألوان زاهية') paletteKw = 'vibrant bright colorful palette, energetic, lively, harmonious saturated colors';
   else if (palette === 'ألوان باردة') paletteKw = 'cool calming color palette, soft blues and pastel tones, serene, harmonious';
   else if (palette === 'ألوان دافئة') paletteKw = 'warm earthy color palette, cozy inviting tones, rich harmonious colors';
-  return `${styleKw}, ${subject}, ${layoutKw}, ${paletteKw}, soft diffused lighting, gentle shadows, balanced exposure, masterpiece, best quality, ultra detailed, professional composition, high resolution, sharp, polished, 4k, intricate detail, no people, no hands, no text, no watermark, no signature, no blurry, no distorted, no ugly`;
+  return `${styleKw}, ${subject}, ${layoutKw}, ${paletteKw}, soft diffused lighting, gentle shadows, balanced exposure, masterpiece, best quality, ultra detailed, professional composition, high resolution, sharp, polished, 4k, intricate detail, ${PERSON_RE.test(request||'') ? '' : 'no people, no human, no face, no girl, '}no text, no watermark, no signature, no blurry, no distorted, no ugly`;
 }
 
 /* ---------- الذكاء الذكي: يكتب الـ prompt الاحترافي ---------- */
@@ -5598,42 +5598,113 @@ const GEN_EXAMPLES = [
 ];
 
 
-/* تحويل الوصف العربي القصير إلى مشهد إنجليزي مفصّل احترافي */
+/* Round62: ترجمة أمينة للموضوع — لا مشاهد مخترعة ولا أشخاص غير مطلوبين */
 const AR_SUBJECT = [
-  [/فراشات|فراشة/, 'a breathtaking scene of magnificent iridescent butterflies with intricately patterned wings in royal purple, magenta, rose and champagne gold, delicate golden veins and eye spots, gracefully fluttering among soft glowing flowers and sparkles, dreamy bokeh background, magical atmosphere'],
-  [/كراسة|دفتر|مفكرة/, 'an elegant notebook cover design with luxurious decorative border, refined ornaments and a beautiful central illustration'],
-  [/غلاف كتاب|كتاب/, 'a stunning professional book cover illustration with a captivating central scene and elegant decorative framing'],
-  [/هلال|رمضان/, 'a dreamy crescent moon with glowing stars, soft clouds and golden light in a royal purple night sky'],
-  [/أطفال|اطفال|طفل/, 'adorable cute animals and educational elements for children, friendly rounded shapes, cheerful pastel colors'],
-  [/زهور|ورد|حديقة/, 'a lush garden of beautiful blooming flowers with rich petals, soft light and vibrant harmonious colors'],
-  [/قطة|قط/, 'an adorable fluffy cat with expressive eyes, detailed fur, charming pose'],
-  [/قهوة/, 'an elegant coffee cup with aromatic steam, coffee beans and warm cozy cafe atmosphere'],
-  [/عطر/, 'a luxurious perfume bottle with golden details, sparkling light reflections and elegant background'],
-  [/شعار/, 'a clean professional logo emblem, minimal, memorable, premium branding design'],
-  [/تلوين/, 'a large detailed coloring page illustration with thick clean black outlines on white background'],
-  [/حروف|أبجدية/, 'colorful educational alphabet letters with cute illustrations for kids learning'],
-  [/بحر|شاطئ/, 'a serene seascape with turquoise waves, golden sunset light and soft clouds'],
-  [/مدينة/, 'a beautiful city skyline at golden hour with atmospheric light'],
-  [/طيور|عصافير/, 'beautiful birds with detailed feathers gracefully flying among blossoms'],
-  [/نجوم|سماء/, 'a magical starry sky with glowing stars, nebula clouds and dreamy light'],
+  [/فراشات/, 'multiple butterflies'],
+  [/فراشة|فراشه/, 'one butterfly'],
+  [/كراسة|دفتر|مفكرة/, 'one elegant notebook cover'],
+  [/غلاف كتاب/, 'one book cover'],
+  [/كتاب/, 'one book'],
+  [/هلال/, 'one crescent moon'],
+  [/رمضان/, 'Ramadan crescent moon and lantern'],
+  [/فانوس/, 'one Ramadan lantern'],
+  [/زهور|وردة|ورده/, 'flowers'],
+  [/ورد/, 'roses'],
+  [/حديقة/, 'one garden'],
+  [/قطة|قطه|قط/, 'one cat'],
+  [/قهوة|قهوه/, 'one cup of coffee'],
+  [/عطر/, 'one perfume bottle'],
+  [/شعار/, 'one clean logo emblem'],
+  [/تلوين/, 'one coloring page line drawing, clean black outlines on white background'],
+  [/حروف|أبجدية/, 'educational alphabet letters'],
+  [/بحر|شاطئ/, 'one seascape with sea waves'],
+  [/مدينة|مدينه/, 'one city skyline'],
+  [/طيور|عصافير|عصفور/, 'birds'],
+  [/نجوم|نجمة|نجمه/, 'stars'],
+  [/سماء/, 'sky'],
+  [/قلب/, 'one heart'],
+  [/تاج/, 'one crown'],
+  [/شمعة|شمعه/, 'one candle'],
+  [/كعكة|كيكة|كيكه/, 'one cake'],
+  [/بالون/, 'balloons'],
+  [/هدية|هديه/, 'one gift box'],
+  [/سيارة|سياره/, 'one car'],
+  [/بيت|منزل/, 'one house'],
+  [/شجرة|شجره/, 'one tree'],
+  [/قمر/, 'one moon'],
+  [/شمس/, 'one sun'],
+  [/أرنب|ارنب/, 'one rabbit'],
+  [/دب/, 'one teddy bear'],
+  [/حصان/, 'one horse'],
+  [/سمكة|سمكه/, 'one fish'],
+  [/طائرة|طياره/, 'one airplane'],
+  [/مدرسة|مدرسه/, 'one school building'],
+  [/مسجد/, 'one mosque'],
+  [/خاتم/, 'one ring'],
+  [/فستان/, 'one dress'],
+  [/حقيبة|حقيبه|جنطة|جنطه/, 'one handbag'],
+  [/حذاء/, 'one shoe'],
+  [/نظارة|نظاره/, 'one pair of glasses'],
+  [/ساعة|ساعه/, 'one clock'],
+  [/قلم/, 'one pen'],
+  [/كوب/, 'one cup'],
 ];
+const AR_MODIFIERS = [
+  [/ثلاثية الأبعاد|ثلاثي الأبعاد|3d/i, '3D rendered, dimensional'],
+  [/بكل الألوان|كل الألوان|ملونة|ملونه|ملون/, 'colorful, rainbow colors'],
+  [/ذهبي|ذهبية|ذهبيه/, 'golden'],
+  [/فضي|فضية|فضيه/, 'silver'],
+  [/وردي|وردية|ورديه|زهري/, 'pink'],
+  [/بنفسجي|بنفسجية|بنفسجيه/, 'purple'],
+  [/أحمر|احمر|حمراء/, 'red'],
+  [/أزرق|ازرق|زرقاء/, 'blue'],
+  [/أخضر|اخضر|خضراء/, 'green'],
+  [/أبيض|ابيض|بيضاء/, 'white'],
+  [/أسود|اسود|سوداء/, 'black'],
+  [/لامع|لامعة|لامعه|براق|متلألئ/, 'shiny, sparkling'],
+  [/واقعي|واقعية|واقعيه|طبيعي|طبيعية|طبيعيه/, 'realistic'],
+  [/كرتوني|كرتونية|كرتونيه/, 'cute cartoon style'],
+  [/مائي|مائية|مائيه|ألوان مائية|الوان مائيه/, 'watercolor style'],
+  [/فخم|فخمة|فخمه|فاخر|فاخرة|فاخره/, 'luxurious'],
+  [/كبير|كبيرة|كبيره/, 'large'],
+  [/صغير|صغيرة|صغيره/, 'small'],
+  [/خلفية شفافة|خلفيه شفافه|بدون خلفية|بدون خلفيه/, 'isolated on a plain white background'],
+  [/خلفية بيضاء|خلفيه بيضاء/, 'plain white background'],
+  [/خلفية سوداء|خلفيه سوداء/, 'plain black background'],
+  [/دقة عالية|دقه عاليه|عالية الدقة|عاليه الدقه/, 'high resolution, sharp details'],
+];
+const PERSON_RE = /بنت|امرأة|امراه|نساء|رجل|رجال|شخص|أشخاص|اشخاص|إنسان|انسان|وجه|بورتريه|محجبة|محجبه|حجاب|طفل|طفلة|طفله|أطفال|اطفال|عروس|عريس|girl|woman|women|man|men|person|people|human|face|portrait|hijabi|child|children|bride|groom/i;
+const STICKER_RE = /ستيكر|ملصق|sticker/i;
 function enhanceSubject(raw) {
   const t = (raw || '').trim();
   const hits = AR_SUBJECT.filter(([re]) => re.test(t)).map(([, v]) => v);
+  const mods = AR_MODIFIERS.filter(([re]) => re.test(t)).map(([, v]) => v);
   const isArabic = /[\u0600-\u06FF]/.test(t);
-  if (hits.length) return hits.join(', ') + (t.length > 40 && !isArabic ? ', ' + t : '');
-  if (isArabic && t.length < 60) return 'a beautiful highly detailed professional illustration of: ' + t + ', rich colors, elegant composition, dreamy atmosphere, intricate details';
-  return t;
+  let subject;
+  if (hits.length) subject = [...new Set(hits)].join(' and ');
+  else if (isArabic) subject = 'the exact subject described here in Arabic: "' + t + '"';
+  else subject = t.replace(/\bsticker\b/gi,'').replace(/\s{2,}/g,' ').trim() || t;
+  return { subject, mods: [...new Set(mods)], isArabic, raw: t };
 }
-
-/* ---------- محرك بناء prompt احترافي ذكي جداً ---------- */
 function buildPrompt(raw) {
-  /* Round54: تحسين احترافي ثابت داخلياً — لا يظهر للمستخدم أبداً */
-  const subject = enhanceSubject(raw);
-  return [subject,
-    'professional high-quality artwork, masterpiece, ultra detailed, sharp focus, refined balanced composition, beautiful balanced lighting, rich harmonious colors, polished, high resolution',
-    'no watermark, no signature, no blurry, no distorted, no deformed, no low quality, no jpeg artifacts'
-  ].filter(Boolean).join(', ');
+  /* Round62: الموضوع كما طلبه المستخدم بالضبط أولاً وآخراً */
+  const { subject, mods, raw: t } = enhanceSubject(raw);
+  const wantsPerson = PERSON_RE.test(t);
+  const isSticker = STICKER_RE.test(t);
+  const parts = [];
+  if (isSticker) {
+    parts.push('A single die-cut sticker of ' + subject + ' only');
+    parts.push('exactly one subject, centered, whole subject fully visible, clean thick sticker outline, isolated on a plain white background, no scenery, no background scene');
+  } else {
+    parts.push('Create exactly this subject: ' + subject);
+    parts.push('only the requested subject, do not add any other main subject');
+  }
+  if (mods.length) parts.push(mods.join(', '));
+  parts.push('professional high-quality artwork, ultra detailed, sharp focus, balanced composition, beautiful lighting, rich harmonious colors, polished, high resolution');
+  if (!wantsPerson) parts.push('no people, no human, no person, no girl, no woman, no man, no face, no portrait, no body, no character');
+  parts.push('no text, no watermark, no signature, no blurry, no distorted, no deformed, no low quality');
+  parts.push('the image must show ' + subject + (isSticker ? ' as a sticker' : '') + ' and nothing else as the main subject');
+  return parts.filter(Boolean).join(', ');
 }
 function refreshGenPreview() { /* Round54: لا معاينة prompt */ }
 function genOptionChanged() { /* Round54: لا خيارات */ }
@@ -5647,7 +5718,7 @@ function pollUrl(prompt, w, h, seed, model) {
   const full = buildPrompt(prompt) + suffix;
   const scale = Math.max(1, 1280 / Math.max(w, h));
   const W = Math.round(w * scale), H = Math.round(h * scale * 1.08);
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(full)}?width=${W}&height=${H}&nologo=true&enhance=true&private=true&referrer=inam-designer&seed=${seed || uid()}&model=sana`;
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(full)}?width=${W}&height=${H}&nologo=true&enhance=false&private=true&referrer=inam-designer&seed=${seed || uid()}&model=sana`;
 }
 /* تحميل صورة مولّدة بعنصر Image (بدون CORS fetch): جرّب crossOrigin للتحويل
    إلى dataURL، وإن فشل حمّل بدونها واحتفظ بالرابط كعنصر صورة. */
@@ -6616,6 +6687,7 @@ function wireGenModelToggle(attr) {
 function renderGenBody() {
   const g = PRO.genState;
   return `
+    ${typeof chatSectionHtml === 'function' ? chatSectionHtml('editor') : ''}
     <div class="service-card gen-card">
       <h4>${icon('sparkle')} Inam ✨ أنشئ بوصفك</h4>
       <p class="desc">اكتبي وصف الصورة بس، واضغطي إنشاء — الجودة احترافية والحجم على نسبة صفحتك تلقائياً 🦋</p>
@@ -10757,22 +10829,21 @@ function chatBubblesHtml() {
         </div></div>`).join('') +
     (_chat60.busy ? '<div class="chat-bubble chat-ai chat-typing">Inam تكتب… 🦋</div>' : '');
 }
-function chatSectionHtml() {
-  return `<div class="inam-chat chat60">
+function chatSectionHtml(where) {
+  const w = where || 'home';
+  return `<div class="inam-chat chat60" data-chat-section="${w}">
     <h3 class="chat-title">💬 محادثة Inam <span>مجانية</span></h3>
     <div class="chat-quick">${CHAT_QUICK.map((q, i) => `<button type="button" data-chat-quick="${i}">${q[0]}</button>`).join('')}</div>
-    <div class="chat-log" id="chatLog">${chatBubblesHtml()}</div>
+    <div class="chat-log" data-chat-log>${chatBubblesHtml()}</div>
     <div class="chat-input-row">
-      <textarea id="chatInput" rows="2" placeholder="اسألي Inam… مثال: فكرة تصميم دعوة زفاف"></textarea>
+      <textarea data-chat-input rows="2" placeholder="اسألي Inam… مثال: فكرة تصميم دعوة زفاف"></textarea>
       <button type="button" class="chat-send" data-chat-send ${_chat60.busy ? 'disabled' : ''}>إرسال 💬</button>
     </div>
   </div>`;
 }
 function refreshChat60() {
-  const log = document.getElementById('chatLog');
-  if (log) { log.innerHTML = chatBubblesHtml(); log.scrollTop = log.scrollHeight; }
-  const btn = document.querySelector('[data-chat-send]');
-  if (btn) btn.disabled = _chat60.busy;
+  document.querySelectorAll('[data-chat-log]').forEach(log => { log.innerHTML = chatBubblesHtml(); log.scrollTop = log.scrollHeight; });
+  document.querySelectorAll('[data-chat-send]').forEach(btn => { btn.disabled = _chat60.busy; });
 }
 async function sendChat60(text) {
   const content = String(text || '').trim();
@@ -10803,7 +10874,8 @@ document.addEventListener('click', e => {
   const q = e.target.closest('[data-chat-quick]');
   if (q) { sendChat60(CHAT_QUICK[+q.dataset.chatQuick][1]); return; }
   if (e.target.closest('[data-chat-send]')) {
-    const ta = document.getElementById('chatInput');
+    const sec = e.target.closest('[data-chat-section]');
+    const ta = sec ? sec.querySelector('[data-chat-input]') : document.querySelector('[data-chat-input]');
     const v = ta ? ta.value : ''; if (ta) ta.value = '';
     sendChat60(v); return;
   }
@@ -10817,7 +10889,7 @@ document.addEventListener('click', e => {
   if (ct) { const m = _chat60.msgs[+ct.dataset.chatText]; if (m) chatAddAsText60(m.content); return; }
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.id === 'chatInput' && e.key === 'Enter' && !e.shiftKey) {
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-chat-input') && e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault(); const v = e.target.value; e.target.value = ''; sendChat60(v);
   }
 });
@@ -10856,7 +10928,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • تصميم جديد 🦋</p>`;
+  <p class="app-version home-version">إصدار 2026-12-30 • محادثة بالمحرر 💬</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -14283,5 +14355,5 @@ document.addEventListener('click', e => {
 });
 window.__inam53 = { addPageSameBg53, openPagesOverview53, handleSwipe53, updatePageBar53, pageBackgroundObjs53, state,
   get TEMPLATES() { return TEMPLATES; } };
-window.__inam54 = { renderGenBody, renderInamPage, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
+window.__inam54 = { renderGenBody, renderInamPage, chatSectionHtml, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
   get genState() { return PRO.genState; }, get gen() { return PRO.gen; }, state };

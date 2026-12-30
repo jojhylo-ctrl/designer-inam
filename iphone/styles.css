@@ -1702,3 +1702,9 @@ body.home-open #topbar{display:none !important}
 .coloring-slider b{color:#b8860b;min-width:26px;text-align:center}
 .coloring-card{max-height:92dvh;overflow-y:auto}
 .coloring-compare .coloring-preview{display:block;height:auto;max-height:44dvh;object-fit:fill}
+
+/* Round 62: إخفاء أشرطة التمرير (الخط العمودي على حافة الشاشة) + منع تجاوز أفقي */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important;background:transparent}
+html,body{overflow-x:clip;max-width:100vw}
+#homeApp,.home-body,.side-content{overflow-x:clip;max-width:100vw;box-sizing:border-box}
