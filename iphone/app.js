@@ -1486,6 +1486,7 @@ function drawSceneFast(c, objects, w, h, bg) {
   for (let i = n; i < objects.length; i++) { if (!objects[i].inGroup) drawObject(c, objects[i]); }
 }
 function renderScene(c, objects, w, h, bg) {
+  c.imageSmoothingEnabled = true; try { c.imageSmoothingQuality = 'high'; } catch (e) {} /* round89 */
   if (!bg.transparent) {
     if ((bg.bgType || bg.type) === 'gradient') c.fillStyle = buildGradient(c, 0, 0, w, h, bg.gradient);
     else c.fillStyle = bg.bg || '#ffffff';
@@ -7211,26 +7212,27 @@ function renderLeft() {
   if (leftTab === 'templates') {
     const q = tplQuery.trim();
     const favs = loadFavTemplates(), recents = loadRecentTemplates();
-    let pool = TEMPLATES;
-    if (tplCat === 'المفضلة ⭐') pool = TEMPLATES.filter(t => favs.includes(t.id));
-    else if (tplCat === 'الأخيرة 🕘') pool = recents.map(id => TEMPLATES.find(t => t.id === id)).filter(Boolean);
+    let pool = visibleTemplates90();
+    if (tplCat === 'المفضلة ⭐') pool = pool.filter(t => favs.includes(t.id));
+    else if (tplCat === 'الأخيرة 🕘') pool = recents.map(id => pool.find(t => t.id === id)).filter(Boolean);
     const normAr = v => (v || '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ٰٟ]/g, '').toLowerCase();
     const nq = normAr(q);
     const list = tplCat === DESIGNER_CAT ? [] : pool.filter(t => (tplCat === 'الكل' || tplCat === 'المفضلة ⭐' || tplCat === 'الأخيرة 🕘' || t.cat === tplCat) && (!nq || normAr(t.name).includes(nq) || normAr(t.cat).includes(nq)));
     body = `<div class="welcome-card">
         <div class="welcome-bfly"><span class="bfly-flap" role="img" aria-label="فراشة ذهبية واقعية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
         <div><b>أهلاً بك في Inam Almakki Designer</b>
-        <p>${TEMPLATES.length} قالباً احترافياً جاهزاً — اختر قالباً وعدّله على ذوقك، أو ابدأ من الصفر.</p></div>
+        <p>${visibleTemplates90().length} قالباً احترافياً جاهزاً — اختر قالباً وعدّله على ذوقك، أو ابدأ من الصفر.</p></div>
       </div>
       <button class="btn btn-primary" data-publish-current style="width:100%;min-height:52px;font-size:16px;margin:10px 0">🌐 انشر تصميمي كقالب</button>
+      ${ownerHiddenBar90()}
       <input type="search" id="tplSearch" class="lib-search" placeholder="🔍 ابحث عن قالب… مثال: كراسة، زفاف، يوتيوب" value="${escapeHtml(tplQuery)}">
       <div class="cat-chips">${['المفضلة ⭐', 'الأخيرة 🕘', ...TEMPLATE_CATEGORIES].map(cat =>
         `<button class="cat-chip ${tplCat === cat ? 'active' : ''}" data-tplcat="${cat}">${cat}</button>`).join('')}</div>
       ${tplCat === DESIGNER_CAT ? communityTemplatesHtml() + myTemplatesHtml() + onlineTemplatesHtml() : ''}
-      <div class="sec-title">${tplCat === DESIGNER_CAT ? '👑 قوالب المصممة' : 'قوالب جاهزة'} <span class="hint">${tplCat === DESIGNER_CAT ? designerTplCount() + ' قالب مرفوع/منشور' : list.length + ' من ' + TEMPLATES.length + ' قالباً'}</span></div>` +
+      <div class="sec-title">${tplCat === DESIGNER_CAT ? '👑 قوالب المصممة' : 'قوالب جاهزة'} <span class="hint">${tplCat === DESIGNER_CAT ? designerTplCount() + ' قالب مرفوع/منشور' : list.length + ' من ' + visibleTemplates90().length + ' قالباً'}</span></div>` +
       (list.length ? list.map(t =>
       `<button class="tpl-card" data-template="${t.id}">
-        <span class="fav-star ${favs.includes(t.id) ? 'on' : ''}" data-fav="${t.id}" title="إضافة للمفضلة">${favs.includes(t.id) ? '★' : '☆'}</span>
+        <span class="fav-star ${favs.includes(t.id) ? 'on' : ''}" data-fav="${t.id}" title="إضافة للمفضلة">${favs.includes(t.id) ? '★' : '☆'}</span>${ownerDelBtn90('templates', t.id, t.name)}
         <canvas data-thumb="${t.id}" style="height:${Math.round(200 * t.h / t.w)}px"></canvas>
         <div class="tpl-meta"><span>${t.name}</span><span>${t.w}×${t.h}</span></div>
         <div class="tpl-cat">${t.cat || ''}</div>
@@ -7486,7 +7488,7 @@ function renderProBody() {
     <div class="service-card">
       <h4>🔍 رفع الدقة HD</h4>
       <span class="api-tag local">بدون إنترنت</span>
-      <p class="desc">حدّدي أي صورة أو ستيكر مكبّر وصارت دقته ضعيفة، واضغطي رفع الدقة: تكبير تدريجي عالي الجودة مع حدة وتباين، بنفس الحجم والمكان بالتصميم.</p>
+      <p class="desc">حدّدي أي صورة أو ستيكر مكبّر وصارت دقته ضعيفة، واضغطي رفع الدقة: إزالة تشويش وضبابية وحدة حواف حقيقية (مو بس تكبير حجم)، بنفس الحجم والمكان بالتصميم.</p>
       <div style="display:flex;gap:6px">
         <button class="btn btn-primary" data-action="upscale-hd" style="flex:1">🔍 رفع الدقة ×2</button>
         <button class="btn" data-action="upscale-hd4" style="flex:1">🔍 ×4</button>
@@ -11619,7 +11621,7 @@ function handleQuickToolFile(file) {
 }
 function homeProjects() { try { const v = JSON.parse(localStorage.getItem(KEY_PROJECTS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
 function homeTplCard(t) {
-  return `<button class="home-tpl" data-home-template="${t.id}">
+  return `<button class="home-tpl" data-home-template="${t.id}">${ownerDelBtn90('templates', t.id, t.name)}
     <canvas data-home-thumb="${t.id}" style="height:${Math.min(190, Math.round(150 * t.h / t.w))}px"></canvas>
     <span class="home-tpl-name">${escapeHtml(t.name)}</span><span class="home-tpl-cat">${escapeHtml(t.cat || '')}</span></button>`;
 }
@@ -11642,8 +11644,8 @@ function homeRecentHtml() {
   return cards.join('');
 }
 function renderHomePage() {
-  const like = TEMPLATES.filter(t => /فراشة|ذهبي|كراسة|غلاف|هلال/.test(t.name + t.cat)).slice(0, 10);
-  const likeList = (like.length >= 6 ? like : TEMPLATES.slice(0, 10));
+  const like = visibleTemplates90().filter(t => /فراشة|ذهبي|كراسة|غلاف|هلال/.test(t.name + t.cat)).slice(0, 10);
+  const likeList = (like.length >= 6 ? like : visibleTemplates90().slice(0, 10));
   return `
   <div class="home-hero">
     <div class="home-hero-bfly"><span class="bfly-flap" aria-hidden="true"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles"></span></span></div>
@@ -11668,7 +11670,7 @@ function renderHomePage() {
   <div class="home-row">${likeList.map(homeTplCard).join('')}</div>
   <div class="home-sec-head"><h2>استعراض فئات القوالب</h2></div>
   <div class="home-cat-grid">${TEMPLATE_CATEGORIES.filter(c => c !== 'الكل').map(c =>
-    `<button class="home-cat" data-home-cat="${escapeHtml(c)}">${escapeHtml(c)}<span>${c === DESIGNER_CAT ? designerTplCount() : TEMPLATES.filter(t => t.cat === c).length} قالب</span></button>`).join('')}
+    `<button class="home-cat" data-home-cat="${escapeHtml(c)}">${escapeHtml(c)}<span>${c === DESIGNER_CAT ? designerTplCount() : visibleTemplates90().filter(t => t.cat === c).length} قالب</span></button>`).join('')}
   </div>`;
 }
 let _projQuery46 = '';
@@ -11812,9 +11814,10 @@ function renderTemplatesPage() {
   const q = tplQuery.trim();
   const normAr = v => (v || '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
   const nq = normAr(q);
-  const list = tplCat === DESIGNER_CAT ? [] : TEMPLATES.filter(t => (tplCat === 'الكل' || t.cat === tplCat) &&
+  const list = tplCat === DESIGNER_CAT ? [] : visibleTemplates90().filter(t => (tplCat === 'الكل' || t.cat === tplCat) &&
     (!nq || matchSearch40(t.name + ' ' + t.cat, q)));
-  return `<div class="home-page-head"><h1>القوالب</h1><p>${TEMPLATES.length} قالباً احترافياً جاهزاً</p></div>
+  return `<div class="home-page-head"><h1>القوالب</h1><p>${visibleTemplates90().length} قالباً احترافياً جاهزاً</p></div>
+  ${ownerHiddenBar90()}
   <label class="home-search">${icon('search')}<input type="search" id="homeTplSearch" placeholder="ابحث في القوالب…" value="${escapeHtml(tplQuery)}"></label>
   ${templateActionsHtml()}
   ${communityTemplatesHtml()}
@@ -11825,7 +11828,7 @@ function renderTemplatesPage() {
     `<button class="cat-chip ${tplCat === c ? 'active' : ''}" data-home-tplcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>
   <div class="home-sec-head"><h2>${tplCat === DESIGNER_CAT ? '👑 قوالب المصممة — مرفوعة ومحوّلة ومنشورة تلقائياً فوك' : 'استكشاف القوالب'}</h2><span class="home-count">${list.length} قالب</span></div>
   <div class="home-cat-grid">${TEMPLATE_CATEGORIES.filter(c => c !== 'الكل').map(c =>
-    `<button class="home-cat ${tplCat === c ? 'active' : ''}" data-home-tplcat="${escapeHtml(c)}">${escapeHtml(c)}<span>${c === DESIGNER_CAT ? designerTplCount() : TEMPLATES.filter(t => t.cat === c).length} قالب</span></button>`).join('')}</div>
+    `<button class="home-cat ${tplCat === c ? 'active' : ''}" data-home-tplcat="${escapeHtml(c)}">${escapeHtml(c)}<span>${c === DESIGNER_CAT ? designerTplCount() : visibleTemplates90().filter(t => t.cat === c).length} قالب</span></button>`).join('')}</div>
   ${list.length ? `<div class="home-tpl-grid">${list.map(homeTplCard).join('')}</div>`
     : '<div class="home-empty">🔍<b>لا توجد قوالب مطابقة</b><span>جرّبي كلمة ثانية</span></div>'}`;
 }
@@ -11952,7 +11955,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • قوالب فخمة ✨</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • حذف المسؤولة 👑</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12292,7 +12295,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • قوالب فخمة ✨</p>
+      <p class="splash74-version">إصدار 2026-12-31 • حذف المسؤولة 👑</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12369,7 +12372,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • قوالب فخمة ✨</p>
+    <p class="splash74-version">إصدار 2026-12-31 • حذف المسؤولة 👑</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -12801,6 +12804,130 @@ function getAdminSecret() { try { return localStorage.getItem(KEY_ADMIN_SECRET) 
 /* Round80: صاحبة التطبيق = مفتاح الإشراف محفوظ على هاتفها. إلها زر موافقة ظاهر،
    ونشرها هي يُعتمد مباشرة بدون انتظار موافقة نفسها. غيرها ما يشوف الزر أبداً. */
 function isOwner80() { return !!getAdminSecret(); }
+
+/* Round90: حذف المسؤولة — صاحبة التطبيق (مفتاح الإشراف محفوظ على هاتفها) تكدر تحذف
+   أي قالب/عنصر ما يعجبها من داخل التطبيق بزر 🗑️👑 على البطاقة. الحذف ينحفظ
+   على هاتفها فوراً، وإذا مفتاح GitHub محفوظ هم ينشر قائمة المحذوفات
+   (owner-hidden.json) حتى تنحذف عند الكل. الاسترجاع من زر «محذوفات المسؤولة». */
+const KEY_OWNER_HIDDEN90 = 'inam-owner-hidden90';
+let _hiddenRemote90 = { templates: [], elements: [] };
+function loadHidden90() {
+  try { const v = JSON.parse(localStorage.getItem(KEY_OWNER_HIDDEN90) || '{}');
+    return { templates: Array.isArray(v.templates) ? v.templates : [], elements: Array.isArray(v.elements) ? v.elements : [] };
+  } catch { return { templates: [], elements: [] }; }
+}
+function saveHidden90(h) { try { localStorage.setItem(KEY_OWNER_HIDDEN90, JSON.stringify(h)); } catch {} }
+function hiddenIds90(kind) { const h = loadHidden90(); return new Set([...(h[kind] || []), ...(_hiddenRemote90[kind] || [])]); }
+function isHidden90(kind, id) { return hiddenIds90(kind).has(id); }
+function visibleTemplates90() { const hid = hiddenIds90('templates'); return TEMPLATES.filter(t => !hid.has(t.id)); }
+function ownerDelBtn90(kind, id, name) {
+  return isOwner80() ? `<span class="owner-del90" data-owner-del="${kind}:${escapeHtml(id)}" data-owner-del-name="${escapeHtml(name || '')}" title="حذف المسؤولة 👑">🗑️</span>` : '';
+}
+function ownerHiddenBar90() {
+  if (!isOwner80()) return '';
+  const h = loadHidden90(); const n = h.templates.length + h.elements.length;
+  return `<button class="btn" data-owner-hidden-open style="width:100%;min-height:48px;margin:8px 0;font-weight:900;background:linear-gradient(135deg,#f5d76e,#d4af37);color:#2a1454">👑 حذف المسؤولة — المحذوفات والاسترجاع (${n})</button>`;
+}
+async function syncHidden90() {
+  const token = (typeof getGhToken === 'function') ? getGhToken() : '';
+  if (!token) return false;
+  try {
+    const h = loadHidden90();
+    const existing = await ghGetFile('owner-hidden.json', token);
+    await ghPutFile('owner-hidden.json', JSON.stringify({ templates: h.templates, elements: h.elements, ts: Date.now() }, null, 1),
+      'Owner hidden list update', token, existing && existing.sha);
+    return true;
+  } catch (e) { return false; }
+}
+let _hiddenFetch90 = false;
+function fetchHidden90() {
+  if (_hiddenFetch90) return; _hiddenFetch90 = true;
+  httpJson(GH_PAGES + 'owner-hidden.json?t=' + Date.now(), { method: 'GET' }).then(res => {
+    if (res.ok && res.data) {
+      _hiddenRemote90 = { templates: Array.isArray(res.data.templates) ? res.data.templates : [],
+        elements: Array.isArray(res.data.elements) ? res.data.elements : [] };
+      if (_hiddenRemote90.templates.length || _hiddenRemote90.elements.length) {
+        try { renderLeft(); } catch (e) {}
+        try { if (typeof renderHomeApp === 'function') renderHomeApp(); } catch (e) {}
+      }
+    }
+  }).catch(() => {});
+}
+function refreshAfterHidden90() {
+  try { renderLeft(); } catch (e) {}
+  try { if (typeof renderHomeApp === 'function') renderHomeApp(); } catch (e) {}
+}
+function ownerDelete90(kind, id, name) {
+  if (!isOwner80()) { toast('الحذف خاص بصاحبة التطبيق 👑', 'x'); return; }
+  const old = $('#ownerDelModal90'); if (old) old.remove();
+  const m = document.createElement('div');
+  m.id = 'ownerDelModal90'; m.className = 'modal';
+  m.innerHTML = `<div class="box"><button class="btn btn-icon close-x" data-od90-close>✕</button>
+    <h3>🗑️👑 حذف المسؤولة</h3>
+    <p class="size-note">تحذفين ${kind === 'templates' ? 'القالب' : 'العنصر'} «<b>${escapeHtml(name || id)}</b>» من التطبيق؟<br>
+    ينحذف من هاتفج فوراً، وإذا مفتاح GitHub محفوظ ينحذف عند الكل هم. وتكدرين تسترجعينه بأي وقت من زر «👑 حذف المسؤولة — المحذوفات والاسترجاع».</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" style="flex:1;min-height:52px" data-od90-close>إلغاء</button>
+      <button class="btn btn-danger" style="flex:1.4;min-height:52px;font-weight:900" data-od90-confirm>🗑️ أي، احذفيه</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-od90-close]').forEach(b => b.addEventListener('click', () => m.remove()));
+  m.querySelector('[data-od90-confirm]').addEventListener('click', async () => {
+    const h = loadHidden90();
+    if (!h[kind].includes(id)) h[kind].push(id);
+    saveHidden90(h); m.remove(); refreshAfterHidden90();
+    toast('🗑️👑 انحذف «' + (name || id) + '» من التطبيق', 'trash', 6000);
+    if (await syncHidden90()) toast('🌐 وانحذف عند الكل هم — تحدّثت قائمة المحذوفات', 'check', 6000);
+  });
+}
+function openOwnerHidden90() {
+  if (!isOwner80()) return;
+  const old = $('#ownerHiddenModal90'); if (old) old.remove();
+  const m = document.createElement('div');
+  m.id = 'ownerHiddenModal90'; m.className = 'modal';
+  const render = () => {
+    const h = loadHidden90();
+    const row = (kind, id) => {
+      const item = kind === 'templates' ? TEMPLATES.find(t => t.id === id) : elementArt().find(a => a.id === id);
+      const nm = item ? item.name : id;
+      return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0">
+        <span style="flex:1;min-width:120px"><b>${kind === 'templates' ? '🧩' : '✨'} ${escapeHtml(nm)}</b></span>
+        <button class="btn btn-primary" style="min-height:48px;font-weight:900" data-oh90-restore="${kind}:${escapeHtml(id)}">♻️ استرجاع</button></div>`;
+    };
+    m.innerHTML = `<div class="box"><button class="btn btn-icon close-x" data-oh90-close>✕</button>
+      <h3>👑 محذوفات المسؤولة</h3>
+      <p class="size-note">هاي القوالب والعناصر اللي حذفتيها من التطبيق. اضغطي ♻️ استرجاع حتى ترجع تظهر. الحذف الجديد: زر 🗑️ على أي قالب أو عنصر وإنتِ المسؤولة.</p>
+      ${(h.templates.length || h.elements.length)
+        ? h.templates.map(id => row('templates', id)).join('') + h.elements.map(id => row('elements', id)).join('')
+          + `<button class="btn" style="width:100%;min-height:52px;margin-top:10px;font-weight:900" data-oh90-restore-all>♻️ استرجاع الكل</button>`
+        : '<p class="size-note">🎉 ماكو محذوفات بعد.</p>'}
+    </div>`;
+    m.querySelector('[data-oh90-close]').addEventListener('click', () => m.remove());
+    m.querySelectorAll('[data-oh90-restore]').forEach(b => b.addEventListener('click', async () => {
+      const [kind, ...rest] = b.dataset.oh90Restore.split(':'); const id = rest.join(':');
+      const hh = loadHidden90(); hh[kind] = hh[kind].filter(x => x !== id); saveHidden90(hh);
+      _hiddenRemote90[kind] = (_hiddenRemote90[kind] || []).filter(x => x !== id);
+      render(); refreshAfterHidden90(); toast('♻️ رجع يظهر بالتطبيق', 'check', 5000); syncHidden90();
+    }));
+    const all = m.querySelector('[data-oh90-restore-all]');
+    if (all) all.addEventListener('click', async () => {
+      saveHidden90({ templates: [], elements: [] }); _hiddenRemote90 = { templates: [], elements: [] };
+      render(); refreshAfterHidden90(); toast('♻️ رجع الكل يظهر بالتطبيق', 'check', 5000); syncHidden90();
+    });
+  };
+  document.body.appendChild(m); render();
+}
+document.addEventListener('click', e => {
+  const del = e.target.closest('[data-owner-del]');
+  if (del) {
+    e.preventDefault(); e.stopPropagation();
+    const [kind, ...rest] = del.dataset.ownerDel.split(':');
+    ownerDelete90(kind, rest.join(':'), del.dataset.ownerDelName);
+    return;
+  }
+  if (e.target.closest('[data-owner-hidden-open]')) { openOwnerHidden90(); return; }
+}, true);
+setTimeout(fetchHidden90, 1200);
 function ownerModerationBtn80() {
   return isOwner80() ? '<button class="btn btn-primary" data-open-moderation style="width:100%;min-height:56px;margin:10px 0;font-size:17px;font-weight:900;background:linear-gradient(135deg,#f5d76e,#d4af37);color:#2a1454">👑 موافقة المسؤولة — مراجعة أعمال المجتمع (موافقة / رفض)</button>' : '';
 }
@@ -13345,13 +13472,13 @@ function addArtElement(id) {
 }
 function artGridHtml(kinds, query) {
   const q = (query || '').trim();
-  const list = elementArt().filter(a => kinds.includes(a.kind) && matchSearch40(a.name, q));
+  const list = elementArt().filter(a => kinds.includes(a.kind) && !isHidden90('elements', a.id) && matchSearch40(a.name, q));
   if (!list.length) return '';
   return `<div class="art-grid">${list.map(a => `
     <button class="art-cell" data-art="${a.id}" title="إضافة ${escapeHtml(a.name)}">
       <img src="${a.src}" loading="lazy" alt="">
       ${a.anim ? '<span class="art-badge">🎞️</span>' : ['3d','eng3d'].includes(a.kind) ? '<span class="art-badge">3D</span>' : ''}
-      <span class="art-fav ${favElements().includes(a.id) ? 'on' : ''}" data-fav-art="${a.id}" title="المفضلة">⭐</span>
+      <span class="art-fav ${favElements().includes(a.id) ? 'on' : ''}" data-fav-art="${a.id}" title="المفضلة">⭐</span>${ownerDelBtn90('elements', a.id, a.name)}
       <span class="art-name">${escapeHtml(a.name)}</span>
     </button>`).join('')}</div>`;
 }
@@ -13592,7 +13719,8 @@ function elementsPanelHtml(existingBody, shapes) {
     `<button class="elem-main-chip ${elemMainCat === id ? 'active' : ''}" data-elemmaincat="${id}">${label}</button>`).join('')}</div>`;
   const head = `<input type="search" id="elemSearch" class="lib-search" placeholder="🔍 ابحث عن عنصر… مثال: فراشة ذهبية، جدول، إطار" value="${escapeHtml(elemQuery)}">
     ${chips}
-    <button class="btn btn-primary" data-publish-element style="width:100%;min-height:52px;font-size:16px;margin:10px 0">🌐 انشر عنصر (جرافيك / متحرك)</button>`;
+    <button class="btn btn-primary" data-publish-element style="width:100%;min-height:52px;font-size:16px;margin:10px 0">🌐 انشر عنصر (جرافيك / متحرك)</button>
+    ${ownerHiddenBar90()}`;
   const online = onlineElementsHtml();
   const sec3d = (() => { const g = artGridHtml(['3d'], q); const e = artGridHtml(['eng3d'], q);
     return (g ? `<div class="sec-title">🧊 عناصر ثلاثية الأبعاد</div>` + g : '') +
@@ -14643,13 +14771,13 @@ function toggleFavElement(id) {
 function favElementsHtml() {
   var favs = favElements();
   if (!favs.length) return '';
-  var arts = elementArt().filter(function (a) { return favs.indexOf(a.id) >= 0; });
+  var arts = elementArt().filter(function (a) { return favs.indexOf(a.id) >= 0 && !isHidden90('elements', a.id); });
   if (!arts.length) return '';
   return '<div class="sec-title">⭐ عناصري المفضلة <span class="hint">' + arts.length + ' عنصر</span></div>' +
     '<div class="art-grid">' + arts.map(function (a) {
       return '<button class="art-cell" data-art="' + a.id + '" title="إضافة ' + escapeHtml(a.name) + '">' +
         '<img src="' + a.src + '" loading="lazy" alt="">' +
-        '<span class="art-fav on" data-fav-art="' + a.id + '" title="إزالة من المفضلة">⭐</span>' +
+        '<span class="art-fav on" data-fav-art="' + a.id + '" title="إزالة من المفضلة">⭐</span>' + ownerDelBtn90('elements', a.id, a.name) +
         '<span class="art-name">' + escapeHtml(a.name) + '</span></button>';
     }).join('') + '</div>';
 }
@@ -15416,63 +15544,199 @@ function saveAsTemplate46() {
 }
 
 /* ---- HD upscale (Canva-style) + multi-page templates (round 47) ---- */
-function hdSharpenCanvas(c, amt) {
-  const w = c.width, h = c.height, x = c.getContext('2d');
-  const id = x.getImageData(0, 0, w, h), d = id.data, src = new Uint8ClampedArray(d);
-  const a = amt == null ? .6 : amt;
-  for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
-    const i = (yy * w + xx) * 4;
-    if (src[i + 3] === 0) continue;
-    for (let k = 0; k < 3; k++) {
-      const blur = (src[i - 4 + k] + src[i + 4 + k] + src[i - w * 4 + k] + src[i + w * 4 + k]) / 4;
-      let v = src[i + k] + (src[i + k] - blur) * a;
-      v = (v - 128) * 1.04 + 128; /* mild contrast */
-      d[i + k] = Math.max(0, Math.min(255, v));
+/* ---- Round89: REAL enhancement, not just bigger pixels ----
+   Pipeline (alpha-premultiplied throughout, so sticker edges stay clean):
+   1) edge-preserving bilateral denoise (kills WebP/JPEG mush, keeps lines)
+   2) Lanczos-3 resampling (sharper than canvas bilinear smoothing)
+   3) Richardson-Lucy deconvolution (actual deblur, not a contrast trick)
+   4) thresholded unsharp mask + mild saturation/contrast restore
+   Pure typed-array functions so they are unit-testable outside the browser. */
+function hdToPremult(data) {
+  const f = new Float32Array(data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3] / 255;
+    f[i] = data[i] * a; f[i + 1] = data[i + 1] * a; f[i + 2] = data[i + 2] * a; f[i + 3] = data[i + 3];
+  }
+  return f;
+}
+function hdFromPremult(f) {
+  const d = new Uint8ClampedArray(f.length);
+  for (let i = 0; i < f.length; i += 4) {
+    const a = Math.max(0, Math.min(255, f[i + 3]));
+    d[i + 3] = a;
+    if (a > 0.5) { const s = 255 / a; d[i] = f[i] * s; d[i + 1] = f[i + 1] * s; d[i + 2] = f[i + 2] * s; }
+  }
+  return d;
+}
+function hdBilateral(f, w, h, strength) {
+  const out = new Float32Array(f), R = 2, sigC = 28 * (strength || 1);
+  const invC = 1 / (2 * sigC * sigC), spat = [];
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) spat.push(Math.exp(-(dx * dx + dy * dy) / (2 * 1.4 * 1.4)));
+  const lut = new Float32Array(4096); /* exp(-d2*invC) lookup, d2 capped */
+  for (let i = 0; i < 4096; i++) lut[i] = Math.exp(-i * 16 * invC);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (f[i + 3] < 1) continue;
+    let ws = 0, r = 0, g = 0, b = 0, a = 0, si = 0;
+    for (let dy = -R; dy <= R; dy++) {
+      const yy = Math.min(h - 1, Math.max(0, y + dy)) * w;
+      for (let dx = -R; dx <= R; dx++, si++) {
+        const j = (yy + Math.min(w - 1, Math.max(0, x + dx))) * 4;
+        const dr = f[j] - f[i], dg = f[j + 1] - f[i + 1], db = f[j + 2] - f[i + 2], da = f[j + 3] - f[i + 3];
+        const d2 = Math.min(4095, ((dr * dr + dg * dg + db * db + da * da * .5) / 16) | 0);
+        const wgt = spat[si] * lut[d2];
+        ws += wgt; r += f[j] * wgt; g += f[j + 1] * wgt; b += f[j + 2] * wgt; a += f[j + 3] * wgt;
+      }
+    }
+    const inv = 1 / ws;
+    out[i] = r * inv; out[i + 1] = g * inv; out[i + 2] = b * inv; out[i + 3] = a * inv;
+  }
+  return out;
+}
+function hdLanczosKernel(x) {
+  if (x === 0) return 1;
+  if (x <= -3 || x >= 3) return 0;
+  const px = Math.PI * x;
+  return 3 * Math.sin(px) * Math.sin(px / 3) / (px * px);
+}
+function hdResizeAxis(f, w, h, nw, horiz) {
+  const inN = horiz ? w : h, scale = inN / nw, support = Math.max(1, scale) * 3;
+  const out = new Float32Array((horiz ? nw * h : w * nw) * 4), lines = horiz ? h : w;
+  const starts = new Int32Array(nw), weights = [];
+  for (let o = 0; o < nw; o++) {
+    const center = (o + .5) * scale - .5;
+    const start = Math.max(0, Math.ceil(center - support)), end = Math.min(inN - 1, Math.floor(center + support));
+    starts[o] = start;
+    const ws = new Float32Array(end - start + 1); let sum = 0;
+    for (let s2 = start; s2 <= end; s2++) { const v = hdLanczosKernel((s2 - center) / Math.max(1, scale)); ws[s2 - start] = v; sum += v; }
+    if (sum) for (let k = 0; k < ws.length; k++) ws[k] /= sum;
+    weights.push(ws);
+  }
+  for (let line = 0; line < lines; line++) for (let o = 0; o < nw; o++) {
+    const ws = weights[o], start = starts[o];
+    let r = 0, g = 0, b = 0, a = 0;
+    for (let k = 0; k < ws.length; k++) {
+      const s2 = start + k, j = (horiz ? line * w + s2 : s2 * w + line) * 4, wgt = ws[k];
+      r += f[j] * wgt; g += f[j + 1] * wgt; b += f[j + 2] * wgt; a += f[j + 3] * wgt;
+    }
+    const i = (horiz ? line * nw + o : o * w + line) * 4;
+    out[i] = r; out[i + 1] = g; out[i + 2] = b; out[i + 3] = a;
+  }
+  return out;
+}
+function hdLanczosResize(f, w, h, nw, nh) {
+  return hdResizeAxis(hdResizeAxis(f, w, h, nw, true), nw, h, nh, false);
+}
+function hdBlur121(f, w, h) { /* separable [1,2,1]/4 — PSF model for deblur */
+  const tmp = new Float32Array(f.length), out = new Float32Array(f.length), W4 = w * 4;
+  for (let y = 0; y < h; y++) {
+    const row = y * W4;
+    for (let x = 0; x < w; x++) {
+      const i = row + x * 4, l = x > 0 ? i - 4 : i, r = x < w - 1 ? i + 4 : i;
+      tmp[i] = (f[l] + 2 * f[i] + f[r]) * .25;
+      tmp[i + 1] = (f[l + 1] + 2 * f[i + 1] + f[r + 1]) * .25;
+      tmp[i + 2] = (f[l + 2] + 2 * f[i + 2] + f[r + 2]) * .25;
+      tmp[i + 3] = (f[l + 3] + 2 * f[i + 3] + f[r + 3]) * .25;
     }
   }
-  x.putImageData(id, 0, 0);
+  for (let y = 0; y < h; y++) {
+    const row = y * W4, up = y > 0 ? row - W4 : row, dn = y < h - 1 ? row + W4 : row;
+    for (let x = 0; x < W4; x += 4) {
+      const i = row + x, u = up + x, d = dn + x;
+      out[i] = (tmp[u] + 2 * tmp[i] + tmp[d]) * .25;
+      out[i + 1] = (tmp[u + 1] + 2 * tmp[i + 1] + tmp[d + 1]) * .25;
+      out[i + 2] = (tmp[u + 2] + 2 * tmp[i + 2] + tmp[d + 2]) * .25;
+      out[i + 3] = (tmp[u + 3] + 2 * tmp[i + 3] + tmp[d + 3]) * .25;
+    }
+  }
+  return out;
+}
+function hdDeblurRL(f, w, h, iterations) {
+  /* Richardson-Lucy: repeatedly re-blur estimate, correct by ratio. Real deblur. */
+  let est = new Float32Array(f);
+  for (let it = 0; it < iterations; it++) {
+    const blurred = hdBlur121(est, w, h), ratio = new Float32Array(f.length);
+    for (let i = 0; i < f.length; i++) ratio[i] = f[i] / Math.max(blurred[i], 1);
+    const corr = hdBlur121(ratio, w, h); /* symmetric PSF: transpose = itself */
+    for (let i = 0; i < f.length; i++) est[i] = Math.max(0, Math.min(255, est[i] * Math.max(.5, Math.min(2, corr[i]))));
+  }
+  return est;
+}
+function hdUnsharp(f, w, h, amount, threshold) {
+  let blur = hdBlur121(hdBlur121(f, w, h), w, h); /* wider radius than 1px */
+  const out = new Float32Array(f);
+  for (let i = 0; i < f.length; i += 4) {
+    if (f[i + 3] < 1) continue;
+    for (let k = 0; k < 3; k++) {
+      const diff = f[i + k] - blur[i + k];
+      if (Math.abs(diff) > threshold) out[i + k] = f[i + k] + diff * amount;
+    }
+    const da = f[i + 3] - blur[i + 3];
+    if (Math.abs(da) > 2) out[i + 3] = f[i + 3] + da * amount * .8; /* crisper sticker edge */
+  }
+  return out;
+}
+function hdFinish(f) { /* mild saturation + S-curve, alpha-aware */
+  for (let i = 0; i < f.length; i += 4) {
+    const a = f[i + 3] / 255; if (a < .01) continue;
+    let r = f[i] / a, g = f[i + 1] / a, b = f[i + 2] / a;
+    const lum = .299 * r + .587 * g + .114 * b, sat = 1.07;
+    r = lum + (r - lum) * sat; g = lum + (g - lum) * sat; b = lum + (b - lum) * sat;
+    const curve = v => { v = Math.max(0, Math.min(255, v)) / 255; return (v + .12 * Math.sin((v - .5) * Math.PI)) * 255; };
+    f[i] = curve(r) * a; f[i + 1] = curve(g) * a; f[i + 2] = curve(b) * a;
+  }
+  return f;
+}
+function hdEnhancePixels(data, w, h, factor) {
+  const nw = Math.min(2048, Math.round(w * factor)), nh = Math.min(2048, Math.round(h * factor));
+  let f = hdToPremult(data);
+  f = hdBilateral(f, w, h, 1);
+  f = hdLanczosResize(f, w, h, nw, nh);
+  const iters = nw * nh > 900000 ? 3 : 5;
+  f = hdDeblurRL(f, nw, nh, iters);
+  f = hdUnsharp(f, nw, nh, .85, 2.5);
+  f = hdFinish(f);
+  return { data: hdFromPremult(f), w: nw, h: nh };
+}
+function hdSharpenCanvas(c, amt) { /* compat wrapper, now alpha-aware unsharp */
+  const x = c.getContext('2d'), id = x.getImageData(0, 0, c.width, c.height);
+  const f = hdUnsharp(hdToPremult(id.data), c.width, c.height, (amt == null ? .6 : amt) * 1.4, 2);
+  id.data.set(hdFromPremult(f)); x.putImageData(id, 0, 0);
   return c;
 }
 function hdUpscaleCanvas(img, factor) {
-  /* multi-step 1.5x Lanczos-like (canvas smoothing high) + sharpen each step */
-  let cur = document.createElement('canvas');
-  cur.width = img.naturalWidth || img.width; cur.height = img.naturalHeight || img.height;
-  cur.getContext('2d').drawImage(img, 0, 0);
-  let done = 1;
-  while (done < factor - .01) {
-    const step = Math.min(1.5, factor / done);
-    const lastStep = factor / done <= 1.5;
-    const nw = Math.min(4096, lastStep ? Math.round((img.naturalWidth || img.width) * factor) : Math.round(cur.width * step));
-    const nh = Math.min(4096, lastStep ? Math.round((img.naturalHeight || img.height) * factor) : Math.round(cur.height * step));
-    if (nw === cur.width && nh === cur.height) break;
-    const next = document.createElement('canvas'); next.width = nw; next.height = nh;
-    const nx = next.getContext('2d');
-    nx.imageSmoothingEnabled = true; try { nx.imageSmoothingQuality = 'high'; } catch (e) {}
-    nx.drawImage(cur, 0, 0, nw, nh);
-    hdSharpenCanvas(next, .45);
-    cur = next; done *= step;
-    if (nw >= 4096 || nh >= 4096) break;
-  }
-  hdSharpenCanvas(cur, .35);
-  return cur;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const src = document.createElement('canvas'); src.width = w; src.height = h;
+  src.getContext('2d').drawImage(img, 0, 0);
+  const id = src.getContext('2d').getImageData(0, 0, w, h);
+  const r = hdEnhancePixels(id.data, w, h, factor || 2);
+  const out = document.createElement('canvas'); out.width = r.w; out.height = r.h;
+  const oid = out.getContext('2d').createImageData(r.w, r.h);
+  oid.data.set(r.data); out.getContext('2d').putImageData(oid, 0, 0);
+  return out;
 }
 function upscaleImageHD(o, factor) {
   if (!o || o.type !== 'image' || !o.src) return Promise.resolve(false);
   factor = factor || 2;
+  toast('🔍 جارٍ تحسين الدقة فعلياً: إزالة تشويش + إزالة ضبابية + حدة حواف…', 'sparkle', 8000);
   return new Promise(resolve => {
     const img = new Image();
-    img.onload = () => {
+    img.onload = () => setTimeout(() => { /* let toast paint before heavy work */
       try {
         const before = (img.naturalWidth || 0) + '×' + (img.naturalHeight || 0);
         const c = hdUpscaleCanvas(img, factor);
-        o.src = c.toDataURL('image/png');
+        /* WebP keeps alpha at a fraction of PNG size; PNG fallback if unsupported */
+        let url = c.toDataURL('image/webp', .92);
+        if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
+        o.src = url;
         o.hdUpscaled = (o.hdUpscaled || 1) * factor;
+        if (o.galId) delete o.galId;
         ensureImage(o.src).then(() => render());
         render(); renderRight(); pushHistory();
-        toast('🔍 رُفعت الدقة HD: ' + before + ' ← ' + c.width + '×' + c.height + ' بنفس الحجم والمكان', 'check', 6000);
+        toast('🔍 تحسّنت الدقة فعلياً: ' + before + ' ← ' + c.width + '×' + c.height + ' (حدة وضبابية أقل، نفس الحجم والمكان)', 'check', 7000);
         resolve(true);
       } catch (e) { toast('تعذّر رفع دقة هذه الصورة', 'x'); resolve(false); }
-    };
+    }, 60);
     img.onerror = () => { toast('تعذّر فتح الصورة لرفع الدقة', 'x'); resolve(false); };
     img.src = o.src;
   });
@@ -15533,7 +15797,7 @@ function pickConvertMulti() {
 
 window.__inamConvert = { convOcrLines, convSampleColors, convDetectGraphics, buildConvertedData, openConvertTemplate,
   setConv: v => { _conv = v; }, getConv: () => _conv, copyFormat, applyFormat, getFmt: () => _fmtClip,
-  upscaleImageHD, hdUpscaleCanvas, hdSharpenCanvas, buildMultiPageTemplate, convertImageToPage, flipPage, designerTplCount, pdfTextObjects, designerGalleryHtml, shareTemplate, submitCommunityTemplate, fetchCommunityTemplates, openModerationPanel, communityTemplatesHtml, COMMUNITY_API, GEN_MODELS, genFlux, openDesignerAccount, ensureDesignerAccount, designerEmail, validEmail, myPublishedCount, confettiCelebrate, designerName, setDesignerName };
+  upscaleImageHD, hdUpscaleCanvas, hdSharpenCanvas, hdEnhancePixels, hdLanczosResize, hdDeblurRL, buildMultiPageTemplate, convertImageToPage, flipPage, designerTplCount, pdfTextObjects, designerGalleryHtml, shareTemplate, submitCommunityTemplate, fetchCommunityTemplates, openModerationPanel, communityTemplatesHtml, COMMUNITY_API, GEN_MODELS, genFlux, openDesignerAccount, ensureDesignerAccount, designerEmail, validEmail, myPublishedCount, confettiCelebrate, designerName, setDesignerName };
 
 window.__inam47={get TEMPLATES(){return TEMPLATES},get FRAME_DEFS(){return FRAME_DEFS},get TEMPLATE_CATEGORIES(){return TEMPLATE_CATEGORIES},framesSectionHtml,gridsSectionHtml,tablesSectionHtml,myTemplatesHtml,drawFrameThumb,state};
 window.__inam49={openSettingsModal,applyAISettings,getGhToken,getAdminSecret,aiWritePrompt,aiWriteCopy,GEN_MODELS};
