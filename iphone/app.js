@@ -5461,49 +5461,208 @@ TEMPLATES.push(
   ..._nameBox(370,1520,500,['الاسم: ............................'])]),
 );
 
-/* ===== Round 81: uploaded PDF templates (representative pages, editable overlay) ===== */
-const _pdfTpl81 = (id,name,cat,w,h,pages) => { const t = TC(id,name,cat,w,h,_bgS('#ffffff'),[_bgImg(pages[0],w,h)]); t.pages = pages.map((g,i)=>({name:'صفحة '+(i+1),objs:[_bgImg(g,w,h),_tx('اكتب هنا ✍️',Math.round(w*0.2),Math.round(h*0.88),Math.round(w*0.6),Math.max(28,Math.round(w*0.035)),'#7c3aed',{font:'Cairo',w:700})]})); return t; };
+/* ===== Round 86: قوالب مشابهة جديدة بطبقات حقيقية قابلة للتعديل (بدل قوالب الصور 81-84 المحذوفة) ===== */
+const _ln86=(x,y,w,col='#d8cfc0')=>_sh('line',x,y,w,3,'none',{stroke:{enabled:true,color:col,width:3}});
+const _sec86=(t,x,y,w,col='#2b1055')=>_tx(t,x,y,w,40,col,{font:'Cairo',w:900,align:'right'});
+const _body86=(t,x,y,w,fs=30,col='#444444')=>_tx(t,x,y,w,fs,col,{font:'Cairo',w:500,align:'right',lh:1.55});
+const _lines86=(x,y,w,n,gap,col='#e8c9d4')=>Array.from({length:n},(_,i)=>_ln86(x,y+i*gap,w,col));
+const _photoBox86=(x,y,w,h,label)=>[_sh('rrect',x,y,w,h,'#efe9df',{rad:24,stroke:{enabled:true,color:'#c9b896',width:4}}),
+  _tx('🖼️',x,y+h/2-70,w,72,'#b39b6d'),_tx(label,x+20,y+h/2+20,w-40,30,'#8a764f',{font:'Cairo',w:700})];
 TEMPLATES.push(
- _pdfTpl81('pdf81-notebook-cover','غلاف كراسة وردي 🌸','📚 أغلفة كراسات',1240,1605,['pdf81-notebook-cover-1','pdf81-notebook-cover-2']),
- _pdfTpl81('pdf81-diary-cover','غلاف مفكرة 📓','📚 أغلفة كراسات',1600,1027,['pdf81-diary-cover-1']),
- _pdfTpl81('pdf81-alphabet','أوراق حروف إنجليزية 🔤','أطفال وحروف',1240,1605,['pdf81-alphabet-1','pdf81-alphabet-2','pdf81-alphabet-3','pdf81-alphabet-4']),
- _pdfTpl81('pdf81-school-cert','استمارة مدرسة الموهوبين 🏫','أعمال وبطاقات',1240,1754,['pdf81-school-cert-1']),
- _pdfTpl81('pdf81-cover','غلاف كتاب ملوّن 📚','📚 أغلفة كتب',1600,1133,['pdf81-cover-1']),
- _pdfTpl81('pdf81-blank-notebook','كراسة ملاحظات وردية 📝','مذكرات ومخططات',1240,1605,['pdf81-blank-notebook-1','pdf81-blank-notebook-2']),
- _pdfTpl81('pdf81-animal','حيوانات وحروف للتلوين 🐱','رسوم تلوين',1080,1620,['pdf81-animal-1','pdf81-animal-2','pdf81-animal-3','pdf81-animal-4']),
- _pdfTpl81('pdf81-sara','مفكرة سارة 2027 🌸','📚 أغلفة كراسات',1600,1131,['pdf81-sara-1']),
- _pdfTpl81('pdf81-mermaid','حوريات للتلوين 🧜‍♀️','رسوم تلوين',1240,1605,['pdf81-mermaid-1','pdf81-mermaid-3','pdf81-mermaid-5','pdf81-mermaid-7']),
- _pdfTpl81('pdf81-meal','مخطط وجبات أسبوعي 🥗','مذكرات ومخططات',1240,1605,['pdf81-meal-1','pdf81-meal-2','pdf81-meal-3']),
+ /* سيرة ذاتية مع صورة — كل النصوص طبقات قابلة للتعديل */
+ TC('cv86-photo','سيرة ذاتية مع صورة 📄','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[
+  _sh('rect',0,0,1240,26,'#c9b896'),_sh('rect',70,60,120,120,'#e7dcc8'),
+  _tx('اكتب الاسم الكامل',70,215,700,72,'#222222',{font:'Cairo',w:900,align:'left'}),
+  _tx('المسمى الوظيفي',72,305,700,42,'#6b5b45',{font:'Cairo',w:600,align:'left'}),
+  ..._photoBox86(860,60,310,380,'اضغطي واستبدلي بصورتج'),
+  _ln86(70,385,720,'#333333'),
+  _body86('📞 رقم الهاتف\n✉️ البريد الإلكتروني',70,410,340,29),
+  _body86('🌐 الموقع الإلكتروني\n📍 العنوان',430,410,340,29),
+  _ln86(70,525,720,'#333333'),
+  _sec86('الخبرة العملية',70,565,720),_sec86('الملخص',840,565,330),
+  _body86('المسمى الوظيفي        2020 – 2023\nاسم الشركة | المدينة\n• اكتبي أهم إنجاز هنا\n• اكتبي مهمة أو نتيجة هنا\n• اكتبي مهارة استخدمتيها هنا',70,625,720,30),
+  _body86('اكتبي ملخصاً قصيراً عن خبرتج ومهاراتج وأهم نقاط قوتج هنا.',840,625,330,29),
+  _body86('المسمى الوظيفي السابق   2019 – 2021\nاسم الشركة | المدينة\n• اكتبي أهم إنجاز هنا\n• اكتبي مهمة أو نتيجة هنا',70,900,720,30),
+  _sec86('التعليم',840,900,330),
+  _body86('اسم الشهادة\nاسم الجامعة\n2016 – 2020',840,960,330,29),
+  _sec86('المهارات',840,1140,330),
+  _body86('• مهارة أولى\n• مهارة ثانية\n• مهارة ثالثة\n• مهارة رابعة\n• مهارة خامسة',840,1200,330,29),
+  _sec86('المراجع',70,1200,720),
+  _body86('اسم المرجع الأول — المنصب\n📞 رقم الهاتف   ✉️ البريد',70,1260,720,29),
+  _body86('اسم المرجع الثاني — المنصب\n📞 رقم الهاتف   ✉️ البريد',70,1380,720,29),
+  _sec86('اللغات',840,1470,330),
+  _body86('• العربية\n• الإنجليزية',840,1530,330,29),
+  _sh('rect',0,1690,1240,64,'#e7dcc8')]),
+ /* سيرة ذاتية بسيطة */
+ TC('cv86-minimal','سيرة ذاتية بسيطة 📄','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[
+  _tx('اكتب الاسم الكامل',170,90,900,78,'#222222',{font:'Cairo',w:900}),
+  _tx('المسمى الوظيفي',170,190,900,42,'#555555',{font:'Cairo',w:600}),
+  _body86('📞 رقم الهاتف      ✉️ البريد الإلكتروني      📍 العنوان',120,260,1000,29),
+  _ln86(120,330,1000,'#333333'),
+  _sec86('نبذة عني',120,365,1000),
+  _body86('اكتبي نبذة قصيرة عنج وعن خبرتج ومهاراتج هنا، بسطرين أو ثلاثة أسطر واضحة.',120,425,1000,31),
+  _ln86(120,545,1000,'#999999'),
+  _sec86('التعليم',120,580,1000),
+  _body86('اسم الجامعة | 2020 – 2024\nاسم الشهادة أو التخصص\nاكتبي تفاصيل دراستج هنا.',120,640,1000,30),
+  _body86('اسم الجامعة | 2016 – 2020\nاسم الشهادة أو التخصص\nاكتبي تفاصيل دراستج هنا.',120,820,1000,30),
+  _ln86(120,1000,1000,'#999999'),
+  _sec86('الخبرة العملية',120,1035,1000),
+  _body86('اسم الشركة | 2022 – الآن\nالمسمى الوظيفي\nاكتبي مهامج وإنجازاتج هنا.',120,1095,1000,30),
+  _body86('اسم الشركة | 2020 – 2022\nالمسمى الوظيفي\nاكتبي مهامج وإنجازاتج هنا.',120,1275,1000,30),
+  _ln86(120,1455,1000,'#999999'),
+  _sec86('المهارات',120,1490,1000),
+  _body86('• مهارة أولى          • مهارة ثانية          • مهارة ثالثة\n• مهارة رابعة          • مهارة خامسة          • مهارة سادسة',120,1550,1000,30),
+  _sh('rect',0,1690,1240,64,'#666666')]),
+ /* إعلانات سوشيال بطبقات */
+ TC('ad86-home','إكسسوارات منزلية 🏠','سوشيال ميديا',1640,924,_bgS('#ecd3b3'),[
+  _sh('rrect',60,60,760,804,'none',{rad:8,stroke:{enabled:true,color:'#a05c1e',width:5}}),
+  ..._photoBox86(110,110,660,704,'حطي صورة المنتج هنا'),
+  _tx('+150',900,130,640,150,'#222222',{font:'Amiri',w:700,align:'right'}),
+  _tx('إكسسوارات منزلية\nمصغّرة جديدة',900,320,640,72,'#222222',{font:'Cairo',w:800,align:'right',lh:1.4}),
+  _tx('اكتبي اسم المتجر هنا',900,760,640,38,'#5b3a1e',{font:'Cairo',w:700,align:'right'})]),
+ TC('ad86-drink','مشروب خاص 🍹','سوشيال ميديا',1640,924,_bgG('#3f4d1e','#93a84b',135),[
+  _sh('rrect',70,70,1500,784,'rgba(255,255,255,.92)',{rad:36}),
+  ..._photoBox86(110,110,560,704,'حطي صورة المشروب هنا'),
+  _sh('rrect',710,110,820,704,_gr('#5a6b2f','#a8bc62'),{rad:28}),
+  _tx('مشروب خاص',760,170,720,96,'#ffffff',{font:'Cairo',w:900,align:'right'}),
+  _tx('مصنوع من مكونات مختارة\nعالية الجودة لتقديم نكهة\nمنعشة ومثالية',760,320,720,52,'#ffffff',{font:'Cairo',w:600,align:'right',lh:1.6}),
+  ..._btn(1010,660,380,'اشتري الآن','#ffffff','#5a6b2f'),
+  _tx('📞 رقم الهاتف',760,682,240,34,'#ffffff',{font:'Cairo',w:700,align:'right'})]),
+ TC('ad86-coffee','قهوة دافئة ☕','سوشيال ميديا',1640,924,_bgG('#4a2417','#a9714b',135),[
+  _sh('rrect',70,70,1500,784,'rgba(255,255,255,.94)',{rad:36}),
+  ..._photoBox86(110,110,560,704,'حطي صورة القهوة هنا'),
+  _sh('rrect',710,110,820,704,_gr('#6b3a2a','#c08a5e'),{rad:28}),
+  _tx('قهوة دافئة',760,170,720,96,'#ffffff',{font:'Cairo',w:900,align:'right'}),
+  _tx('أضيفي الدفء إلى أجوائج واستمتعي\nبكل لحظة من الهدوء مع فنجان\nمن قهوتج المفضلة اللذيذة',760,320,720,48,'#ffffff',{font:'Cairo',w:600,align:'right',lh:1.6}),
+  ..._btn(1010,660,380,'اشتري الآن','#ffffff','#6b3a2a'),
+  _tx('📞 رقم الهاتف',760,682,240,34,'#ffffff',{font:'Cairo',w:700,align:'right'})]),
+ /* عروض تقديمية */
+ TC('slide86-desk','ولدت لتشرق ✨','عروض تقديمية',1640,924,_bgG('#141414','#3a3a3a',135),[
+  _art('gold85-2',1180,90,340,{op:.95}),_art('gold85-1',90,620,300,{op:.9}),
+  _tx('وُلدتُ لأُشرق.',220,330,900,110,'#ffffff',{font:'AL-Gemah-Alhoda',w:700,align:'right'}),
+  _tx('اكتبي عنوان العرض أو اسمج هنا',220,500,900,44,'#f5d76e',{font:'Cairo',w:700,align:'right'})]),
+ TC('slide86-idea','ربط العقول 💡','عروض تقديمية',1640,924,_bgS('#eef2fb'),[
+  _sh('ellipse',1180,-260,760,760,'#7b93d9',{op:.85}),_sh('ellipse',-300,560,620,620,'#7b93d9',{op:.7}),
+  _art('gold85-4',1120,180,380),
+  _tx('ربط العقول،\nتشكيل المستقبل',120,190,820,96,'#2c4a8a',{font:'Cairo',w:900,align:'right',lh:1.35}),
+  _tx('اكتبي وصف العرض هنا بسطرين واضحين\nعن الفكرة والهدف منها',120,470,820,42,'#3d5a99',{font:'Cairo',w:600,align:'right',lh:1.6})]),
+ /* ملاحظات */
+ TC('note86-pink','ملاحظة وردية 🌸','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[
+  _art('roseframe-1',900,-40,380),_art('roseframe-5',-60,1420,360),
+  _tx('ملاحظة',320,80,600,110,'#222222',{font:'AL-Gemah-Alhoda',w:700}),
+  _sh('rrect',110,240,1020,86,'#fdeef2',{rad:16}),
+  _tx('التاريخ: اكتبي التاريخ هنا',150,262,600,40,'#be185d',{font:'Cairo',w:700,align:'right'}),
+  _tx('S  M  T  W  T  F  S',700,262,390,36,'#555555',{font:'Cairo',w:600}),
+  ..._lines86(110,420,1020,15,82),
+  _tx('اكتبي ملاحظتج هنا',150,390,940,42,'#9d4e5e',{font:'Cairo',w:600,align:'right'})]),
+ TC('note86-notes','ملاحظات Notes 🌷','مذكرات ومخططات',1240,1754,_bgS('#fffaf2'),[
+  _sh('rrect',90,90,1060,1574,'none',{rad:24,stroke:{enabled:true,color:'#b06a7a',width:5}}),
+  _sh('pill',90,70,520,110,'#f6c6d3'),
+  _tx('Notes',150,92,400,62,'#7a3b4d',{font:'Amiri',w:700,align:'left'}),
+  _art('roses-2',920,40,300),_art('roses-5',60,1420,320),
+  ..._lines86(180,430,880,8,150,'#c9a0aa'),
+  _tx('اكتبي ملاحظاتج هنا',180,380,880,44,'#9d4e5e',{font:'Cairo',w:600,align:'right'})]),
+ TC('note86-yellow','ملاحظات ورد أصفر 🌼','مذكرات ومخططات',1240,1754,_bgS('#dbeafe'),[
+  _art('roses-9',-40,-40,340),_art('roses-12',950,1400,340),
+  _sh('rrect',80,80,1080,1594,'#ffffff',{rad:44,stroke:{enabled:true,color:'#2f5d50',width:6}}),
+  _tx('ملاحظاتي 🌼',320,130,600,72,'#2f5d50',{font:'Cairo',w:900}),
+  ..._lines86(170,330,900,9,140,'#7fa89c'),
+  _tx('اكتبي هنا',170,285,900,42,'#2f5d50',{font:'Cairo',w:600,align:'right'})]),
+ /* أغلفة دفاتر */
+ TC('cover86-floral','غلاف دفتر ورد 🌸','📚 أغلفة كراسات',1600,1035,_bgS('#fff7f9'),[
+  _sh('rect',760,0,80,1035,'#c97b63'),
+  _art('roseframe-2',60,60,640),_art('roseframe-6',900,60,640),
+  _sh('rrect',930,300,560,300,'#ffffff',{rad:36,stroke:{enabled:true,color:'#c97b63',width:8}}),
+  _tx('NOTEBOOK',960,360,500,72,'#b06a52',{font:'Cairo',w:900}),
+  _tx('اكتبي الاسم هنا',960,470,500,44,'#8a5a48',{font:'Cairo',w:700})]),
+ TC('cover86-kitten','غلاف دفتر قطة 🐱','📚 أغلفة كراسات',1600,1131,_bgS('#fff1f2'),[
+  _sh('rect',760,0,80,1131,'#f08a6b'),
+  _tx('🐱',180,330,400,260,'#e0654f'),_tx('be happy ♡',180,640,400,64,'#f08a6b',{font:'Amiri',w:700}),
+  _tx('🐱',1020,240,400,300,'#e0654f'),
+  _sh('pill',930,620,560,130,'#f08a6b'),
+  _tx('Notebook',960,652,500,64,'#ffffff',{font:'Cairo',w:900}),
+  _tx('اكتبي الاسم هنا',960,800,500,46,'#c2503a',{font:'Cairo',w:700})]),
+ TC('cover86-bunny','غلاف دفتر أرنب 🐰','📚 أغلفة كراسات',1600,1035,_bgS('#fdf4ff'),[
+  _sh('rect',760,0,80,1035,'#c084c8'),
+  _tx('🐰',140,420,440,300,'#9d4e8e'),_tx('💗 🌈 ⭐',140,140,440,72,'#e879c6'),
+  _tx('🐰',1040,520,420,300,'#9d4e8e'),_tx('⭐ 🌈',1120,90,380,80,'#f5c542'),
+  _sh('rrect',980,240,460,150,'#f6c6e3',{rad:36,stroke:{enabled:true,color:'#c084c8',width:6}}),
+  _tx('اكتبي الاسم هنا',1000,285,420,48,'#9d4e8e',{font:'Cairo',w:800})]),
+ /* بدائل قوالب PDF بطبقات */
+ TC('nb86-cover','غلاف كراسة وردي 🌸','📚 أغلفة كراسات',1240,1754,_bgG('#fdf2f8','#fbcfe8',150),[
+  _art('roseframe-3',270,180,700),_art('bfly-2',90,1300,300),_art('bfly-5',860,1300,300),
+  _H('كراستي',320,980,600,120,'#be185d'),
+  _tx('اكتبي المادة هنا',320,1140,600,52,'#9d4e5e',{font:'Cairo',w:700}),
+  ..._nameBox(320,1300,600,['اكتبي الاسم هنا','اكتبي الصف هنا'])]),
+ TC('diary86-cover','غلاف مفكرة 📓','📚 أغلفة كراسات',1600,1035,_bgG('#2b1055','#7c3aed',140),[
+  _art('gframe-16',1010,90,460),_art('gold85-8',110,620,300),
+  _H('مفكرتي',140,200,700,120,'#ffffff'),
+  _tx('اكتبي السنة هنا',140,370,700,56,'#f5d76e',{font:'Cairo',w:800,align:'right'}),
+  _tx('اكتبي الاسم هنا',140,760,700,48,'#e9d5ff',{font:'Cairo',w:700,align:'right'})]),
+ TC('alpha86','أوراق حروف إنجليزية 🔤','أطفال وحروف',1240,1754,_bgS('#ffffff'),[
+  _tx('Alphabet 🔤',220,70,800,84,'#6d28d9',{font:'Cairo',w:900}),
+  _tx('اكتبي الاسم هنا',320,180,600,44,'#555555',{font:'Cairo',w:700}),
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').flatMap((c,i)=>{
+    const x=110+(i%4)*270,y=300+Math.floor(i/4)*200;
+    return [_sh('rrect',x,y,230,170,'#f5f3ff',{rad:28,stroke:{enabled:true,color:'#c4b5fd',width:4}}),
+      _tx(c+' '+c.toLowerCase(),x,y+34,230,72,'#4c1d95',{font:'Cairo',w:900})];})]),
+ TC('form86-school','استمارة مدرسية 🏫','أعمال وبطاقات',1240,1754,_bgS('#ffffff'),[
+  _sh('rect',0,0,1240,190,'#1e3a5f'),
+  _tx('استمارة تسجيل طالب',220,55,800,68,'#ffffff',{font:'Cairo',w:900}),
+  ...['اسم الطالب','الصف','تاريخ الولادة','اسم ولي الأمر','رقم الهاتف','العنوان','المدرسة السابقة','ملاحظات'].flatMap((f,i)=>{
+    const y=300+i*165;
+    return [_tx(f+':',760,y,360,44,'#1e3a5f',{font:'Cairo',w:800,align:'right'}),
+      _sh('rrect',120,y-8,600,86,'#f8fafc',{rad:18,stroke:{enabled:true,color:'#cbd5e1',width:3}}),
+      _tx('اكتبي هنا',150,y+14,540,38,'#94a3b8',{font:'Cairo',w:600,align:'right'})];})]),
+ TC('book86-color','غلاف كتاب ملوّن 📚','📚 أغلفة كتب',1240,1754,_bgG('#0ea5e9','#7c3aed',145),[
+  _art('gframe-6',320,150,600),_art('gold85-1',120,1250,320),_art('gold85-3',820,1250,320),
+  _H('اكتبي عنوان\nالكتاب هنا',220,830,800,110,'#ffffff'),
+  _tx('اكتبي اسم المؤلفة هنا',320,1120,600,50,'#e0f2fe',{font:'Cairo',w:700})]),
+ TC('meal86','مخطط وجبات أسبوعي 🥗','مذكرات ومخططات',1240,1754,_bgS('#fffaf2'),[
+  _tx('مخطط وجباتي الأسبوعي 🥗',170,70,900,68,'#3f6212',{font:'Cairo',w:900}),
+  _tx('اكتبي الأسبوع هنا',320,165,600,42,'#65a30d',{font:'Cairo',w:700}),
+  _tbl46([['اليوم','الفطور','الغداء','العشاء'],
+    ['السبت','اكتبي هنا','اكتبي هنا','اكتبي هنا'],['الأحد','اكتبي هنا','اكتبي هنا','اكتبي هنا'],
+    ['الاثنين','اكتبي هنا','اكتبي هنا','اكتبي هنا'],['الثلاثاء','اكتبي هنا','اكتبي هنا','اكتبي هنا'],
+    ['الأربعاء','اكتبي هنا','اكتبي هنا','اكتبي هنا'],['الخميس','اكتبي هنا','اكتبي هنا','اكتبي هنا'],
+    ['الجمعة','اكتبي هنا','اكتبي هنا','اكتبي هنا']],90,270,1060,1250,'#65a30d',40)]),
 );
 
-/* ===== Round 82: uploaded note/notebook templates (editable overlay) ===== */
+/* ===== Round 86: دعوات إلكترونية تفاعلية — الاسم والتاريخ والمكان طبقات قابلة للتعديل ===== */
 TEMPLATES.push(
- TC('note82-molahaza','ملاحظة وردية 🌸','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[_bgImg('note82-molahaza',1240,1754),_tx('اكتب ملاحظتك هنا ✍️',220,420,800,44,'#be185d',{font:'Cairo',w:700})]),
- TC('note82-notes','ملاحظات Notes 🌷','مذكرات ومخططات',1240,1758,_bgS('#fffaf2'),[_bgImg('note82-notes',1240,1758),_tx('اكتب هنا ✍️',220,520,800,44,'#9d4e5e',{font:'Cairo',w:700})]),
- TC('note82-yellow','ملاحظات ورد أصفر 🌼','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[_bgImg('note82-yellow',1240,1754),_tx('اكتب هنا ✍️',220,300,800,44,'#2f5d50',{font:'Cairo',w:700})]),
- TC('note82-notebook','غلاف NOTEBOOK ورد 🌸','📚 أغلفة كراسات',1600,1035,_bgS('#ffffff'),[_bgImg('note82-notebook',1600,1035),_tx('الاسم: ............................',920,560,520,40,'#b06a52',{font:'Cairo',w:700})]),
+ TC('inv86-grad','دعوة تخرج إلكترونية 🎓','دعوات ومناسبات',1080,1920,_bgG('#0b1e3a','#1e3a5f',160),[
+  _art('gframe-16',290,70,500),_art('gold85-2',90,150,260),_art('gold85-11',740,150,260),
+  _tx('دعوة حفل تخرج',190,560,700,64,'#f5d76e',{font:'Cairo',w:900}),
+  _H('اكتبي اسم الخريجة هنا',140,660,800,96,'#ffffff'),
+  _tx('يسرّنا دعوتكم لحضور حفل تخرجها\nومشاركتها فرحة النجاح والتفوق',190,830,700,44,'#dbeafe',{font:'Amiri',w:600,lh:1.7}),
+  _sh('rrect',190,1050,700,300,'rgba(255,255,255,.94)',{rad:36}),
+  _tx('📅 اكتبي التاريخ والوقت هنا\n📍 اكتبي مكان الحفل هنا\n🎓 اكتبي الجامعة والتخصص هنا',240,1090,600,42,'#1e3a5f',{font:'Cairo',w:700,lh:1.8}),
+  ..._btn(340,1420,400,'✅ تأكيد الحضور',_gr('#d4af37','#f5d76e'),'#2b1055'),
+  _tx('اضغطي الزر وعدّلي نصه أو رابط التأكيد',240,1540,600,34,'#bfdbfe',{font:'Cairo',w:600}),
+  _art('gold85-10',440,1620,200)]),
+ TC('inv86-wedding','دعوة زفاف إلكترونية 💍','دعوات ومناسبات',1080,1920,_bgS('#fffaf5'),[
+  _art('roseframe-1',240,40,600),_art('roses-1',40,1450,320),_art('roses-4',730,1450,320),
+  _tx('بسم الله الرحمن الرحيم',290,600,500,40,'#b06a52',{font:'Amiri Quran',w:400}),
+  _tx('يتشرفان بدعوتكم لحضور حفل زفاف',190,670,700,44,'#7a4a3a',{font:'Amiri',w:600}),
+  _H('اكتبي اسم العروس\nواسم العريس',140,750,800,92,'#9d4e5e'),
+  _tx('📅 اكتبي التاريخ والوقت هنا\n📍 اكتبي اسم القاعة والعنوان هنا',190,1030,700,44,'#7a4a3a',{font:'Cairo',w:700,lh:1.8}),
+  ..._btn(340,1280,400,'💌 تأكيد الحضور',_gr('#e879c6','#be185d'),'#ffffff'),
+  _tx('وجودكم يزيد فرحتنا بهجة وسروراً',240,1420,600,40,'#b06a52',{font:'Amiri',w:600})]),
+ TC('inv86-ramadan','تهنئة رمضان إلكترونية 🌙','رمضان وأعياد',1080,1920,_bgG('#071a2e','#0d3b4c',160),[
+  _art('ramadan79-1',240,60,600),_art('gold85-7',80,180,260),_art('gold85-9',750,180,260),
+  _H('رمضان كريم',240,700,600,110,'#f5d76e'),
+  _tx('كل عام وأنتم بخير، تقبل الله\nصيامكم وقيامكم وصالح أعمالكم',190,860,700,48,'#e0f2fe',{font:'Amiri',w:600,lh:1.7}),
+  _sh('rrect',190,1080,700,220,'rgba(255,255,255,.94)',{rad:36}),
+  _tx('إهداء من:\nاكتبي الاسم هنا',240,1110,600,52,'#0d3b4c',{font:'Cairo',w:800,lh:1.6}),
+  ..._btn(340,1380,400,'🌙 رد التهنئة',_gr('#d4af37','#f5d76e'),'#2b1055'),
+  _tx('اكتبي دعاءً أو رسالة خاصة هنا',240,1520,600,40,'#bae6fd',{font:'Amiri',w:600}),
+  _art('ramadan79-2',440,1620,200)]),
 );
 
-/* ===== Round 83: kitten + bunny notebook covers ===== */
-TEMPLATES.push(
- TC('cover83-kitten','غلاف دفتر قطة 🐱','📚 أغلفة كراسات',1600,1131,_bgS('#fff1f2'),[_bgImg('cover83-kitten',1600,1131),_tx('الاسم: ............................',930,760,500,40,'#e0654f',{font:'Cairo',w:700})]),
- TC('cover83-bunny','غلاف دفتر أرنب 🐰','📚 أغلفة كراسات',1600,1035,_bgS('#ffffff'),[_bgImg('cover83-bunny',1600,1035),_tx('الاسم: ............................',1010,285,420,40,'#9d4e8e',{font:'Cairo',w:700})]),
-);
-
-/* ===== Round 84: uploaded CV / social / presentation templates ===== */
-TEMPLATES.push(
- TC('tpl84-cv-photo','سيرة ذاتية مع صورة 📄','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[_bgImg('tpl84-cv-photo',1240,1754),_tx('الاسم: ............................',120,1660,700,40,'#6b5b45',{font:'Cairo',w:700})]),
- TC('tpl84-cv-minimal','سيرة ذاتية بسيطة 📄','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[_bgImg('tpl84-cv-minimal',1240,1754),_tx('الاسم: ............................',120,1660,700,40,'#555555',{font:'Cairo',w:700})]),
- TC('tpl84-home','إكسسوارات منزلية 🏠','سوشيال ميديا',1640,924,_bgS('#e8c39e'),[_bgImg('tpl84-home',1640,924),_tx('اسم المتجر: ............................',900,810,640,42,'#5b3a1e',{font:'Cairo',w:700})]),
- TC('tpl84-drink','مشروب خاص 🍹','سوشيال ميديا',1640,924,_bgS('#5a6b2f'),[_bgImg('tpl84-drink',1640,924),_tx('اسم المحل: ............................',820,810,700,42,'#ffffff',{font:'Cairo',w:700})]),
- TC('tpl84-coffee','قهوة دافئة ☕','سوشيال ميديا',1640,924,_bgS('#6b3a2a'),[_bgImg('tpl84-coffee',1640,924),_tx('اسم المحل: ............................',820,810,700,42,'#ffffff',{font:'Cairo',w:700})]),
- TC('tpl84-desk','ولدت لتشرق ✨','عروض تقديمية',1640,924,_bgS('#1a1a1a'),[_bgImg('tpl84-desk',1640,924),_tx('اكتب هنا ✍️',180,560,600,48,'#ffffff',{font:'Cairo',w:700})]),
- TC('tpl84-idea','ربط العقول 💡','عروض تقديمية',1640,924,_bgS('#7b93d9'),[_bgImg('tpl84-idea',1640,924),_tx('اكتب هنا ✍️',180,700,600,48,'#2c4a8a',{font:'Cairo',w:700})]),
-);
 
 const DESIGNER_CAT = '👑 قوالب المصممة';
 const TEMPLATE_CATEGORIES = ['الكل', DESIGNER_CAT, ...new Set(TEMPLATES.map(t => t.cat || 'عام'))];
-function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0); } catch { return 0; } }
+function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0) + ((typeof communityTpls !== 'undefined' && communityTpls) ? communityTpls.length : 0); } catch { return 0; } }
 
 function normalizeObj(o) {
   if (!o || typeof o !== 'object') return o;
@@ -6892,7 +7051,7 @@ function renderLeft() {
       <input type="search" id="tplSearch" class="lib-search" placeholder="🔍 ابحث عن قالب… مثال: كراسة، زفاف، يوتيوب" value="${escapeHtml(tplQuery)}">
       <div class="cat-chips">${['المفضلة ⭐', 'الأخيرة 🕘', ...TEMPLATE_CATEGORIES].map(cat =>
         `<button class="cat-chip ${tplCat === cat ? 'active' : ''}" data-tplcat="${cat}">${cat}</button>`).join('')}</div>
-      ${tplCat === DESIGNER_CAT ? myTemplatesHtml() + onlineTemplatesHtml() : ''}
+      ${tplCat === DESIGNER_CAT ? communityTemplatesHtml() + myTemplatesHtml() + onlineTemplatesHtml() : ''}
       <div class="sec-title">${tplCat === DESIGNER_CAT ? '👑 قوالب المصممة' : 'قوالب جاهزة'} <span class="hint">${tplCat === DESIGNER_CAT ? designerTplCount() + ' قالب مرفوع/منشور' : list.length + ' من ' + TEMPLATES.length + ' قالباً'}</span></div>` +
       (list.length ? list.map(t =>
       `<button class="tpl-card" data-template="${t.id}">
@@ -11617,7 +11776,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • قوالب جديدة ✨</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • إصلاحات 🦋</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11957,7 +12116,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • قوالب جديدة ✨</p>
+      <p class="splash74-version">إصدار 2026-12-31 • إصلاحات 🦋</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12034,7 +12193,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • قوالب جديدة ✨</p>
+    <p class="splash74-version">إصدار 2026-12-31 • إصلاحات 🦋</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -12258,6 +12417,7 @@ async function fetchOnlineTemplates(force) {
     }
   }
   if (homePage === 'templates' && !$('#homeApp').classList.contains('hidden')) renderHomeApp();
+  if (typeof leftTab !== 'undefined' && leftTab === 'templates') renderLeft();
 }
 async function openOnlineTemplate(id) {
   const entry = (onlineTpls || []).find(x => x.id === id);
@@ -12485,10 +12645,12 @@ async function submitCommunityTemplate(data) {
       try {
         const ap = await httpJson(COMMUNITY_API + '/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': getAdminSecret() }, body: { action: 'approve', id: res.data.id } });
         if (ap.ok && ap.data && ap.data.ok) {
-          _communityStarted = false; communityTpls = null;
+          try { addMyTemplate(t); } catch (e) {}
+          _communityStarted = true; communityTpls = null; fetchCommunityTemplates(true); fetchOnlineTemplates(true);
           toast('👑 نُشر قالبج «' + t.name + '» مباشرة بمعرض المصممين — إنتِ المسؤولة، ما يحتاج موافقة 🎉', 'check', 10000);
           confettiCelebrate();
           if (homePage === 'templates' && !$('#homeApp').classList.contains('hidden')) renderHomeApp();
+          if (typeof leftTab !== 'undefined' && leftTab === 'templates') renderLeft();
           return true;
         }
       } catch (e) {}
@@ -12511,6 +12673,7 @@ async function fetchCommunityTemplates(force) {
     communityTpls = res.data.items || []; communityState = 'ok';
   } catch (e) { communityState = 'error'; if (!communityTpls) communityTpls = []; }
   if (homePage === 'templates' && !$('#homeApp').classList.contains('hidden')) renderHomeApp();
+  if (typeof leftTab !== 'undefined' && leftTab === 'templates') renderLeft();
 }
 async function openCommunityTemplate(id) {
   toast('🏆 جارٍ تحميل قالب المجتمع...', 'download', 5000);
