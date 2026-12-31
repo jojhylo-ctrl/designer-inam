@@ -11567,6 +11567,7 @@ function renderMorePage() {
   </div>
   <div class="more-list">
     <button data-more="account"><span>👤 حساب المصممة</span><i>‹</i></button>
+    ${typeof isOwner80 === 'function' && isOwner80() ? '<button data-open-moderation style="background:linear-gradient(135deg,#f5d76e,#d4af37);color:#2a1454;font-weight:900"><span>👑 موافقة المسؤولة — مراجعة أعمال المجتمع</span><i>‹</i></button>' : ''}
     <button data-more="brand"><span>🦋 العلامة التجارية</span><i>‹</i></button>
     <button data-more="ai"><span>✨ الإعدادات</span><i>‹</i></button>
     <button data-more="inam"><span>🎨 Inam — إنشاء الصور بالذكاء</span><i>‹</i></button>
@@ -11575,7 +11576,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-30 • ستيكر الهاتف 📱</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • موافقة المسؤولة 👑</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11915,7 +11916,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-30 • ستيكر الهاتف 📱</p>
+      <p class="splash74-version">إصدار 2026-12-31 • موافقة المسؤولة 👑</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -11992,7 +11993,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-30 • ستيكر الهاتف 📱</p>
+    <p class="splash74-version">إصدار 2026-12-31 • موافقة المسؤولة 👑</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -12404,7 +12405,7 @@ function ownerPressStart(e) {
   e.preventDefault();
   if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch {} }
   clearTimeout(_ownerPressTimer);
-  _ownerPressTimer = setTimeout(() => { _ownerPressTimer = null; openOwnerPinPrompt(false); }, 2000);
+  _ownerPressTimer = setTimeout(() => { _ownerPressTimer = null; openOwnerPinPrompt(false); }, 1200);
 }
 function ownerPressCancel() { if (_ownerPressTimer) { clearTimeout(_ownerPressTimer); _ownerPressTimer = null; } }
 function ownerPressBlock(e) { if (ownerPressTarget(e)) e.preventDefault(); }
@@ -12420,6 +12421,12 @@ const COMMUNITY_API = 'https://inam-community.designerinam.workers.dev';
 let communityTpls = null, communityState = '', _communityStarted = false;
 const KEY_ADMIN_SECRET = 'inam-admin-secret';
 function getAdminSecret() { try { return localStorage.getItem(KEY_ADMIN_SECRET) || ''; } catch { return ''; } }
+/* Round80: صاحبة التطبيق = مفتاح الإشراف محفوظ على هاتفها. إلها زر موافقة ظاهر،
+   ونشرها هي يُعتمد مباشرة بدون انتظار موافقة نفسها. غيرها ما يشوف الزر أبداً. */
+function isOwner80() { return !!getAdminSecret(); }
+function ownerModerationBtn80() {
+  return isOwner80() ? '<button class="btn btn-primary" data-open-moderation style="width:100%;min-height:56px;margin:10px 0;font-size:17px;font-weight:900;background:linear-gradient(135deg,#f5d76e,#d4af37);color:#2a1454">👑 موافقة المسؤولة — مراجعة أعمال المجتمع (موافقة / رفض)</button>' : '';
+}
 function setAdminSecret(v) { try { localStorage.setItem(KEY_ADMIN_SECRET, String(v || '').trim()); } catch {} }
 async function submitCommunityTemplate(data) {
   const t = normalizeTemplateData(data);
@@ -12432,6 +12439,22 @@ async function submitCommunityTemplate(data) {
     const res = await httpJson(COMMUNITY_API + '/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
     if (!res.ok || !res.data || !res.data.ok) throw new Error(res.status === 429 ? 'وصلتي حد النشر اليومي (10) — جرّبي باجر' : 'HTTP ' + res.status);
     bumpMyPublished();
+    if (isOwner80() && res.data.id) {
+      /* 👑 هي المسؤولة نفسها: اعتماد فوري لعملها بدون انتظار */
+      try {
+        const ap = await httpJson(COMMUNITY_API + '/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': getAdminSecret() }, body: { action: 'approve', id: res.data.id } });
+        if (ap.ok && ap.data && ap.data.ok) {
+          _communityStarted = false; communityTpls = null;
+          toast('👑 نُشر قالبج «' + t.name + '» مباشرة بمعرض المصممين — إنتِ المسؤولة، ما يحتاج موافقة 🎉', 'check', 10000);
+          confettiCelebrate();
+          if (homePage === 'templates' && !$('#homeApp').classList.contains('hidden')) renderHomeApp();
+          return true;
+        }
+      } catch (e) {}
+      toast('👑 وصل قالبج «' + t.name + '» — اضغطي زر «موافقة المسؤولة» حتى توافقين عليه بنفسج', 'check', 10000);
+      confettiCelebrate();
+      return true;
+    }
     toast('🎉 مبروك ' + payload.designer + '! وصل عملج «' + t.name + '» — يظهر بمعرض المصممين بعد مراجعة صاحبة التطبيق والموافقة 🏆', 'check', 10000);
     confettiCelebrate();
     return true;
@@ -12467,7 +12490,7 @@ function communityTemplatesHtml() {
         <span class="home-tpl-name">${escapeHtml(t.title || 'قالب')}</span>
         <span class="home-tpl-cat">👑 بتصميم: ${escapeHtml(t.designer || '')} • ${escapeHtml(t.cat || '')}</span></button></div>`).join('')}</div>`;
   else inner = '<div class="home-empty">🏆<b>أعمال المجتمع تظهر هنا بعد الموافقة</b><span>أي مصممة تكدر تنشر عملها بزر «انشر عملك للمجتمع»</span></div>';
-  return `<div class="home-sec-head"><h2>🏆 أعمال المصممين — المجتمع</h2><button data-community-refresh>🔄 تحديث</button></div>${inner}`;
+  return `<div class="home-sec-head"><h2>🏆 أعمال المصممين — المجتمع</h2><button data-community-refresh>🔄 تحديث</button></div>${ownerModerationBtn80()}${inner}`;
 }
 async function openModerationPanel() {
   const secret = getAdminSecret();
@@ -12475,25 +12498,37 @@ async function openModerationPanel() {
   const m = document.createElement('div');
   m.id = 'moderationModal'; m.className = 'modal';
   m.innerHTML = `<div class="box"><button class="btn btn-icon close-x" data-mod-close>✕</button>
-    <h3>🛡️ إشراف أعمال المجتمع</h3>
-    <p class="size-note">الأعمال المرسلة من المصممات تنتظر موافقتج هنا قبل ما تظهر بالمعرض للجميع.</p>
+    <h3>👑 موافقة المسؤولة — أعمال المجتمع</h3>
+    <p class="size-note">إنتِ المسؤولة 👑 هاي قائمة الأعمال المرسلة من المصممات وتنتظر موافقتج هنا قبل ما تظهر بالمعرض للجميع.</p>
+    <button class="btn" style="width:100%;min-height:48px;margin-bottom:10px" data-mod-refresh>🔄 تحديث القائمة</button>
     <div id="modList">جارٍ الجلب...</div></div>`;
   document.body.appendChild(m);
   m.querySelector('[data-mod-close]').addEventListener('click', () => m.remove());
+  m.querySelector('[data-mod-refresh]').addEventListener('click', () => render());
   const render = async () => {
     const box = m.querySelector('#modList');
-    if (!secret) { box.innerHTML = '<p class="size-note">⚠️ أضيفي «مفتاح الإشراف» بلوحة صاحبة التطبيق أولاً ثم احفظي.</p>'; return; }
+    if (!secret) { box.innerHTML = '<p class="size-note">⚠️ مفتاح الإشراف مو محفوظ على هذا الهاتف. اضغطي مطوّلاً ثانيتين على رقم الإصدار بأسفل «المزيد» وافتحي لوحة صاحبة التطبيق وأضيفي المفتاح واحفظي — بعدها يظهر زر «👑 موافقة المسؤولة» دائماً بالمزيد والقوالب.</p>'; return; }
     try {
       const res = await httpJson(COMMUNITY_API + '/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret }, body: { action: 'list' } });
       if (res.status === 401) { box.innerHTML = '<p class="size-note">⚠️ مفتاح الإشراف غير صحيح.</p>'; return; }
       if (!res.ok || !res.data) throw new Error('HTTP ' + res.status);
       const items = res.data.items || [];
-      box.innerHTML = items.length ? items.map(t => `<div style="display:flex;gap:10px;align-items:center;margin:10px 0">
-        ${t.thumb ? `<img src="${t.thumb}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">` : '<span style="font-size:32px">🏆</span>'}
-        <span style="flex:1"><b>${escapeHtml(t.title || 'قالب')}</b><br><small>👑 ${escapeHtml(t.designer || '')} • ${escapeHtml(t.cat || '')}${t.email ? '<br>📧 ' + escapeHtml(t.email) : ''}</small></span>
-        <button class="btn btn-primary" data-mod-approve="${escapeHtml(t.id)}">✅ موافقة</button>
-        <button class="btn btn-danger" data-mod-reject="${escapeHtml(t.id)}">رفض</button></div>`).join('')
-        : '<p class="size-note">🎉 ماكو أعمال تنتظر المراجعة.</p>';
+      box.innerHTML = items.length ? `<p class="size-note"><b>${items.length} عمل ينتظر موافقتج 👑</b></p>
+        <button class="btn btn-primary" style="width:100%;min-height:52px;margin-bottom:8px;font-weight:900" data-mod-approve-all>✅ موافقة على الكل (${items.length})</button>` + items.map(t => `<div style="display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap">
+        ${t.thumb ? `<img src="${t.thumb}" style="width:72px;height:72px;object-fit:cover;border-radius:8px">` : '<span style="font-size:36px">🏆</span>'}
+        <span style="flex:1;min-width:140px"><b>${escapeHtml(t.title || 'قالب')}</b><br><small>👑 ${escapeHtml(t.designer || '')} • ${escapeHtml(t.cat || '')}${t.email ? '<br>📧 ' + escapeHtml(t.email) : ''}${t.ts ? '<br>🕐 ' + new Date(t.ts).toLocaleDateString('ar') : ''}</small></span>
+        <button class="btn btn-primary" style="min-height:52px;min-width:96px;font-weight:900" data-mod-approve="${escapeHtml(t.id)}">✅ موافقة</button>
+        <button class="btn btn-danger" style="min-height:52px;min-width:76px" data-mod-reject="${escapeHtml(t.id)}">رفض</button></div>`).join('')
+        : '<p class="size-note">🎉 ماكو أعمال تنتظر المراجعة — كل شي معتمد.</p>';
+      const allBtn = box.querySelector('[data-mod-approve-all]');
+      if (allBtn) allBtn.addEventListener('click', async () => {
+        allBtn.disabled = true; let done = 0;
+        for (const t of items) {
+          try { const r = await httpJson(COMMUNITY_API + '/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret }, body: { action: 'approve', id: t.id } }); if (r.ok && r.data && r.data.ok) done++; } catch (e) {}
+        }
+        toast('✅ اعتمدتي ' + done + ' عمل — صارت بمعرض المصممين 👑', 'check', 7000);
+        _communityStarted = false; communityTpls = null; render();
+      });
       box.querySelectorAll('[data-mod-approve],[data-mod-reject]').forEach(b => b.addEventListener('click', async () => {
         const action = b.dataset.modApprove ? 'approve' : 'reject';
         const id = b.dataset.modApprove || b.dataset.modReject;
@@ -15116,7 +15151,7 @@ window.__inamConvert = { convOcrLines, convSampleColors, convDetectGraphics, bui
 
 window.__inam47={get TEMPLATES(){return TEMPLATES},get FRAME_DEFS(){return FRAME_DEFS},get TEMPLATE_CATEGORIES(){return TEMPLATE_CATEGORIES},framesSectionHtml,gridsSectionHtml,tablesSectionHtml,myTemplatesHtml,drawFrameThumb,state};
 window.__inam49={openSettingsModal,applyAISettings,getGhToken,getAdminSecret,aiWritePrompt,aiWriteCopy,GEN_MODELS};
-window.__inam50={openOwnerPanel,openOwnerPinPrompt,ownerPinIsSet,ownerPinCheck,ownerPinSet,getGhToken,getAdminSecret,openPublishDialog};
+window.__inam50={openOwnerPanel,openOwnerPinPrompt,ownerPinIsSet,ownerPinCheck,ownerPinSet,getGhToken,getAdminSecret,openPublishDialog,isOwner80,ownerModerationBtn80};
 
 window.__inam51={GEN_MODELS,genFlux,openDesignerAccount,ensureDesignerAccount,designerEmail,validEmail,myPublishedCount};
 
