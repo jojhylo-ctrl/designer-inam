@@ -12162,115 +12162,136 @@ function _botUnderstand95(t, occ){
   return {title, details:bits.length?bits.join('\n'):null, name, subject};
 }
 
-/* Round96: بوت بجودة بنترست — نظيف، فخم، عنصر بطل واحد، مساحة بيضاء */
+/* Round97: عناصر المناسبة فقط + مناطق بلا تداخل + لوحات ألوان منتقاة منسقة */
+const BOT97_PALETTES={
+ wedding:[{bg:['#fff9f5','#fde8ee'],ink:'#6d213c',sub:'#9d4a63',accent:'#c9a24b',accent2:'#d96c85',dark:false,label:'عاجي ووردي وذهبي'},
+          {bg:['#fdf6ec','#f3e2c7'],ink:'#5c3d1e',sub:'#8a6a45',accent:'#b8860b',accent2:'#c97b84',dark:false,label:'شمبين ذهبي'},
+          {bg:['#fff5f7','#fbdce6'],ink:'#831843',sub:'#be5a7d',accent:'#c9a24b',accent2:'#e53170',dark:false,label:'وردي ناعم'}],
+ grad:[{bg:['#0d2137','#173f5f'],ink:'#ffffff',sub:'#cfe3f5',accent:'#d4af37',accent2:'#7fb3d5',dark:true,label:'كحلي وذهبي'},
+       {bg:['#241033','#3d1a5c'],ink:'#ffffff',sub:'#e4d5f7',accent:'#d4af37',accent2:'#b388eb',dark:true,label:'برقوقي وذهبي'},
+       {bg:['#fffaf0','#f5e6c8'],ink:'#33305e',sub:'#6b6390',accent:'#b8860b',accent2:'#4a6fa5',dark:false,label:'كريمي وكحلي'}],
+ ramadan:[{bg:['#06302b','#0c4a3e'],ink:'#ffffff',sub:'#cdeee2',accent:'#d4af37',accent2:'#57b8a2',dark:true,label:'زمردي عميق وذهبي'},
+          {bg:['#101d42','#1d3266'],ink:'#ffffff',sub:'#d3def8',accent:'#d4af37',accent2:'#7d9bdb',dark:true,label:'كحلي ليلي وذهبي'},
+          {bg:['#2b1035','#471b57'],ink:'#ffffff',sub:'#ecd9f5',accent:'#d4af37',accent2:'#b678c9',dark:true,label:'بنفسجي وذهبي'}],
+ eid:[{bg:['#fff8ee','#fdeeda'],ink:'#6b3a12',sub:'#9a6a35',accent:'#c9932b',accent2:'#d96c85',dark:false,label:'كريمي وذهبي وردي'},
+      {bg:['#0c3b3a','#14635e'],ink:'#ffffff',sub:'#cdeee8',accent:'#e3b959',accent2:'#5fc4b5',dark:true,label:'فيروزي وذهبي'}],
+ birthday:[{bg:['#fff7f9','#ffe4ef'],ink:'#7a1f4d',sub:'#b04a7d',accent:'#e5638c',accent2:'#7c6bd9',dark:false,label:'وردي ولافندر'},
+           {bg:['#f2fbf7','#dcf2e6'],ink:'#14532d',sub:'#3d7a5c',accent:'#e08a3c',accent2:'#3aa655',dark:false,label:'نعناعي وخوخي'},
+           {bg:['#fffaf0','#ffedc9'],ink:'#7a4a12',sub:'#a8742c',accent:'#e5638c',accent2:'#f2b33d',dark:false,label:'كريمي ومرجاني'}],
+ cert:[{bg:['#fffdf6','#f7ecd2'],ink:'#22304f',sub:'#5a6478',accent:'#b8860b',accent2:'#33415e',dark:false,label:'عاجي وكحلي وذهبي'},
+       {bg:['#fffafa','#f6e7e4'],ink:'#5b1f2a',sub:'#8a5560',accent:'#b8860b',accent2:'#8a3049',dark:false,label:'كريمي وعنابي وذهبي'},
+       {bg:['#fbfefb','#e4f0e6'],ink:'#1d3b2a',sub:'#4d6b58',accent:'#b8860b',accent2:'#2e6b4f',dark:false,label:'أبيض وزمردي وذهبي'}],
+ book:[{bg:['#fdf8ef','#f1e3c8'],ink:'#3a2a18',sub:'#77603f',accent:'#b8860b',accent2:'#7a4a2b',dark:false,label:'كريمي وبني وذهبي'},
+       {bg:['#14243e','#1f3a5f'],ink:'#ffffff',sub:'#cfdeef',accent:'#d4af37',accent2:'#6fa8c9',dark:true,label:'كحلي وذهبي'}],
+ subject:[{bg:['#0e2a47','#17456e'],ink:'#ffffff',sub:'#cfe2f2',accent:'#e3b959',accent2:'#4fa3c4',dark:true,label:'كحلي وسماوي وذهبي'},
+          {bg:['#f7fbff','#e1eef8'],ink:'#173a5e',sub:'#4a6a8a',accent:'#c9932b',accent2:'#2e7ba6',dark:false,label:'أبيض وكحلي'},
+          {bg:['#07332e','#0e5249'],ink:'#ffffff',sub:'#cdeee2',accent:'#e3b959',accent2:'#57b8a2',dark:true,label:'زمردي وذهبي'}],
+ sale:[{bg:['#fffaf3','#ffe9d6'],ink:'#5e2b12',sub:'#96502c',accent:'#e05c2a',accent2:'#c22e5c',dark:false,label:'كريمي ومرجاني'},
+       {bg:['#f4fbfa','#dcf0ec'],ink:'#0f3d3a',sub:'#3d6b66',accent:'#0e7a6d',accent2:'#e08a3c',dark:false,label:'أبيض وفيروزي'}],
+ food:[{bg:['#fffaf2','#f3e2cc'],ink:'#4a2c14',sub:'#7d5a38',accent:'#b87a2b',accent2:'#a63d40',dark:false,label:'كريمي وبني'},
+       {bg:['#241612','#3d241a'],ink:'#ffffff',sub:'#eed9c4',accent:'#e3b959',accent2:'#c97b5a',dark:true,label:'بني داكن وذهبي'}],
+ school:[{bg:['#f4faff','#ddeefb'],ink:'#173a5e',sub:'#4a6a8a',accent:'#e08a3c',accent2:'#2e7ba6',dark:false,label:'سماوي وكحلي وبرتقالي'},
+         {bg:['#fffaf0','#fdeeda'],ink:'#5e3a12',sub:'#8a6235',accent:'#e5638c',accent2:'#3aa6a0',dark:false,label:'كريمي ووردي وفيروزي'}],
+ quote:[{bg:['#1d1033','#341b57'],ink:'#ffffff',sub:'#ddcdf2',accent:'#d4af37',accent2:'#9d7bd8',dark:true,label:'برقوقي وذهبي'},
+        {bg:['#fdf8ef','#f1e6cf'],ink:'#3a2a4a',sub:'#6f5f7d',accent:'#b8860b',accent2:'#8a6bb8',dark:false,label:'كريمي وبنفسجي'}],
+ cv:[{bg:['#ffffff','#eef3f8'],ink:'#1c2b3a',sub:'#52667a',accent:'#0e7a6d',accent2:'#d4af37',dark:false,label:'أبيض وكحلي وفيروزي'}],
+ baby:[{bg:['#fff7f9','#ffe7ef'],ink:'#7a2f4d',sub:'#a85d7d',accent:'#d98aa8',accent2:'#c9a24b',dark:false,label:'وردي طفولي ناعم'},
+       {bg:['#f2fbf7','#e0f2e8'],ink:'#1d4a38',sub:'#4d7a66',accent:'#7ab89a',accent2:'#e0a83c',dark:false,label:'نعناعي ناعم'}],
+ general:[{bg:['#1d1033','#341b57'],ink:'#ffffff',sub:'#ddcdf2',accent:'#d4af37',accent2:'#9d7bd8',dark:true,label:'برقوقي وذهبي'},
+          {bg:['#fdf8ef','#f1e6cf'],ink:'#33305e',sub:'#655f8a',accent:'#b8860b',accent2:'#7a6bb8',dark:false,label:'كريمي وكحلي'}]
+};
+const BOT97_HEROES={
+ wedding:['lux-10','roses-1','roses-3','roses-5','gnature-4'],
+ grad:['gschool-5','gold85-2','school-10','gold85-9'],
+ ramadan:['ram79-3','ram79-2','ram79-1','ramadan-9','ramadan-2'],
+ eid:['eid-1','eid-4','eid-16','eid-7'],
+ birthday:['flat-16','anim-15','3d-8'],
+ cert:['gold85-9','gold85-12','gschool-16','gold85-22','school-11'],
+ book:['gschool-8','arabic79-2','gold85-1','gschool-1'],
+ sale:['business-11','business-12','business-10'],
+ food:['business-4','women-11','women-12'],
+ school:['school-2','school-15','school-16','ideas-12'],
+ quote:['gnature-1','gnature-2','lux-6'],
+ cv:['business-15','business-5','business-1'],
+ baby:['flat-16','roses-1','bfly-1'],
+ general:['gnature-1','gnature-2']
+};
 function botDesign94(brief, opts) {
   opts = opts || {};
   const seed = opts.seed || _bot94.seed || 1;
   const rng = _botRng94(seed * 131 + String(brief || '').length * 17 + 11);
   const parsed = _botParse94(brief);
   const occ = parsed.occ;
-  const styleKey = (opts.style && opts.style !== 'auto') ? opts.style : parsed.style;
-  const st = _botPalette95(styleKey, seed, brief);
+  const pals = BOT97_PALETTES[occ.id] || BOT97_PALETTES.general;
+  let st = pals[(seed - 1) % pals.length];
+  /* لون مطلوب صراحة: نختار لوحة منسقة من نفس العائلة، بدون تدوير عشوائي */
+  const wantDark = /داكن|أسود|ليلي/.test(brief||'');
+  if (wantDark && !st.dark) st = pals.find(p=>p.dark) || st;
   const sizes = { post: [1080, 1350], square: [1080, 1080], story: [1080, 1920], a4: [1240, 1754], book: [1200, 1800], wide: [1920, 1080] };
   const sizeKey = opts.size || parsed.size || (occ.id === 'cert' ? 'wide' : occ.id === 'book' || occ.id === 'subject' || occ.id === 'cv' ? 'a4' : 'post');
   const [W, H] = sizes[sizeKey] || sizes.post;
-  const landscape = W > H;
   const understood95 = _botUnderstand95(String(brief||''), occ);
   const title = understood95.title || parsed.title || occ.title;
-  /* تخطيطات نظيفة بس: قوس / تحريري / بسيط / إطار */
-  const layouts = landscape ? ['editorial','frame','minimal'] : ['arch','minimal','editorial','frame'];
-  const layout = layouts[(seed - 1) % layouts.length];
   const all = window.INAM_ELEMENT_ART || [];
-  /* عناصر منتقاة بالاسم حسب المناسبة — ممنوع العشوائي الغريب */
-  const HERO96 = {
-    wedding: ['roses-','roseframe-','gnature-4','gnature-5','lux-7'],
-    grad: ['gold85-2','gschool-5','gold85-1','gschool-8'],
-    ramadan: ['ram79-1','ram79-2','ram79-3','lux-5'],
-    eid: ['ram79-1','ram79-2','lux-5','gold85-'],
-    birthday: ['anim-2','anim-8','3d-2','3d-8'],
-    cert: ['lux-2','lux-4','gnature-1'],
-    book: ['gold85-1','gschool-8','gschool-1','gnature-1'],
-    subject: [],
-    sale: ['women-1','women-4','business-1','lux-8'],
-    food: ['women-1','roses-','lux-7'],
-    school: ['gschool-1','gschool-8','gold85-1'],
-    quote: ['gnature-1','gnature-2','bfly-','lux-6'],
-    cv: ['business-1','business-7','lux-8'],
-    baby: ['roses-','bfly-','gnature-5'],
-    general: ['gnature-1','lux-6','lux-2','bfly-']
-  };
-  let heroPool;
+  let hero = null;
   if (occ.id === 'subject') {
-    const sk = /كيمياء/.test(brief) ? 'chem85' : /فيزياء/.test(brief) ? 'phys85' : /أحياء/.test(brief) ? 'bio85' : /تشريح/.test(brief) ? 'anat85' : /محاسبة/.test(brief) ? 'acct85' : /إدارة/.test(brief) ? 'mgmt85' : /عربي/.test(brief) ? 'arab85' : 'chem85';
-    heroPool = all.filter(a => a.kind === sk);
+    const sk = /كيمياء/.test(brief) ? 'chem85' : /فيزياء/.test(brief) ? 'phys85' : /أحياء/.test(brief) ? 'bio85' : /تشريح/.test(brief) ? 'anat85' : /محاسبة/.test(brief) ? 'acct85' : /إدارة/.test(brief) ? 'mgmt85' : /عربي/.test(brief) ? 'arab85' : /رياضيات/.test(brief) ? 'gschool' : 'chem85';
+    const pool = all.filter(a => a.kind === sk);
+    hero = pool.length ? _botPick94(rng, pool) : null;
   } else {
-    const prefs = HERO96[occ.id] || HERO96.general;
-    heroPool = all.filter(a => prefs.some(p => p.endsWith('-') ? a.id.startsWith(p) : a.id===p));
-    if (!heroPool.length) heroPool = _botArtPool94(occ.kinds).filter(a=>a.kind!=='gframe'&&a.kind!=='roseframe');
+    const ids = BOT97_HEROES[occ.id] || BOT97_HEROES.general;
+    const pool = ids.map(id => all.find(a => a.id === id)).filter(Boolean);
+    hero = pool.length ? pool[(seed - 1) % pool.length] : null;
   }
-  const hero = heroPool.length ? _botPick94(rng, heroPool) : null;
-  const frames = all.filter(a => a.kind === occ.frame);
   const objs = [];
-  const M = Math.round(Math.min(W,H) * .08), cx = W/2;
-  const addArt=(a,x,y,w,o)=>{if(a)objs.push(_art(a.id,Math.round(x),Math.round(y),Math.round(w),o||{}));};
-  /* خلفية هادئة: لوحة ناعمة واحدة + إطار رفيع مزدوج */
-  const panel = '#ffffff'; const panelOp = st.dark ? .08 : .72;
-  if (layout==='arch' && !landscape) {
-    objs.push(_sh('rrect', W*.09, H*.045, W*.82, H*.91, panel, {rad:Math.round(W*.41), stroke:{enabled:true,color:st.accent,width:Math.max(3,W*.004)}, shadow:_soft,op:panelOp}));
-    objs.push(_sh('rrect', W*.115, H*.06, W*.77, H*.88, panel, {rad:Math.round(W*.385), stroke:{enabled:true,color:st.accent,width:1.5},op:panelOp*.6}));
-  } else if (layout==='frame' && frames.length) {
-    const f=_botPick94(rng,frames), fw=W*.94, fh=fw*(f.h||1)/(f.w||1);
-    addArt(f, cx-fw/2, Math.max(M*.3,(H-fh)/2), fw);
-  } else if (layout==='editorial') {
-    if (landscape) objs.push(_sh('rrect',0,0,W*.42,H,_gr(st.dark?st.bg[1]:st.ink,st.accent,150),{op:.96}));
-    else objs.push(_sh('rrect',0,0,W,H*.34,_gr(st.dark?st.bg[1]:st.ink,st.accent,150),{op:.96}));
-    objs.push(_sh('rrect',M*.55,M*.55,W-M*1.1,H-M*1.1,panel,{rad:36,stroke:{enabled:true,color:st.accent,width:2.5},op:panelOp}));
-  } else {
-    objs.push(_sh('rrect',M*.55,M*.55,W-M*1.1,H-M*1.1,panel,{rad:36,stroke:{enabled:true,color:st.accent,width:2.5},op:panelOp}));
-    objs.push(_sh('ellipse',cx-W*.31,H*.045,W*.62,W*.62,panel,{op:panelOp}));
-  }
-  /* عنصر بطل واحد بمكان مدروس */
-  const heroSize = Math.min(W,H)*(layout==='frame'?.24:landscape?.34:.30);
+  const M = Math.round(Math.min(W,H) * .07), cx = W/2;
+  /* إطار رفيع مزدوج فقط — بدون أي عنصر زاوية */
+  objs.push(_sh('rrect', M*.6, M*.6, W-M*1.2, H-M*1.2, 'none', {rad:Math.round(Math.min(W,H)*.03), stroke:{enabled:true,color:st.accent,width:3}}));
+  objs.push(_sh('rrect', M*.95, M*.95, W-M*1.9, H-M*1.9, 'none', {rad:Math.round(Math.min(W,H)*.025), stroke:{enabled:true,color:st.accent,width:1.2}, op:.55}));
+  /* مناطق متتابعة بلا تداخل: بطل ← عنوان ← فاصل ← وصف ← تفاصيل ← كبسولة ← توقيع */
+  const textX = W*.15, textW = W*.70;
+  const titleLines = title.split('\n').length;
+  const titleFs = Math.round(Math.min(W,H)*(title.length>26?.062:title.length>14?.078:.092));
+  const subFs = Math.round(titleFs*.42), detFs = Math.round(titleFs*.40), labelFs = Math.round(titleFs*.34);
+  const subLines = occ.sub.split('\n').length;
+  const detText = understood95.details || occ.details;
+  const detLines = detText.split('\n').length;
+  const pillH = Math.round(titleFs*.95);
+  const sigFs = Math.round(titleFs*.30);
+  const gaps = Math.round(H*.018);
+  const heroH = Math.round(H*(H>W?.20:.17));
+  const labelH = Math.round(labelFs*1.5), titleH = Math.round(titleFs*1.35*titleLines);
+  const divH = Math.round(titleFs*.55), subH = Math.round(subFs*1.65*subLines);
+  const detH = Math.round(detFs*1.7*detLines), sigH = Math.round(sigFs*1.5);
+  const total = heroH+labelH+titleH+divH+subH+detH+pillH+sigH+gaps*7;
+  let y = Math.max(M*1.3, (H-total)/2);
   if (hero) {
-    if (layout==='editorial' && landscape) addArt(hero, W*.21-heroSize/2, H*.5-heroSize/2, heroSize);
-    else if (layout==='editorial') addArt(hero, cx-heroSize/2, H*.045, heroSize);
-    else if (layout==='frame') addArt(hero, cx-heroSize/2, H*.07, heroSize);
-    else addArt(hero, cx-heroSize/2, H*.065, heroSize);
+    const hw = Math.min(heroH*(hero.w||1)/(hero.h||1), W*.42);
+    const hh = hw*(hero.h||1)/(hero.w||1);
+    const o = _art(hero.id, Math.round(cx-hw/2), Math.round(y+(heroH-hh)/2), Math.round(hw));
+    o.artId = hero.id; objs.push(o);
   }
-  /* وردة/فراشة صغيرة واحدة بالزاوية للتوازن (اختياري، نظيف) */
-  const accentPool = all.filter(a=>['gnature-1','gnature-2','lux-6','bfly-1','bfly-2'].includes(a.id));
-  if (accentPool.length){const a1=_botPick94(rng,accentPool),a2=_botPick94(rng,accentPool);addArt(a1,M*.65,H-M*.65-Math.min(W,H)*.12,Math.min(W,H)*.12);addArt(a2,W-M*.65-Math.min(W,H)*.12,H-M*.65-Math.min(W,H)*.12,Math.min(W,H)*.12);}
-  /* نصوص */
-  const editorialLand = layout==='editorial'&&landscape;
-  const textX = editorialLand ? W*.5 : W*.14;
-  const textW = editorialLand ? W*.42 : W*.72;
-  const tcx = textX+textW/2;
-  const titleFs = Math.round(Math.min(W,H)*(title.length>24?.072:title.length>12?.088:.105));
-  const titleY = editorialLand ? H*.24 : layout==='editorial' ? H*.42 : H*.40;
-  const onBand = layout==='editorial'&&!landscape;
-  const labelInk = onBand ? '#ffffff' : st.accent;
-  objs.push(_tx(occ.label, textX, titleY-titleFs*.95, textW, Math.round(titleFs*.32), labelInk, {font:'Cairo',w:800,ls:3}));
+  y += heroH+gaps;
+  objs.push(_tx(occ.label, textX, y, textW, labelFs, st.accent, {font:'Cairo',w:800,ls:2}));
+  y += labelH+gaps;
   const headFont94 = /^[\x00-\x7F\s&♥]+$/.test(title) ? (['wedding','baby'].includes(occ.id)?'Great Vibes':['cert','book'].includes(occ.id)?'Cinzel':['sale','birthday'].includes(occ.id)?'Bebas Neue':'Playfair Display') : occ.headFont;
-  objs.push(_tx(title, textX, titleY, textW, titleFs, st.ink, {font:headFont94,w:700,lh:1.3,
-    shadow: st.dark?{enabled:true,color:'rgba(0,0,0,.4)',x:0,y:3,blur:14,opacity:.5}:{...NO_SHADOW}}));
-  const divY = titleY + titleFs*(title.includes('\n')?2.6:1.55);
-  const divW = Math.min(W,H)*.26;
-  objs.push(_sh('line', tcx-divW/2, divY, divW, 3, 'none', {stroke:{enabled:true,color:st.accent,width:3}}));
-  objs.push(_sh('diamond', tcx-11, divY-10, 22, 22, _gr(st.accent2,st.accent)));
-  objs.push(_tx(occ.sub, textX, divY+titleFs*.35, textW, Math.round(titleFs*.40), st.sub, {font:occ.bodyFont,w:600,lh:1.65}));
-  /* تفاصيل بدون بطاقة ثقيلة: نص أنيق + خطين */
-  const detY = editorialLand ? H*.68 : H*.72;
-  objs.push(_sh('line', tcx-divW*.7, detY-titleFs*.28, divW*1.4, 1.5, 'none', {stroke:{enabled:true,color:st.accent,width:1.5},op:panelOp*.6}));
-  objs.push(_tx(understood95.details||occ.details, textX, detY, textW, Math.round(titleFs*.37), st.ink, {font:'Cairo',w:700,lh:1.7}));
-  /* كبسولة صغيرة أنيقة */
-  const pillW=Math.min(W*.46,500), pillH=Math.round(titleFs*.88);
-  const pillY=Math.min(H-M-pillH, detY+H*.13);
-  objs.push(_sh('pill', tcx-pillW/2, pillY, pillW, pillH, _gr(st.accent,st.accent2), {shadow:_soft}));
-  objs.push(_tx(occ.pill, tcx-pillW/2, pillY+pillH*.26, pillW, Math.round(titleFs*.40), st.dark?'#1b0738':'#ffffff', {font:'Cairo',w:900}));
-  objs.push(_tx('Designer Inam 🦋', W*.3, H*.962, W*.4, Math.round(titleFs*.26), st.sub, {font:'Amiri',w:600}));
+  objs.push(_tx(title, textX, y, textW, titleFs, st.ink, {font:headFont94,w:700,lh:1.35}));
+  y += titleH+gaps;
+  const divW = Math.min(W,H)*.24;
+  objs.push(_sh('line', cx-divW/2, y+divH/2, divW, 3, 'none', {stroke:{enabled:true,color:st.accent,width:3}}));
+  objs.push(_sh('diamond', cx-10, y+divH/2-10, 20, 20, st.accent));
+  y += divH+gaps;
+  objs.push(_tx(occ.sub, textX, y, textW, subFs, st.sub, {font:occ.bodyFont,w:600,lh:1.65}));
+  y += subH+gaps;
+  objs.push(_tx(detText, textX, y, textW, detFs, st.ink, {font:'Cairo',w:700,lh:1.7}));
+  y += detH+gaps;
+  const pillW = Math.min(W*.44, 520);
+  objs.push(_sh('pill', cx-pillW/2, y, pillW, pillH, _gr(st.accent2, st.accent), {shadow:_soft}));
+  objs.push(_tx(occ.pill, cx-pillW/2, y+pillH*.27, pillW, Math.round(titleFs*.40), '#ffffff', {font:'Cairo',w:900}));
+  y += pillH+gaps;
+  objs.push(_tx('Designer Inam 🦋', W*.3, y, W*.4, sigFs, st.sub, {font:'Amiri',w:600}));
   return { w:W, h:H, bg:_bgG(st.bg[0],st.bg[1],160), objs,
-    summary: occ.label+' • أسلوب '+st.label+' • تخطيط '+({arch:'قوس بنترست',frame:'إطار فخم',editorial:'تحريري مجلة',minimal:'بسيط أنيق'})[layout]+
-      ' • خط العنوان '+headFont94+' • عنصر بطل منتقى' };
+    summary: occ.label+' • ألوان '+st.label+' • عنصر '+(hero?hero.name:'بدون عنصر')+' • خط العنوان '+headFont94 };
 }
 
 function botApply94(design, name) {
@@ -12456,7 +12477,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2027-01-01 • ممحاة 🧽</p>`;
+  <p class="app-version home-version">إصدار 2027-01-01 • عناصر صحيحة 🎯</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12796,7 +12817,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2027-01-01 • ممحاة 🧽</p>
+      <p class="splash74-version">إصدار 2027-01-01 • عناصر صحيحة 🎯</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12873,7 +12894,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2027-01-01 • ممحاة 🧽</p>
+    <p class="splash74-version">إصدار 2027-01-01 • عناصر صحيحة 🎯</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
