@@ -1837,3 +1837,8 @@ html,body{overflow-x:clip;max-width:100vw}
 .phrase-cell79:active{transform:scale(.96)}
 
 #floatTools .float-weight-select{width:96px;max-width:96px}
+
+/* round87: prominent HD upscale */
+.mb-hd87{color:#2a0a4a!important;background:linear-gradient(135deg,#f5d76e,#d4af37 60%,#b8860b)!important;border:1px solid rgba(255,225,120,.8);box-shadow:0 5px 16px rgba(212,175,55,.45);font-weight:900}
+.mb-hd87 .mb-ic{color:#2a0a4a}
+.fbtn-hd87{background:linear-gradient(135deg,#f5d76e,#d4af37)!important;color:#2a0a4a!important;font-weight:900;min-width:52px}

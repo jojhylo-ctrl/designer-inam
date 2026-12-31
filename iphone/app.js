@@ -5628,35 +5628,96 @@ TEMPLATES.push(
     ['الجمعة','اكتبي هنا','اكتبي هنا','اكتبي هنا']],90,270,1060,1250,'#65a30d',40)]),
 );
 
-/* ===== Round 86: دعوات إلكترونية تفاعلية — الاسم والتاريخ والمكان طبقات قابلة للتعديل ===== */
+/* ===== Round 87: دعوات فخمة إلكترونية — تصميم طبقي فاخر قابل للتعديل بالاسم ===== */
 TEMPLATES.push(
- TC('inv86-grad','دعوة تخرج إلكترونية 🎓','دعوات ومناسبات',1080,1920,_bgG('#0b1e3a','#1e3a5f',160),[
-  _art('gframe-16',290,70,500),_art('gold85-2',90,150,260),_art('gold85-11',740,150,260),
-  _tx('دعوة حفل تخرج',190,560,700,64,'#f5d76e',{font:'Cairo',w:900}),
-  _H('اكتبي اسم الخريجة هنا',140,660,800,96,'#ffffff'),
-  _tx('يسرّنا دعوتكم لحضور حفل تخرجها\nومشاركتها فرحة النجاح والتفوق',190,830,700,44,'#dbeafe',{font:'Amiri',w:600,lh:1.7}),
-  _sh('rrect',190,1050,700,300,'rgba(255,255,255,.94)',{rad:36}),
-  _tx('📅 اكتبي التاريخ والوقت هنا\n📍 اكتبي مكان الحفل هنا\n🎓 اكتبي الجامعة والتخصص هنا',240,1090,600,42,'#1e3a5f',{font:'Cairo',w:700,lh:1.8}),
-  ..._btn(340,1420,400,'✅ تأكيد الحضور',_gr('#d4af37','#f5d76e'),'#2b1055'),
-  _tx('اضغطي الزر وعدّلي نصه أو رابط التأكيد',240,1540,600,34,'#bfdbfe',{font:'Cairo',w:600}),
-  _art('gold85-10',440,1620,200)]),
- TC('inv86-wedding','دعوة زفاف إلكترونية 💍','دعوات ومناسبات',1080,1920,_bgS('#fffaf5'),[
-  _art('roseframe-1',240,40,600),_art('roses-1',40,1450,320),_art('roses-4',730,1450,320),
-  _tx('بسم الله الرحمن الرحيم',290,600,500,40,'#b06a52',{font:'Amiri Quran',w:400}),
-  _tx('يتشرفان بدعوتكم لحضور حفل زفاف',190,670,700,44,'#7a4a3a',{font:'Amiri',w:600}),
-  _H('اكتبي اسم العروس\nواسم العريس',140,750,800,92,'#9d4e5e'),
-  _tx('📅 اكتبي التاريخ والوقت هنا\n📍 اكتبي اسم القاعة والعنوان هنا',190,1030,700,44,'#7a4a3a',{font:'Cairo',w:700,lh:1.8}),
-  ..._btn(340,1280,400,'💌 تأكيد الحضور',_gr('#e879c6','#be185d'),'#ffffff'),
-  _tx('وجودكم يزيد فرحتنا بهجة وسروراً',240,1420,600,40,'#b06a52',{font:'Amiri',w:600})]),
- TC('inv86-ramadan','تهنئة رمضان إلكترونية 🌙','رمضان وأعياد',1080,1920,_bgG('#071a2e','#0d3b4c',160),[
-  _art('ramadan79-1',240,60,600),_art('gold85-7',80,180,260),_art('gold85-9',750,180,260),
-  _H('رمضان كريم',240,700,600,110,'#f5d76e'),
-  _tx('كل عام وأنتم بخير، تقبل الله\nصيامكم وقيامكم وصالح أعمالكم',190,860,700,48,'#e0f2fe',{font:'Amiri',w:600,lh:1.7}),
-  _sh('rrect',190,1080,700,220,'rgba(255,255,255,.94)',{rad:36}),
-  _tx('إهداء من:\nاكتبي الاسم هنا',240,1110,600,52,'#0d3b4c',{font:'Cairo',w:800,lh:1.6}),
-  ..._btn(340,1380,400,'🌙 رد التهنئة',_gr('#d4af37','#f5d76e'),'#2b1055'),
-  _tx('اكتبي دعاءً أو رسالة خاصة هنا',240,1520,600,40,'#bae6fd',{font:'Amiri',w:600}),
-  _art('ramadan79-2',440,1620,200)]),
+ TC('inv86-grad','دعوة تخرج فخمة إلكترونية 🎓','دعوات ومناسبات',1080,1920,_bgG('#050d24','#12305e',165),[
+  _sh('ellipse',-260,-260,760,760,'#d4af37',{op:.14}),_sh('ellipse',620,1420,760,760,'#7c3aed',{op:.20}),
+  ..._fr(1080,1920,34,'#d4af37'),
+  _art('gframe-16',315,64,450),_art('gold85-2',76,120,230),_art('gold85-11',776,120,230),
+  _tx('✦ ✦ ✦',440,512,200,34,'#f5d76e',{font:'Cairo',w:900}),
+  _tx('دعوة حفل تخرّج',190,548,700,58,'#f5d76e',{font:'AL-Gemah-Alhoda',w:700}),
+  _sh('line',340,640,400,3,'none',{stroke:{enabled:true,color:'#d4af37',width:3}}),
+  _sh('diamond',522,626,36,36,'#f5d76e'),
+  _H('اكتبي اسم الخريجة هنا',110,680,860,104,'#ffffff'),
+  _tx('يسرّنا دعوتكم لحضور حفل تخرّجها\nومشاركتها فرحة النجاح والتفوّق',170,858,740,46,'#dbeafe',{font:'Amiri',w:600,lh:1.75}),
+  _sh('rrect',150,1046,780,330,'rgba(255,255,255,.96)',{rad:42,stroke:{enabled:true,color:'#d4af37',width:4},shadow:_soft}),
+  _tx('📅  اكتبي التاريخ والوقت هنا\n📍  اكتبي مكان الحفل هنا\n🎓  اكتبي الجامعة والتخصص هنا',200,1096,680,44,'#12305e',{font:'Cairo',w:800,lh:1.85}),
+  ..._btn(300,1446,480,'✅ تأكيد الحضور',_gr('#b8860b','#f5d76e'),'#2b1055'),
+  _tx('اضغطي الزر وعدّلي نصّه أو رابط التأكيد',240,1562,600,34,'#bfdbfe',{font:'Cairo',w:600}),
+  _art('gold85-10',452,1636,176),_art('bfly-1',96,1660,150),_art('bfly-2',834,1660,150)]),
+ TC('inv86-wedding','دعوة زفاف فخمة إلكترونية 💍','دعوات ومناسبات',1080,1920,_bgG('#fff7f0','#ffe9ef',160),[
+  _sh('ellipse',-280,-240,720,720,'#f9a8d4',{op:.28}),_sh('ellipse',640,1460,720,720,'#f5d76e',{op:.30}),
+  ..._fr(1080,1920,34,'#c9973f'),
+  _art('roseframe-1',265,44,550),_art('roses-1',36,150,300),_art('roses-4',744,150,300),
+  _tx('بسم الله الرحمن الرحيم',240,596,600,44,'#a16207',{font:'Amiri Quran',w:400}),
+  _tx('يتشرّفان بدعوتكم لحضور حفل زفاف',170,662,740,46,'#7a4a3a',{font:'Amiri',w:700}),
+  _sh('line',340,742,400,3,'none',{stroke:{enabled:true,color:'#c9973f',width:3}}),
+  _sh('heart',516,726,48,48,'#e11d63'),
+  _H('اكتبي اسم العروس\nواسم العريس',110,782,860,100,'#9d2449'),
+  _tx('وذلك بمشيئة الله تعالى في',290,1064,500,40,'#7a4a3a',{font:'Amiri',w:600}),
+  _sh('rrect',150,1130,780,240,'rgba(255,255,255,.94)',{rad:42,stroke:{enabled:true,color:'#c9973f',width:4},shadow:_soft}),
+  _tx('📅  اكتبي التاريخ والوقت هنا\n📍  اكتبي اسم القاعة والعنوان هنا',200,1178,680,44,'#7a2e43',{font:'Cairo',w:800,lh:1.85}),
+  ..._btn(300,1446,480,'💌 تأكيد الحضور',_gr('#e879c6','#be185d'),'#ffffff'),
+  _tx('وجودكم يزيد فرحتنا بهجةً وسروراً',220,1562,640,40,'#a16207',{font:'Amiri',w:700}),
+  _art('roses-2',70,1640,240),_art('roses-5',770,1640,240)]),
+ TC('inv86-ramadan','تهنئة رمضان فخمة إلكترونية 🌙','رمضان وأعياد',1080,1920,_bgG('#04121f','#0d3b4c',165),[
+  _sh('ellipse',-260,-260,760,760,'#d4af37',{op:.13}),_sh('ellipse',620,1440,760,760,'#0ea5e9',{op:.16}),
+  ..._fr(1080,1920,34,'#d4af37'),
+  _art('ram79-1',270,54,540),_art('gold85-7',70,170,240),_art('gold85-9',770,170,240),
+  _tx('✦ ✦ ✦',440,610,200,34,'#f5d76e',{font:'Cairo',w:900}),
+  _H('رمضان كريم',190,648,700,118,'#f5d76e'),
+  _sh('line',340,806,400,3,'none',{stroke:{enabled:true,color:'#d4af37',width:3}}),
+  _sh('moon',518,788,44,44,'#f5d76e'),
+  _tx('كل عام وأنتم بخير\nتقبّل الله صيامكم وقيامكم وصالح أعمالكم',170,846,740,48,'#e0f2fe',{font:'Amiri',w:600,lh:1.75}),
+  _sh('rrect',150,1066,780,260,'rgba(255,255,255,.96)',{rad:42,stroke:{enabled:true,color:'#d4af37',width:4},shadow:_soft}),
+  _tx('إهداء من:',340,1104,400,42,'#0d3b4c',{font:'Amiri',w:700}),
+  _H('اكتبي الاسم هنا',190,1160,700,72,'#0d3b4c'),
+  ..._btn(300,1406,480,'🌙 ردّ التهنئة',_gr('#b8860b','#f5d76e'),'#2b1055'),
+  _tx('اكتبي دعاءً أو رسالة خاصة هنا',220,1522,640,40,'#bae6fd',{font:'Amiri',w:600}),
+  _art('ram79-2',452,1616,176),_art('gislamic-1',90,1640,170),_art('gislamic-2',820,1640,170)]),
+);
+
+
+
+/* ===== Round 87: استعادة القوالب الجديدة المحذوفة (81-84) بجانب قوالب 86 الطبقية — القديم والجديد معاً ===== */
+/* ===== Round 81: uploaded PDF templates (representative pages, editable overlay) ===== */
+const _pdfTpl81 = (id,name,cat,w,h,pages) => { const t = TC(id,name,cat,w,h,_bgS('#ffffff'),[_bgImg(pages[0],w,h)]); t.pages = pages.map((g,i)=>({name:'صفحة '+(i+1),objs:[_bgImg(g,w,h),_tx('اكتب هنا ✍️',Math.round(w*0.2),Math.round(h*0.88),Math.round(w*0.6),Math.max(28,Math.round(w*0.035)),'#7c3aed',{font:'Cairo',w:700})]})); return t; };
+TEMPLATES.push(
+ _pdfTpl81('pdf81-notebook-cover','غلاف كراسة وردي 🌸 (الأصلي)','📚 أغلفة كراسات',1240,1605,['pdf81-notebook-cover-1','pdf81-notebook-cover-2']),
+ _pdfTpl81('pdf81-diary-cover','غلاف مفكرة 📓 (الأصلي)','📚 أغلفة كراسات',1600,1027,['pdf81-diary-cover-1']),
+ _pdfTpl81('pdf81-alphabet','أوراق حروف إنجليزية 🔤 (الأصلي)','أطفال وحروف',1240,1605,['pdf81-alphabet-1','pdf81-alphabet-2','pdf81-alphabet-3','pdf81-alphabet-4']),
+ _pdfTpl81('pdf81-school-cert','استمارة مدرسة الموهوبين 🏫 (الأصلي)','أعمال وبطاقات',1240,1754,['pdf81-school-cert-1']),
+ _pdfTpl81('pdf81-cover','غلاف كتاب ملوّن 📚 (الأصلي)','📚 أغلفة كتب',1600,1133,['pdf81-cover-1']),
+ _pdfTpl81('pdf81-blank-notebook','كراسة ملاحظات وردية 📝 (الأصلي)','مذكرات ومخططات',1240,1605,['pdf81-blank-notebook-1','pdf81-blank-notebook-1']),
+ _pdfTpl81('pdf81-animal','حيوانات وحروف للتلوين 🐱 (الأصلي)','رسوم تلوين',1080,1620,['pdf81-animal-1','pdf81-animal-2','pdf81-animal-3','pdf81-animal-4']),
+ _pdfTpl81('pdf81-sara','مفكرة سارة 2027 🌸 (الأصلي)','📚 أغلفة كراسات',1600,1131,['pdf81-sara-1']),
+ _pdfTpl81('pdf81-mermaid','حوريات للتلوين 🧜‍♀️ (الأصلي)','رسوم تلوين',1240,1605,['pdf81-mermaid-1','pdf81-mermaid-3','pdf81-mermaid-5','pdf81-mermaid-7']),
+ _pdfTpl81('pdf81-meal','مخطط وجبات أسبوعي 🥗 (الأصلي)','مذكرات ومخططات',1240,1605,['pdf81-meal-1','pdf81-meal-1','pdf81-meal-1']),
+);
+
+/* ===== Round 82: uploaded note/notebook templates (editable overlay) ===== */
+TEMPLATES.push(
+ TC('note82-molahaza','ملاحظة وردية 🌸 (الأصلي)','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[_bgImg('note82-molahaza',1240,1754),_tx('اكتب ملاحظتك هنا ✍️',220,420,800,44,'#be185d',{font:'Cairo',w:700})]),
+ TC('note82-notes','ملاحظات Notes 🌷 (الأصلي)','مذكرات ومخططات',1240,1758,_bgS('#fffaf2'),[_bgImg('note82-notes',1240,1758),_tx('اكتب هنا ✍️',220,520,800,44,'#9d4e5e',{font:'Cairo',w:700})]),
+ TC('note82-yellow','ملاحظات ورد أصفر 🌼 (الأصلي)','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[_bgImg('note82-yellow',1240,1754),_tx('اكتب هنا ✍️',220,300,800,44,'#2f5d50',{font:'Cairo',w:700})]),
+ TC('note82-notebook','غلاف NOTEBOOK ورد 🌸 (الأصلي)','📚 أغلفة كراسات',1600,1035,_bgS('#ffffff'),[_bgImg('note82-notebook',1600,1035),_tx('الاسم: ............................',920,560,520,40,'#b06a52',{font:'Cairo',w:700})]),
+);
+
+/* ===== Round 83: kitten + bunny notebook covers ===== */
+TEMPLATES.push(
+ TC('cover83-kitten','غلاف دفتر قطة 🐱 (الأصلي)','📚 أغلفة كراسات',1600,1131,_bgS('#fff1f2'),[_bgImg('cover83-kitten',1600,1131),_tx('الاسم: ............................',930,760,500,40,'#e0654f',{font:'Cairo',w:700})]),
+ TC('cover83-bunny','غلاف دفتر أرنب 🐰 (الأصلي)','📚 أغلفة كراسات',1600,1035,_bgS('#ffffff'),[_bgImg('cover83-bunny',1600,1035),_tx('الاسم: ............................',1010,285,420,40,'#9d4e8e',{font:'Cairo',w:700})]),
+);
+
+/* ===== Round 84: uploaded CV / social / presentation templates ===== */
+TEMPLATES.push(
+ TC('tpl84-cv-photo','سيرة ذاتية مع صورة 📄 (الأصلي)','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[_bgImg('tpl84-cv-photo',1240,1754),_tx('الاسم: ............................',120,1660,700,40,'#6b5b45',{font:'Cairo',w:700})]),
+ TC('tpl84-cv-minimal','سيرة ذاتية بسيطة 📄 (الأصلي)','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[_bgImg('tpl84-cv-minimal',1240,1754),_tx('الاسم: ............................',120,1660,700,40,'#555555',{font:'Cairo',w:700})]),
+ TC('tpl84-home','إكسسوارات منزلية 🏠 (الأصلي)','سوشيال ميديا',1640,924,_bgS('#e8c39e'),[_bgImg('tpl84-home',1640,924),_tx('اسم المتجر: ............................',900,810,640,42,'#5b3a1e',{font:'Cairo',w:700})]),
+ TC('tpl84-drink','مشروب خاص 🍹 (الأصلي)','سوشيال ميديا',1640,924,_bgS('#5a6b2f'),[_bgImg('tpl84-drink',1640,924),_tx('اسم المحل: ............................',820,810,700,42,'#ffffff',{font:'Cairo',w:700})]),
+ TC('tpl84-coffee','قهوة دافئة ☕ (الأصلي)','سوشيال ميديا',1640,924,_bgS('#6b3a2a'),[_bgImg('tpl84-coffee',1640,924),_tx('اسم المحل: ............................',820,810,700,42,'#ffffff',{font:'Cairo',w:700})]),
+ TC('tpl84-desk','ولدت لتشرق ✨ (الأصلي)','عروض تقديمية',1640,924,_bgS('#1a1a1a'),[_bgImg('tpl84-desk',1640,924),_tx('اكتب هنا ✍️',180,560,600,48,'#ffffff',{font:'Cairo',w:700})]),
+ TC('tpl84-idea','ربط العقول 💡 (الأصلي)','عروض تقديمية',1640,924,_bgS('#7b93d9'),[_bgImg('tpl84-idea',1640,924),_tx('اكتب هنا ✍️',180,700,600,48,'#2c4a8a',{font:'Cairo',w:700})]),
 );
 
 
@@ -8245,6 +8306,7 @@ function renderFloat() {
       const _fillSel73 = ((o.type === 'shape' || o.type === 'icon' || o.type === 'draw') && !o.locked)
         ? `<span class="float-font-label">لون</span><button class="fbtn float-text-color float-fill-color" data-float-fill-color title="لون التعبئة" aria-label="لون التعبئة"><span class="ftc-dot" style="background:${_fillBg73}"></span><span class="ftc-bar" style="background:${_fillBg73}"></span></button>` : '';
       f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 + _colorSel73 + _weightSel81 : ''}
+        ${o.type === 'image' && !o.locked ? '<button class="fbtn fbtn-hd87" data-action="upscale-hd" title="رفع الدقة HD">🔍 HD</button><button class="fbtn fbtn-hd87" data-action="upscale-hd4" title="رفع الدقة HD ×4">HD ×4</button>' : ''}
         ${_fillSel73}
         ${o.type === 'group' ? `<button class="fbtn" data-action="ungroup" title="فك التجميع">${icon('group')}</button>` : ''}
         <button class="fbtn" data-action="copy" title="نسخ">${icon('copy')}</button>
@@ -8728,8 +8790,8 @@ const ACTIONS = {
   'paste-format': () => { const o = selObjects()[0]; if (o) applyFormat(o); },
   'replace-image': () => { const o = selObjects().find(x => x.type === 'image'); if (o) replacePhoto(o); },
   'enhance-image': () => { const o = selObjects().find(x => x.type === 'image'); if (o) enhanceImage(o); },
-  'upscale-hd': () => { const o = selObjects().find(x => x.type === 'image'); if (o) upscaleImageHD(o, 2); else toast('حدّدي صورة أو ستيكر أولاً 🔍', 'x'); },
-  'upscale-hd4': () => { const o = selObjects().find(x => x.type === 'image'); if (o) upscaleImageHD(o, 4); else toast('حدّدي صورة أو ستيكر أولاً 🔍', 'x'); },
+  'upscale-hd': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 2); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
+  'upscale-hd4': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 4); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'aspect-lock': () => { const o = selObjects()[0]; if (o) { o.lockAspect = !o.lockAspect; renderRight(); pushHistory(); toast(o.lockAspect ? '🔒 قُفلت نسبة الأبعاد' : '🔓 فُتح قفل نسبة الأبعاد', 'check'); } },
   'save-project': () => saveProject(),
   duplicate: () => duplicateSel(),
@@ -11776,7 +11838,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • إصلاحات 🦋</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • دعوات فخمة ✨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12116,7 +12178,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • إصلاحات 🦋</p>
+      <p class="splash74-version">إصدار 2026-12-31 • دعوات فخمة ✨</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12193,7 +12255,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • إصلاحات 🦋</p>
+    <p class="splash74-version">إصدار 2026-12-31 • دعوات فخمة ✨</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
