@@ -15698,7 +15698,7 @@ function hdPreserveColor91(ref, enh) {
     const er = enh[i] * se, eg = enh[i + 1] * se, eb = enh[i + 2] * se;
     const lumR = .299 * rr + .587 * rg + .114 * rb;
     const lumE = .299 * er + .587 * eg + .114 * eb;
-    let delta = Math.max(-26, Math.min(26, lumE - lumR));
+    let delta = Math.max(-48, Math.min(48, lumE - lumR));
     if (delta > 0) delta *= Math.max(0, Math.min(1, (255 - Math.max(rr, rg, rb)) / 64));
     else delta *= Math.max(0, Math.min(1, Math.min(rr, rg, rb) / 64));
     const a = aE / 255;
@@ -15707,14 +15707,14 @@ function hdPreserveColor91(ref, enh) {
   return out;
 }
 function hdEnhancePixels(data, w, h, factor) {
-  const nw = Math.min(2048, Math.round(w * factor)), nh = Math.min(2048, Math.round(h * factor));
+  const nw = Math.min(2560, Math.round(w * factor)), nh = Math.min(2560, Math.round(h * factor));
   const orig = hdToPremult(data);
   const ref = hdLanczosResize(orig, w, h, nw, nh); /* colour reference: original colours, just resized */
-  let f = hdBilateral(orig, w, h, .55); /* round91: gentler — strong bilateral faded pastel patterns */
+  let f = hdBilateral(orig, w, h, .30) /* round92: preserve tiny details */; /* round91: gentler — strong bilateral faded pastel patterns */
   f = hdLanczosResize(f, w, h, nw, nh);
-  const iters = nw * nh > 900000 ? 2 : 3; /* round91: fewer RL iterations, less overshoot */
+  const iters = nw * nh > 900000 ? 3 : 5; /* round91: fewer RL iterations, less overshoot */
   f = hdDeblurRL(f, nw, nh, iters);
-  f = hdUnsharp(f, nw, nh, .5, 3.5); /* round91: softer unsharp, no highlight clipping */
+  f = hdUnsharp(f, nw, nh, .95, 1.0) /* round92 stronger, low threshold keeps tiny details */; /* round91: softer unsharp, no highlight clipping */
   f = hdPreserveColor91(ref, f);
   return { data: hdFromPremult(f), w: nw, h: nh };
 }
