@@ -11955,7 +11955,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • ألوان HD 🎨</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • HD أمين 🔍</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12295,7 +12295,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • ألوان HD 🎨</p>
+      <p class="splash74-version">إصدار 2026-12-31 • HD أمين 🔍</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12372,7 +12372,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • ألوان HD 🎨</p>
+    <p class="splash74-version">إصدار 2026-12-31 • HD أمين 🔍</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -15698,7 +15698,7 @@ function hdPreserveColor91(ref, enh) {
     const er = enh[i] * se, eg = enh[i + 1] * se, eb = enh[i + 2] * se;
     const lumR = .299 * rr + .587 * rg + .114 * rb;
     const lumE = .299 * er + .587 * eg + .114 * eb;
-    let delta = Math.max(-48, Math.min(48, lumE - lumR));
+    let delta = Math.max(-8, Math.min(8, lumE - lumR)); /* round93 faithful: tiny luminance nudge only, drawing/colours unchanged */
     if (delta > 0) delta *= Math.max(0, Math.min(1, (255 - Math.max(rr, rg, rb)) / 64));
     else delta *= Math.max(0, Math.min(1, Math.min(rr, rg, rb) / 64));
     const a = aE / 255;
@@ -15709,18 +15709,21 @@ function hdPreserveColor91(ref, enh) {
 function hdEnhancePixels(data, w, h, factor) {
   const nw = Math.min(2560, Math.round(w * factor)), nh = Math.min(2560, Math.round(h * factor));
   const orig = hdToPremult(data);
-  const ref = hdLanczosResize(orig, w, h, nw, nh); /* colour reference: original colours, just resized */
-  let f = hdBilateral(orig, w, h, .30) /* round92: preserve tiny details */; /* round91: gentler — strong bilateral faded pastel patterns */
-  f = hdLanczosResize(f, w, h, nw, nh);
-  const iters = nw * nh > 900000 ? 3 : 5; /* round91: fewer RL iterations, less overshoot */
-  f = hdDeblurRL(f, nw, nh, iters);
-  f = hdUnsharp(f, nw, nh, .95, 1.0) /* round92 stronger, low threshold keeps tiny details */; /* round91: softer unsharp, no highlight clipping */
+  const ref = hdLanczosResize(orig, w, h, nw, nh); /* colour/shape reference: original, just resized */
+  /* Round93 FAITHFUL HD: she said HD changed the drawing (bunny pattern
+     hearts/rainbows became stronger/different). Cause: bilateral denoise +
+     Richardson-Lucy deblur + strong unsharp (delta clamp 48) invent/alter
+     detail. Removed all of that. Now: Lanczos resize + VERY gentle unsharp
+     (amount .22, threshold 3) + luminance delta clamped to +/-8 with hue
+     preserved, alpha restored pixel-exact so edges/shapes never move. */
+  let f = hdUnsharp(ref, nw, nh, .22, 3);
+  for (let i = 3; i < f.length; i += 4) f[i] = ref[i]; /* alpha exact: no edge/shape change */
   f = hdPreserveColor91(ref, f);
   return { data: hdFromPremult(f), w: nw, h: nh };
 }
 function hdSharpenCanvas(c, amt) { /* compat wrapper, now alpha-aware unsharp */
   const x = c.getContext('2d'), id = x.getImageData(0, 0, c.width, c.height);
-  const f = hdUnsharp(hdToPremult(id.data), c.width, c.height, (amt == null ? .6 : amt) * 1.4, 2);
+  const pre93 = hdToPremult(id.data); const f = hdUnsharp(pre93, c.width, c.height, (amt == null ? .6 : amt) * .35, 3); for (let i = 3; i < f.length; i += 4) f[i] = pre93[i]; /* round93 gentle, alpha exact */
   id.data.set(hdFromPremult(f)); x.putImageData(id, 0, 0);
   return c;
 }
@@ -15738,7 +15741,7 @@ function hdUpscaleCanvas(img, factor) {
 function upscaleImageHD(o, factor) {
   if (!o || o.type !== 'image' || !o.src) return Promise.resolve(false);
   factor = factor || 2;
-  toast('🔍 جارٍ تحسين الدقة فعلياً: إزالة تشويش + إزالة ضبابية + حدة حواف…', 'sparkle', 8000);
+  toast('🔍 جارٍ رفع الدقة بأمانة: تكبير نظيف + حدة خفيفة، بدون تغيير الرسمة أو الألوان…', 'sparkle', 8000);
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => setTimeout(() => { /* let toast paint before heavy work */
@@ -15746,14 +15749,14 @@ function upscaleImageHD(o, factor) {
         const before = (img.naturalWidth || 0) + '×' + (img.naturalHeight || 0);
         const c = hdUpscaleCanvas(img, factor);
         /* WebP keeps alpha at a fraction of PNG size; PNG fallback if unsupported */
-        let url = c.toDataURL('image/webp', .92);
+        let url = c.toDataURL('image/webp', .98); /* round93 near-lossless so colours don't shift */
         if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
         o.src = url;
         o.hdUpscaled = (o.hdUpscaled || 1) * factor;
         if (o.galId) delete o.galId;
         ensureImage(o.src).then(() => render());
         render(); renderRight(); pushHistory();
-        toast('🔍 تحسّنت الدقة فعلياً: ' + before + ' ← ' + c.width + '×' + c.height + ' (حدة وضبابية أقل والألوان محفوظة، نفس الحجم والمكان)', 'check', 7000);
+        toast('🔍 ارتفعت الدقة بأمانة: ' + before + ' ← ' + c.width + '×' + c.height + ' (نفس الرسمة والألوان، حدة خفيفة بس، نفس الحجم والمكان)', 'check', 7000);
         resolve(true);
       } catch (e) { toast('تعذّر رفع دقة هذه الصورة', 'x'); resolve(false); }
     }, 60);
