@@ -5461,6 +5461,46 @@ TEMPLATES.push(
   ..._nameBox(370,1520,500,['الاسم: ............................'])]),
 );
 
+/* ===== Round 81: uploaded PDF templates (representative pages, editable overlay) ===== */
+const _pdfTpl81 = (id,name,cat,w,h,pages) => { const t = TC(id,name,cat,w,h,_bgS('#ffffff'),[_bgImg(pages[0],w,h)]); t.pages = pages.map((g,i)=>({name:'صفحة '+(i+1),objs:[_bgImg(g,w,h),_tx('اكتب هنا ✍️',Math.round(w*0.2),Math.round(h*0.88),Math.round(w*0.6),Math.max(28,Math.round(w*0.035)),'#7c3aed',{font:'Cairo',w:700})]})); return t; };
+TEMPLATES.push(
+ _pdfTpl81('pdf81-notebook-cover','غلاف كراسة وردي 🌸','📚 أغلفة كراسات',1240,1605,['pdf81-notebook-cover-1','pdf81-notebook-cover-2']),
+ _pdfTpl81('pdf81-diary-cover','غلاف مفكرة 📓','📚 أغلفة كراسات',1600,1027,['pdf81-diary-cover-1']),
+ _pdfTpl81('pdf81-alphabet','أوراق حروف إنجليزية 🔤','أطفال وحروف',1240,1605,['pdf81-alphabet-1','pdf81-alphabet-2','pdf81-alphabet-3','pdf81-alphabet-4']),
+ _pdfTpl81('pdf81-school-cert','استمارة مدرسة الموهوبين 🏫','أعمال وبطاقات',1240,1754,['pdf81-school-cert-1']),
+ _pdfTpl81('pdf81-cover','غلاف كتاب ملوّن 📚','📚 أغلفة كتب',1600,1133,['pdf81-cover-1']),
+ _pdfTpl81('pdf81-blank-notebook','كراسة ملاحظات وردية 📝','مذكرات ومخططات',1240,1605,['pdf81-blank-notebook-1','pdf81-blank-notebook-2']),
+ _pdfTpl81('pdf81-animal','حيوانات وحروف للتلوين 🐱','رسوم تلوين',1080,1620,['pdf81-animal-1','pdf81-animal-2','pdf81-animal-3','pdf81-animal-4']),
+ _pdfTpl81('pdf81-sara','مفكرة سارة 2027 🌸','📚 أغلفة كراسات',1600,1131,['pdf81-sara-1']),
+ _pdfTpl81('pdf81-mermaid','حوريات للتلوين 🧜‍♀️','رسوم تلوين',1240,1605,['pdf81-mermaid-1','pdf81-mermaid-3','pdf81-mermaid-5','pdf81-mermaid-7']),
+ _pdfTpl81('pdf81-meal','مخطط وجبات أسبوعي 🥗','مذكرات ومخططات',1240,1605,['pdf81-meal-1','pdf81-meal-2','pdf81-meal-3']),
+);
+
+/* ===== Round 82: uploaded note/notebook templates (editable overlay) ===== */
+TEMPLATES.push(
+ TC('note82-molahaza','ملاحظة وردية 🌸','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[_bgImg('note82-molahaza',1240,1754),_tx('اكتب ملاحظتك هنا ✍️',220,420,800,44,'#be185d',{font:'Cairo',w:700})]),
+ TC('note82-notes','ملاحظات Notes 🌷','مذكرات ومخططات',1240,1758,_bgS('#fffaf2'),[_bgImg('note82-notes',1240,1758),_tx('اكتب هنا ✍️',220,520,800,44,'#9d4e5e',{font:'Cairo',w:700})]),
+ TC('note82-yellow','ملاحظات ورد أصفر 🌼','مذكرات ومخططات',1240,1754,_bgS('#ffffff'),[_bgImg('note82-yellow',1240,1754),_tx('اكتب هنا ✍️',220,300,800,44,'#2f5d50',{font:'Cairo',w:700})]),
+ TC('note82-notebook','غلاف NOTEBOOK ورد 🌸','📚 أغلفة كراسات',1600,1035,_bgS('#ffffff'),[_bgImg('note82-notebook',1600,1035),_tx('الاسم: ............................',920,560,520,40,'#b06a52',{font:'Cairo',w:700})]),
+);
+
+/* ===== Round 83: kitten + bunny notebook covers ===== */
+TEMPLATES.push(
+ TC('cover83-kitten','غلاف دفتر قطة 🐱','📚 أغلفة كراسات',1600,1131,_bgS('#fff1f2'),[_bgImg('cover83-kitten',1600,1131),_tx('الاسم: ............................',930,760,500,40,'#e0654f',{font:'Cairo',w:700})]),
+ TC('cover83-bunny','غلاف دفتر أرنب 🐰','📚 أغلفة كراسات',1600,1035,_bgS('#ffffff'),[_bgImg('cover83-bunny',1600,1035),_tx('الاسم: ............................',1010,285,420,40,'#9d4e8e',{font:'Cairo',w:700})]),
+);
+
+/* ===== Round 84: uploaded CV / social / presentation templates ===== */
+TEMPLATES.push(
+ TC('tpl84-cv-photo','سيرة ذاتية مع صورة 📄','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[_bgImg('tpl84-cv-photo',1240,1754),_tx('الاسم: ............................',120,1660,700,40,'#6b5b45',{font:'Cairo',w:700})]),
+ TC('tpl84-cv-minimal','سيرة ذاتية بسيطة 📄','📄 سيرة ذاتية',1240,1754,_bgS('#ffffff'),[_bgImg('tpl84-cv-minimal',1240,1754),_tx('الاسم: ............................',120,1660,700,40,'#555555',{font:'Cairo',w:700})]),
+ TC('tpl84-home','إكسسوارات منزلية 🏠','سوشيال ميديا',1640,924,_bgS('#e8c39e'),[_bgImg('tpl84-home',1640,924),_tx('اسم المتجر: ............................',900,810,640,42,'#5b3a1e',{font:'Cairo',w:700})]),
+ TC('tpl84-drink','مشروب خاص 🍹','سوشيال ميديا',1640,924,_bgS('#5a6b2f'),[_bgImg('tpl84-drink',1640,924),_tx('اسم المحل: ............................',820,810,700,42,'#ffffff',{font:'Cairo',w:700})]),
+ TC('tpl84-coffee','قهوة دافئة ☕','سوشيال ميديا',1640,924,_bgS('#6b3a2a'),[_bgImg('tpl84-coffee',1640,924),_tx('اسم المحل: ............................',820,810,700,42,'#ffffff',{font:'Cairo',w:700})]),
+ TC('tpl84-desk','ولدت لتشرق ✨','عروض تقديمية',1640,924,_bgS('#1a1a1a'),[_bgImg('tpl84-desk',1640,924),_tx('اكتب هنا ✍️',180,560,600,48,'#ffffff',{font:'Cairo',w:700})]),
+ TC('tpl84-idea','ربط العقول 💡','عروض تقديمية',1640,924,_bgS('#7b93d9'),[_bgImg('tpl84-idea',1640,924),_tx('اكتب هنا ✍️',180,700,600,48,'#2c4a8a',{font:'Cairo',w:700})]),
+);
+
 const DESIGNER_CAT = '👑 قوالب المصممة';
 const TEMPLATE_CATEGORIES = ['الكل', DESIGNER_CAT, ...new Set(TEMPLATES.map(t => t.cat || 'عام'))];
 function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0); } catch { return 0; } }
@@ -7589,11 +7629,9 @@ function renderObjProps(c, o) {
         <div class="in"><label>الحجم</label><input type="number" data-path="fontSize" value="${o.fontSize}" min="8" max="400"></div>
       </div>
       <div class="prop-row">
-        <div class="in"><label>الوزن</label>
+        <div class="in"><label>سمك الخط</label>
           <select data-path="fontWeight">
-            <option value="400" ${o.fontWeight == 400 ? 'selected' : ''}>عادي 400</option>
-            <option value="700" ${o.fontWeight == 700 ? 'selected' : ''}>غليظ 700</option>
-            <option value="800" ${o.fontWeight == 800 ? 'selected' : ''}>غليظ جداً 800</option>
+            ${[[300,'رفيع 300'],[400,'عادي 400'],[500,'متوسط 500'],[600,'شبه غليظ 600'],[700,'غليظ 700'],[800,'غليظ جداً 800'],[900,'أغلظ 900']].map(w=>`<option value="${w[0]}" ${o.fontWeight == w[0] ? 'selected' : ''}>${w[1]}</option>`).join('')}
           </select></div>
         <div class="in"><label>الأسلوب</label>
           <select data-path="fontStyle">
@@ -8043,9 +8081,11 @@ function renderFloat() {
       const _fillBg73 = (o.type === 'shape' && !_isLine73 && o.fill && o.fill.type === 'gradient' && o.fill.gradient && o.fill.gradient.stops && o.fill.gradient.stops.length > 1)
         ? `linear-gradient(135deg,${o.fill.gradient.stops.map(st => st.color).join(',')})`
         : (/^#[0-9a-f]{6}$/i.test(_fillCol73 || '') ? _fillCol73 : 'transparent');
+      const _weightSel81 = (o.type === 'text' && !o.locked)
+        ? `<span class="float-font-label">سمك</span><select class="float-font-select float-weight-select" data-float-weight title="سمك الخط" aria-label="سمك الخط">${[[300,'رفيع'],[400,'عادي'],[500,'متوسط'],[600,'شبه غليظ'],[700,'غليظ'],[800,'غليظ جداً'],[900,'أغلظ']].map(w=>`<option value="${w[0]}" ${Number(o.fontWeight||400)===w[0]?'selected':''} style="font-weight:${w[0]}">${w[1]} ${w[0]}</option>`).join('')}</select>` : '';
       const _fillSel73 = ((o.type === 'shape' || o.type === 'icon' || o.type === 'draw') && !o.locked)
         ? `<span class="float-font-label">لون</span><button class="fbtn float-text-color float-fill-color" data-float-fill-color title="لون التعبئة" aria-label="لون التعبئة"><span class="ftc-dot" style="background:${_fillBg73}"></span><span class="ftc-bar" style="background:${_fillBg73}"></span></button>` : '';
-      f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 + _colorSel73 : ''}
+      f.innerHTML = `${o.type === 'text' && !o.locked ? '<button class="fbtn fbtn-text-act fbtn-text-edit" data-action="edit-text" title="تعديل النص">✏️ تعديل</button><button class="fbtn fbtn-text-act fbtn-text-del" data-action="delete" title="حذف النص">🗑️ حذف</button>' + _fontSel68 + _colorSel73 + _weightSel81 : ''}
         ${_fillSel73}
         ${o.type === 'group' ? `<button class="fbtn" data-action="ungroup" title="فك التجميع">${icon('group')}</button>` : ''}
         <button class="fbtn" data-action="copy" title="نسخ">${icon('copy')}</button>
@@ -10555,6 +10595,7 @@ document.addEventListener('dblclick', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.matches && e.target.matches('[data-float-font]')) { applyFontChoice(e.target.value); return; }
+  if (e.target.matches && e.target.matches('[data-float-weight]')) { const o = state.selection.length === 1 ? objById(state.selection[0]) : null; if (o && o.type === 'text' && !o.locked) { o.fontWeight = Number(e.target.value); render(); renderRight(); pushHistory(); toast('سمك الخط ' + e.target.value + ' ✍️', 'check'); } return; }
   if (e.target.id === 'pdfTextOpt') { pdfTextEditable = e.target.checked; return; }
   if (e.target.id === 'pdfInput') {
     const f = e.target.files && e.target.files[0];
@@ -11576,7 +11617,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • موافقة المسؤولة 👑</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • قوالب جديدة ✨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -11916,7 +11957,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • موافقة المسؤولة 👑</p>
+      <p class="splash74-version">إصدار 2026-12-31 • قوالب جديدة ✨</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -11993,7 +12034,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • موافقة المسؤولة 👑</p>
+    <p class="splash74-version">إصدار 2026-12-31 • قوالب جديدة ✨</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -12670,7 +12711,7 @@ const ELEM_MAIN_CATS = [
   ['grids','▦ الشبكات'], ['tables','📊 الجداول'], ['fav','⭐ مفضلة'], ['more','🌸 المزيد'],
 ];
 function kindSection46(kinds, title) { const g = artGridHtml(kinds, elemQuery.trim()); return g ? `<div class="sec-title">${title}</div>` + g : ''; }
-const GOLD_KINDS = ['lux','gframe','gschool','gislamic','gnature','gglitter'];
+const GOLD_KINDS = ['gold85','lux','gframe','gschool','gislamic','gnature','gglitter'];
 function elementArt() { return window.INAM_ELEMENT_ART || []; }
 
 /* ---------- animation engine (rAF only when needed & visible) ---------- */
@@ -13143,7 +13184,9 @@ function addRamadanPhrase79(i) {
 }
 function bookCoverSectionsHtml79() {
  const q = elemQuery.trim(); let html = '';
- const groups = [['arabic79','✍️ لغة عربية — أغلفة كتب'],['chem79','🧪 كيمياء — أغلفة كتب'],
+ const groups = [['arab85','✍️ لغة عربية — ستيكرات'],['chem85','🧪 كيمياء — ستيكرات'],
+                 ['phys85','⚛️ فيزياء — ستيكرات'],['bio85','🧬 أحياء — ستيكرات'],['anat85','🫀 تشريح — ستيكرات'],
+                 ['arabic79','✍️ لغة عربية — أغلفة كتب'],['chem79','🧪 كيمياء — أغلفة كتب'],
                  ['phys79','⚛️ فيزياء — أغلفة كتب'],['bio79','🧬 أحياء — أغلفة كتب']];
  groups.forEach(([kind,title]) => { const g = artGridHtml([kind], q);
    if (g) html += `<div class="sec-title" style="margin-top:16px">${title}</div>` + g; });
@@ -13161,6 +13204,10 @@ function graphicsSectionHtml() {
   if (school46) html += `<div class="sec-title" style="margin-top:16px">🎒 مدرسة</div>` + school46;
   const business46 = artGridHtml(['business'], q);
   if (business46) html += `<div class="sec-title" style="margin-top:16px">💼 أعمال وتصميم</div>` + business46;
+  const acct85 = artGridHtml(['acct85'], q);
+  if (acct85) html += `<div class="sec-title" style="margin-top:16px">🧮 محاسبة — ستيكرات احترافية</div>` + acct85;
+  const mgmt85 = artGridHtml(['mgmt85'], q);
+  if (mgmt85) html += `<div class="sec-title" style="margin-top:16px">📊 إدارة — ستيكرات احترافية</div>` + mgmt85;
   const women46 = artGridHtml(['women'], q);
   if (women46) html += `<div class="sec-title" style="margin-top:16px">👑 أناقة نسائية</div>` + women46;
   const social46 = artGridHtml(['social'], q);
@@ -13192,7 +13239,7 @@ function graphicsSectionHtml() {
 }
 function goldSectionHtml() {
   const q = elemQuery.trim();
-  const groups = [['gframe','🖼️ إطارات ذهبية'],['gschool','🎓 ذهبي مدرسي'],['gislamic','🕌 ذهبي إسلامي'],['gnature','🦋 ذهبي طبيعة وفراشات'],['lux','👑 زخارف ذهبية ملكية'],['gglitter','✨ رذاذ ذهبي']];
+  const groups = [['gold85','✨ ذهبي جديد — تعليم وتفوق'],['gframe','🖼️ إطارات ذهبية'],['gschool','🎓 ذهبي مدرسي'],['gislamic','🕌 ذهبي إسلامي'],['gnature','🦋 ذهبي طبيعة وفراشات'],['lux','👑 زخارف ذهبية ملكية'],['gglitter','✨ رذاذ ذهبي']];
   let html = `<div class="sec-title">✨ الذهبيات <span class="hint">كل العناصر الذهبية بمكان واحد</span></div>`;
   groups.forEach(([kind, title]) => {
     const g = artGridHtml([kind], q);
@@ -13224,8 +13271,8 @@ function elementsPanelHtml(existingBody, shapes) {
     case 'tables': return head + tablesSectionHtml();
     case 'ramadan': return head + kindSection46(['ramadan79'], '🌙 رمضان جديد — عناصر جرافيك') + ramadanPhrasesHtml79() + kindSection46(['rameid','ramadan','eid','gislamic'], '🌙 رمضان وعيد');
     case 'books': return head + bookCoverSectionsHtml79();
-    case 'school': return head + kindSection46(['school','gschool','ideas'], '🎒 مدرسة');
-    case 'business': return head + kindSection46(['business'], '💼 أعمال وتصميم');
+    case 'school': return head + kindSection46(['phys85'], '⚛️ فيزياء — ستيكرات') + kindSection46(['chem85'], '🧪 كيمياء — ستيكرات') + kindSection46(['bio85'], '🧬 أحياء — ستيكرات') + kindSection46(['anat85'], '🫀 تشريح — ستيكرات') + kindSection46(['arab85'], '✍️ لغة عربية — ستيكرات') + kindSection46(['school','gschool','ideas'], '🎒 مدرسة');
+    case 'business': return head + kindSection46(['acct85'], '🧮 محاسبة — ستيكرات احترافية') + kindSection46(['mgmt85'], '📊 إدارة — ستيكرات احترافية') + kindSection46(['business'], '💼 أعمال وتصميم');
     case 'women': return head + kindSection46(['women'], '👑 أناقة نسائية');
     case 'social': return head + kindSection46(['social'], '📱 مواقع التواصل') + plannerBlocksHtml(q);
     case 'planners': return head + kindSection46(['planner','supplies','writebox'], '🌸 مخططات') + plannerBlocksHtml(q);
