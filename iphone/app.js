@@ -11955,7 +11955,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • حذف المسؤولة 👑</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • ألوان HD 🎨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12295,7 +12295,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • حذف المسؤولة 👑</p>
+      <p class="splash74-version">إصدار 2026-12-31 • ألوان HD 🎨</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12372,7 +12372,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • حذف المسؤولة 👑</p>
+    <p class="splash74-version">إصدار 2026-12-31 • ألوان HD 🎨</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -15676,26 +15676,46 @@ function hdUnsharp(f, w, h, amount, threshold) {
   }
   return out;
 }
-function hdFinish(f) { /* mild saturation + S-curve, alpha-aware */
-  for (let i = 0; i < f.length; i += 4) {
-    const a = f[i + 3] / 255; if (a < .01) continue;
-    let r = f[i] / a, g = f[i + 1] / a, b = f[i + 2] / a;
-    const lum = .299 * r + .587 * g + .114 * b, sat = 1.07;
-    r = lum + (r - lum) * sat; g = lum + (g - lum) * sat; b = lum + (b - lum) * sat;
-    const curve = v => { v = Math.max(0, Math.min(255, v)) / 255; return (v + .12 * Math.sin((v - .5) * Math.PI)) * 255; };
-    f[i] = curve(r) * a; f[i + 1] = curve(g) * a; f[i + 2] = curve(b) * a;
-  }
+function hdFinish(f) { /* round91: NO S-curve/saturation — it washed pastel colours out (bunny cover). Colour is preserved by hdPreserveColor91 instead. */
   return f;
+}
+function hdPreserveColor91(ref, enh) {
+  /* Round91: take ONLY luminance detail from the enhanced image and add it
+     (same delta to R,G,B) onto the plain Lanczos-upscaled original.
+     RGB differences = saturation/hue of the original are preserved exactly,
+     and the delta fades out near white/black so highlights never blow out. */
+  const out = new Float32Array(enh.length);
+  for (let i = 0; i < enh.length; i += 4) {
+    const aE = Math.max(0, Math.min(255, enh[i + 3]));
+    out[i + 3] = aE;
+    if (aE < 1) continue;
+    const aR = ref[i + 3];
+    if (aR < 2) { out[i] = enh[i]; out[i + 1] = enh[i + 1]; out[i + 2] = enh[i + 2]; continue; }
+    const sr = 255 / aR, se = 255 / aE;
+    const rr = Math.max(0, Math.min(255, ref[i] * sr));
+    const rg = Math.max(0, Math.min(255, ref[i + 1] * sr));
+    const rb = Math.max(0, Math.min(255, ref[i + 2] * sr));
+    const er = enh[i] * se, eg = enh[i + 1] * se, eb = enh[i + 2] * se;
+    const lumR = .299 * rr + .587 * rg + .114 * rb;
+    const lumE = .299 * er + .587 * eg + .114 * eb;
+    let delta = Math.max(-26, Math.min(26, lumE - lumR));
+    if (delta > 0) delta *= Math.max(0, Math.min(1, (255 - Math.max(rr, rg, rb)) / 64));
+    else delta *= Math.max(0, Math.min(1, Math.min(rr, rg, rb) / 64));
+    const a = aE / 255;
+    out[i] = (rr + delta) * a; out[i + 1] = (rg + delta) * a; out[i + 2] = (rb + delta) * a;
+  }
+  return out;
 }
 function hdEnhancePixels(data, w, h, factor) {
   const nw = Math.min(2048, Math.round(w * factor)), nh = Math.min(2048, Math.round(h * factor));
-  let f = hdToPremult(data);
-  f = hdBilateral(f, w, h, 1);
+  const orig = hdToPremult(data);
+  const ref = hdLanczosResize(orig, w, h, nw, nh); /* colour reference: original colours, just resized */
+  let f = hdBilateral(orig, w, h, .55); /* round91: gentler — strong bilateral faded pastel patterns */
   f = hdLanczosResize(f, w, h, nw, nh);
-  const iters = nw * nh > 900000 ? 3 : 5;
+  const iters = nw * nh > 900000 ? 2 : 3; /* round91: fewer RL iterations, less overshoot */
   f = hdDeblurRL(f, nw, nh, iters);
-  f = hdUnsharp(f, nw, nh, .85, 2.5);
-  f = hdFinish(f);
+  f = hdUnsharp(f, nw, nh, .5, 3.5); /* round91: softer unsharp, no highlight clipping */
+  f = hdPreserveColor91(ref, f);
   return { data: hdFromPremult(f), w: nw, h: nh };
 }
 function hdSharpenCanvas(c, amt) { /* compat wrapper, now alpha-aware unsharp */
@@ -15733,7 +15753,7 @@ function upscaleImageHD(o, factor) {
         if (o.galId) delete o.galId;
         ensureImage(o.src).then(() => render());
         render(); renderRight(); pushHistory();
-        toast('🔍 تحسّنت الدقة فعلياً: ' + before + ' ← ' + c.width + '×' + c.height + ' (حدة وضبابية أقل، نفس الحجم والمكان)', 'check', 7000);
+        toast('🔍 تحسّنت الدقة فعلياً: ' + before + ' ← ' + c.width + '×' + c.height + ' (حدة وضبابية أقل والألوان محفوظة، نفس الحجم والمكان)', 'check', 7000);
         resolve(true);
       } catch (e) { toast('تعذّر رفع دقة هذه الصورة', 'x'); resolve(false); }
     }, 60);
@@ -15797,7 +15817,7 @@ function pickConvertMulti() {
 
 window.__inamConvert = { convOcrLines, convSampleColors, convDetectGraphics, buildConvertedData, openConvertTemplate,
   setConv: v => { _conv = v; }, getConv: () => _conv, copyFormat, applyFormat, getFmt: () => _fmtClip,
-  upscaleImageHD, hdUpscaleCanvas, hdSharpenCanvas, hdEnhancePixels, hdLanczosResize, hdDeblurRL, buildMultiPageTemplate, convertImageToPage, flipPage, designerTplCount, pdfTextObjects, designerGalleryHtml, shareTemplate, submitCommunityTemplate, fetchCommunityTemplates, openModerationPanel, communityTemplatesHtml, COMMUNITY_API, GEN_MODELS, genFlux, openDesignerAccount, ensureDesignerAccount, designerEmail, validEmail, myPublishedCount, confettiCelebrate, designerName, setDesignerName };
+  upscaleImageHD, hdUpscaleCanvas, hdSharpenCanvas, hdEnhancePixels, hdPreserveColor91, hdLanczosResize, hdDeblurRL, buildMultiPageTemplate, convertImageToPage, flipPage, designerTplCount, pdfTextObjects, designerGalleryHtml, shareTemplate, submitCommunityTemplate, fetchCommunityTemplates, openModerationPanel, communityTemplatesHtml, COMMUNITY_API, GEN_MODELS, genFlux, openDesignerAccount, ensureDesignerAccount, designerEmail, validEmail, myPublishedCount, confettiCelebrate, designerName, setDesignerName };
 
 window.__inam47={get TEMPLATES(){return TEMPLATES},get FRAME_DEFS(){return FRAME_DEFS},get TEMPLATE_CATEGORIES(){return TEMPLATE_CATEGORIES},framesSectionHtml,gridsSectionHtml,tablesSectionHtml,myTemplatesHtml,drawFrameThumb,state};
 window.__inam49={openSettingsModal,applyAISettings,getGhToken,getAdminSecret,aiWritePrompt,aiWriteCopy,GEN_MODELS};
