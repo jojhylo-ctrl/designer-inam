@@ -5836,6 +5836,74 @@ TEMPLATES.push(
 );
 
 
+
+/* ===== Round 94: الإطارات كقوالب فخمة كاملة الصفحة =====
+   الإطار وحده كعنصر صغير يبين ضعيف من يكبر؛ هنا كل إطار ذهبي/ورد
+   صار قالباً كاملاً: إطار كبير بوسط الصفحة + عنوان ونص واسم قابل
+   للتعديل، فيطلع بالتصدير والطباعة بأحلى دقة ممكنة من مصدره. */
+(function () {
+  const CAT94 = '🖼️ إطارات فخمة';
+  const palettes94 = [
+    { bg: _bgG('#1b0738', '#4a0e2e', 160), ink: '#ffffff', sub: '#e9d5ff', accent: '#f5d76e' },
+    { bg: _bgG('#fffaf2', '#f7ead2', 150), ink: '#3d2c07', sub: '#8a6d1f', accent: '#b8860b' },
+    { bg: _bgG('#fff5f7', '#ffe3ec', 150), ink: '#831843', sub: '#be185d', accent: '#d4af37' },
+    { bg: _bgG('#06231c', '#0f4a3a', 160), ink: '#ffffff', sub: '#c8f7e3', accent: '#f5d76e' },
+    { bg: _bgG('#0b2a4a', '#0e5a7a', 155), ink: '#ffffff', sub: '#dbeafe', accent: '#f5d76e' },
+    { bg: _bgS('#ffffff'), ink: '#2b1055', sub: '#7c3aed', accent: '#b8860b' },
+  ];
+  const art94 = window.INAM_ELEMENT_ART || [];
+  const frames94 = art94.filter(a => a.kind === 'gframe' || a.kind === 'roseframe');
+  frames94.forEach((f, i) => {
+    const p = palettes94[i % palettes94.length];
+    const wide = (f.w / f.h) > 1.08;
+    const W = wide ? 1754 : 1080, H = wide ? 1240 : 1350;
+    const fw = Math.round(W * (wide ? .8 : .9));
+    const fh = Math.round(fw * f.h / f.w);
+    const fx = Math.round((W - fw) / 2), fy = Math.round(Math.max(H * .04, (H - fh) / 2 - H * .03));
+    const titleY = Math.round(H * (wide ? .36 : .34));
+    TEMPLATES.push(TC('frame94-' + f.id, f.name + ' — قالب إطار 🖼️', CAT94, W, H, p.bg, [
+      _sh('ellipse', W * .7, -H * .16, W * .6, W * .6, _gr(p.accent, '#e53170'), { op: .14 }),
+      _art(f.id, fx, fy, fw),
+      _tx('اكتب عنوانك هنا', W * .16, titleY, W * .68, Math.round(Math.min(W, H) * .085), p.ink,
+        { font: 'AL-Gemah-Alhoda', w: 700, lh: 1.3, shadow: { enabled: true, color: 'rgba(0,0,0,.25)', x: 0, y: 3, blur: 14, opacity: .4 } }),
+      _sh('diamond', W / 2 - 13, titleY + Math.min(W, H) * .13, 26, 26, _gr('#f5d76e', '#d4af37')),
+      _tx('اكتب نصك الجميل هنا\nبخطوط التطبيق الفخمة', W * .2, titleY + Math.min(W, H) * .17, W * .6,
+        Math.round(Math.min(W, H) * .04), p.sub, { font: 'Amiri', w: 600, lh: 1.7 }),
+      _tx('الاسم: ............................', W * .25, H * .8, W * .5, Math.round(Math.min(W, H) * .038), p.accent,
+        { font: 'Cairo', w: 800 }),
+      _tx('Designer Inam 🦋', W * .35, H * .93, W * .3, Math.round(Math.min(W, H) * .03), p.sub, { font: 'Amiri', w: 600 }),
+    ]));
+  });
+  /* قوالب إطارات مركّبة جاهزة للمناسبات */
+  TEMPLATES.push(
+    TC('frame94-cert', 'شهادة تقدير بإطار ذهبي فخم 🏆', CAT94, 1754, 1240, _bgS('#fffdf5'), [
+      _art('gframe-3', 180, 60, 1394), _art('lux-2', 757, 110, 240),
+      _H('شهادة تقدير', 577, 380, 600, 110, '#3d2c07'),
+      _B('تتقدم الإدارة بخالص الشكر والتقدير إلى', 377, 540, 1000, 46, '#8a6d1f'),
+      _tx('الاسم الكريم', 577, 630, 600, 88, '#0f0e17', { font: 'DG Jory', w: 700 }),
+      _B('تقديراً لجهودها المتميزة وإبداعها الراقي', 477, 780, 800, 46, '#6b5a2a'),
+      _B('التوقيع: ....................', 1150, 930, 380, 40, '#3d2c07'),
+      _B('التاريخ: ....................', 230, 930, 380, 40, '#3d2c07')]),
+    TC('frame94-wedding', 'دعوة زفاف بإطار ورد فخم 💍', CAT94, 1080, 1350, _bgG('#fffaf2', '#ffe3ec', 150), [
+      _art('roseframe-4', 70, 60, 940), _art('bfly-6', 840, 1060, 190),
+      _B('بكل الحب والفرح ندعوكم لحضور حفل زفاف', 300, 470, 480, 40, '#9d6b4f'),
+      _tx('العروس  ♥  العريس', 220, 570, 640, 76, '#831843', { font: 'DG Jory', w: 700 }),
+      _B('يوم ....................  الساعة ....................\nقاعة ....................', 260, 730, 560, 44, '#6b4a2f'),
+      ..._pillTx(340, 980, 400, '💌 تأكيد الحضور', _gr('#d4af37', '#e53170'), '#ffffff', 40)]),
+    TC('frame94-ramadan', 'تهنئة رمضان بإطار ذهبي 🌙', CAT94, 1080, 1350, _bgG('#06231c', '#0f4a3a', 160), [
+      _art('gframe-6', 90, 50, 900), _art('ram79-2', 410, 120, 260),
+      _H('رمضان كريم', 340, 600, 400, 84, '#f5d76e'),
+      _B('تقبل الله طاعتكم وصيامكم\nوجعل أيامكم نوراً وبركة', 350, 760, 380, 42, '#e6fff5'),
+      _B('من: ............................', 340, 1020, 400, 46, '#7ee8c7')]),
+    TC('frame94-notebook', 'غلاف كراسة بإطار ورد 🌸', CAT94, 1240, 1754, _bgG('#fff5f7', '#ffe3ec', 150), [
+      _art('roseframe-1', 110, 90, 1020), _art('bfly-7', 950, 1420, 220),
+      _H('كرّاستي الجميلة', 270, 1120, 700, 104, '#831843'),
+      _B('المادة: ............................', 370, 1280, 500, 50, '#be185d'),
+      ..._nameBox(320, 1400, 600, ['الاسم: ............................', 'الصف: ............................'], '#831843')]),
+  );
+})();
+
+
 const DESIGNER_CAT = '👑 قوالب المصممة';
 const TEMPLATE_CATEGORIES = ['الكل', DESIGNER_CAT, ...new Set(TEMPLATES.map(t => t.cat || 'عام'))];
 function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0) + ((typeof communityTpls !== 'undefined' && communityTpls) ? communityTpls.length : 0); } catch { return 0; } }
@@ -7443,6 +7511,7 @@ function wireGenModelToggle(attr) {
 function renderGenBody() {
   const g = PRO.genState;
   return `
+    ${typeof designerBotHtml94 === 'function' ? designerBotHtml94('editor') : ''}
     ${typeof chatSectionHtml === 'function' ? chatSectionHtml('editor') : ''}
     <div class="service-card gen-card">
       <h4>${icon('sparkle')} Inam ✨ أنشئ بوصفك</h4>
@@ -8906,6 +8975,7 @@ const ACTIONS = {
   'paste-format': () => { const o = selObjects()[0]; if (o) applyFormat(o); },
   'replace-image': () => { const o = selObjects().find(x => x.type === 'image'); if (o) replacePhoto(o); },
   'enhance-image': () => { const o = selObjects().find(x => x.type === 'image'); if (o) enhanceImage(o); },
+  'designer-bot94': () => { if (isHomeOpen61()) freshFromHome61('مصمم ذكي 🤖'); openEditor('generate'); setTimeout(() => { const el = document.querySelector('[data-bot94-brief]'); if (el) el.focus(); }, 350); },
   'upscale-hd': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 2); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'upscale-hd4': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 4); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'aspect-lock': () => { const o = selObjects()[0]; if (o) { o.lockAspect = !o.lockAspect; renderRight(); pushHistory(); toast(o.lockAspect ? '🔒 قُفلت نسبة الأبعاد' : '🔓 فُتح قفل نسبة الأبعاد', 'check'); } },
@@ -11837,6 +11907,7 @@ function renderTemplatesPage() {
 /* ---------- Round60: محادثة Inam المجانية (Cloudflare Workers AI) ---------- */
 const CHAT_API = 'https://inam-community.designerinam.workers.dev/chat';
 const CHAT_QUICK = [
+  ['🤖 صمّم لي', 'صمّم لي دعوة زفاف وردية فخمة'],
   ['💡 فكرة تصميم', 'اعطيني فكرة تصميم احترافية لمنشور إنستغرام، باختصار وبنقاط واضحة'],
   ['✍️ نص إعلان', 'اكتبي نص إعلان قصير وجذاب لخدمة تصميم، مع عنوان قوي'],
   ['🎨 ألوان', 'اقترحي لوحة ألوان فخمة لتصميم بنفسجي وذهبي، مع أكواد الألوان'],
@@ -11849,6 +11920,7 @@ function chatBubblesHtml() {
     ? `<div class="chat-bubble chat-user">${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>`
     : `<div class="chat-bubble chat-ai">${escapeHtml(m.content).replace(/\n/g, '<br>')}
         <div class="chat-actions">
+          <button type="button" data-chat-design94="${i}">🤖 صمّم من هذا</button>
           <button type="button" data-chat-gen="${i}">✨ ولّد صورة من هذا</button>
           <button type="button" data-chat-copy="${i}">📋 انسخ</button>
           <button type="button" data-chat-text="${i}">🅰️ ضيف كنص بالتصميم</button>
@@ -11874,6 +11946,13 @@ function refreshChat60() {
 async function sendChat60(text) {
   const content = String(text || '').trim();
   if (!content || _chat60.busy) return;
+  /* Round94: طلب تصميم/ترتيب بالمحادثة يروح للمصمم الذكي مباشرة */
+  if (/^(صمّم|صمم|صمّمي|صممي|رتّب|رتب|رتّبي|رتبي)\b/.test(content) && typeof botRun94 === 'function') {
+    _chat60.msgs.push({ role: 'user', content });
+    if (/^(رتّب|رتب)/.test(content) && !isHomeOpen61()) { botArrange94(); _chat60.msgs.push({ role: 'assistant', content: '🤖 رتّبت تصميمج الحالي باحتراف — شوفيه بالمحرر، وتراجع ↩ يرجع القديم إذا ما عجبج.' }); }
+    else { const d = botRun94(content); _chat60.msgs.push({ role: 'assistant', content: d ? ('🤖 صممت لج: ' + d.summary + ' — كل طبقة قابلة للتعديل بالمحرر 🦋') : 'اكتبي وصف أوضح وأصمم لج فوراً 🤖' }); }
+    refreshChat60(); return;
+  }
   _chat60.msgs.push({ role: 'user', content });
   _chat60.busy = true; refreshChat60();
   try {
@@ -11920,6 +11999,332 @@ document.addEventListener('keydown', e => {
   }
 });
 
+
+/* ===== Round 94: 🤖 مصمم Inam الذكي — بوت اختصاص تصميمات محترف =====
+   يفهم الوصف (مناسبة/أسلوب/نص)، يختار لوحة ألوان وخطوطاً متناسقة من
+   خطوط التطبيق، ويرتّب عناصر حقيقية من مكتبة التطبيق (653 عنصراً)
+   بتخطيط احترافي: هوامش، تسلسل بصري، توازن زوايا، تباين مقروء.
+   النتيجة طبقات قابلة للتعديل بالكامل — مو صورة مسطّحة.
+   ويرتّب أيضاً التصميم الحالي: يصنّف العناوين/النصوص/الصور ويعيد
+   توزيعها وتلوينها وتخطيطها باحتراف مع الحفاظ على المحتوى. */
+const BOT94_STYLES = {
+  gold:   { label: '👑 فخم ذهبي',    bg: ['#1b0738', '#4a0e2e'], dark: true,  ink: '#ffffff', sub: '#e9d5ff', accent: '#d4af37', accent2: '#f5d76e', card: 'rgba(255,255,255,.94)', cardInk: '#2b1055' },
+  rose:   { label: '🌸 وردي ناعم',   bg: ['#fff5f7', '#ffe3ec'], dark: false, ink: '#831843', sub: '#be185d', accent: '#d4af37', accent2: '#e53170', card: 'rgba(255,255,255,.95)', cardInk: '#831843' },
+  royal:  { label: '🌙 داكن ملكي',   bg: ['#0f0e17', '#2b1055'], dark: true,  ink: '#ffffff', sub: '#cbb8ff', accent: '#d4af37', accent2: '#9d5cff', card: 'rgba(255,255,255,.94)', cardInk: '#1b0738' },
+  emerald:{ label: '🌿 أخضر زمردي',  bg: ['#06231c', '#0f4a3a'], dark: true,  ink: '#ffffff', sub: '#c8f7e3', accent: '#d4af37', accent2: '#7ee8c7', card: 'rgba(255,255,255,.95)', cardInk: '#06231c' },
+  cream:  { label: '📜 كريمي كلاسيك',bg: ['#fffaf2', '#f7ead2'], dark: false, ink: '#3d2c07', sub: '#8a6d1f', accent: '#b8860b', accent2: '#d4af37', card: 'rgba(255,255,255,.96)', cardInk: '#3d2c07' },
+  bold:   { label: '⚡ عصري جريء',   bg: ['#7c3aed', '#e53170'], dark: true,  ink: '#ffffff', sub: '#ffe3ec', accent: '#ffd43b', accent2: '#ff8906', card: 'rgba(255,255,255,.96)', cardInk: '#2b1055' },
+  navy:   { label: '💙 كحلي احترافي',bg: ['#0b2a4a', '#0e5a7a'], dark: true,  ink: '#ffffff', sub: '#dbeafe', accent: '#f5d76e', accent2: '#7dd3fc', card: 'rgba(255,255,255,.96)', cardInk: '#0b2a4a' },
+};
+/* مناسبات: كلمات مفتاحية، عنوان/نص افتراضي، خطوط، عناصر من المكتبة، أسلوب مفضل */
+const BOT94_OCCASIONS = [
+  { id: 'wedding', label: 'دعوة زفاف', re: /زفاف|عرس|خطوبة|ملكة|عروس/, style: 'rose', headFont: 'DG Jory', bodyFont: 'Amiri',
+    title: 'العروس  ♥  العريس', sub: 'بكل الحب والفرح ندعوكم لحضور حفل زفافنا', details: 'يوم ............................  الساعة ............................\nقاعة ............................', pill: '💌 تأكيد الحضور',
+    kinds: ['roseframe', 'roses', 'bfly', 'gframe'], frame: 'roseframe' },
+  { id: 'grad', label: 'دعوة تخرج', re: /تخرج|خريج|نجاح|تفوق/, style: 'royal', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'مبروك التخرج 🎓', sub: 'يسعدنا دعوتكم لمشاركتنا فرحة التخرج والنجاح', details: 'الاسم: ............................\nيوم ............................  قاعة ............................', pill: '🎓 دفعة 2026',
+    kinds: ['gschool', 'gold85', 'gglitter', 'gframe'], frame: 'gframe' },
+  { id: 'ramadan', label: 'تهنئة رمضان', re: /رمضان|صيام|إفطار|سحور|هلال/, style: 'emerald', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri Quran',
+    title: 'رمضان كريم 🌙', sub: 'تقبل الله طاعتكم وصيامكم\nوجعل أيامكم نوراً وبركة', details: 'من: ............................\nإلى أغلى الناس', pill: '🌙 كل عام وأنتم بخير',
+    kinds: ['ramadan79', 'gislamic', 'rameid', 'gframe'], frame: 'gframe' },
+  { id: 'eid', label: 'تهنئة عيد', re: /عيد|أضحى|فطر/, style: 'gold', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'عيدكم مبارك ✨', sub: 'كل عام وأنتم بخير وصحة وسعادة', details: 'من: ............................', pill: '🎉 عيد سعيد',
+    kinds: ['eid', 'rameid', 'gislamic', 'gold85'], frame: 'gframe' },
+  { id: 'birthday', label: 'عيد ميلاد', re: /ميلاد|birthday/, style: 'bold', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Cairo',
+    title: 'عيد ميلاد سعيد 🎂', sub: 'ندعوكم للاحتفال معنا بيوم مميز لا يُنسى', details: 'يوم ............................  الساعة ............................\nالمكان: ............................', pill: '🎈 بانتظاركم',
+    kinds: ['anim', 'gglitter', '3d', 'bfly'], frame: null },
+  { id: 'cert', label: 'شهادة تقدير', re: /شهادة|تقدير|شكر|تكريم/, style: 'cream', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'شهادة تقدير', sub: 'تتقدم الإدارة بخالص الشكر والتقدير إلى', details: 'الاسم الكريم\nتقديراً لجهودها المتميزة وإبداعها الراقي', pill: '🏆 مع أطيب التمنيات',
+    kinds: ['gframe', 'lux', 'gold85', 'gschool'], frame: 'gframe' },
+  { id: 'book', label: 'غلاف كتاب/كراسة', re: /غلاف|كتاب|كراسة|دفتر|ملزمة|مذكرة/, style: 'gold', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'عنوان الكتاب', sub: 'وصف قصير يلخص محتوى الكتاب وأهدافه', details: 'الاسم: ............................\nالصف: ............................', pill: '📚 Designer Inam',
+    kinds: ['gframe', 'gnature', 'lux', 'bfly'], frame: 'gframe' },
+  { id: 'subject', label: 'غلاف مادة دراسية', re: /كيمياء|فيزياء|أحياء|تشريح|عربي|رياضيات|إنجليزي|محاسبة|إدارة/, style: 'navy', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Cairo',
+    title: 'ملزمة المادة', sub: 'شرح مبسط وأسئلة وزارية محلولة', details: 'الأستاذ/ة: ............................\nالصف: ............................', pill: '📚 طبعة جديدة',
+    kinds: ['chem85', 'phys85', 'bio85', 'arab85', 'acct85', 'mgmt85', 'gschool'], frame: 'gframe' },
+  { id: 'sale', label: 'إعلان/تخفيضات', re: /تخفيض|عرض|خصم|إعلان|منتج|متجر|بيع|تسوق/, style: 'bold', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Cairo',
+    title: 'تخفيضات كبرى', sub: 'خصم حتى 50% على جميع التصاميم والكراسات', details: 'توصيل سريع • دفع عند الاستلام\nراسلنا خاص للطلب 💌', pill: '🛍️ اطلب الآن',
+    kinds: ['gglitter', '3d', 'social', 'business'], frame: null },
+  { id: 'food', label: 'مطعم/قهوة', re: /مطعم|قهوة|كافيه|أكل|حلويات|مشروب/, style: 'cream', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'نكهات لا تُنسى', sub: 'أشهى الأطباق والمشروبات بأجواء راقية', details: 'العنوان: ............................\nللحجز: ............................', pill: '☕ زورونا اليوم',
+    kinds: ['roses', 'lux', 'women', 'gframe'], frame: 'roseframe' },
+  { id: 'school', label: 'تصميم مدرسي', re: /مدرسة|طالب|معلم|درس|تعليم|أطفال/, style: 'navy', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Cairo',
+    title: 'نتعلم ونبدع', sub: 'أنشطة تعليمية ممتعة لكل الطلاب', details: 'المدرسة: ............................\nالصف: ............................', pill: '🎒 عام دراسي سعيد',
+    kinds: ['school', 'gschool', 'supplies', 'eng3d'], frame: null },
+  { id: 'quote', label: 'اقتباس ملهم', re: /اقتباس|عبارة|حكمة|تحفيز|إلهام/, style: 'royal', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'الإبداع يبدأ\nبخطوة صغيرة', sub: 'كل يوم فرصة جديدة للنمو والجمال', details: '@2ask4  •  Designer Inam', pill: '🦋 احفظ وشارك',
+    kinds: ['bfly', 'gnature', 'gglitter', 'roses'], frame: null },
+  { id: 'cv', label: 'سيرة ذاتية', re: /سيرة ذاتية|وظيفة|cv/i, style: 'navy', headFont: 'Cairo', bodyFont: 'Cairo',
+    title: 'الاسم الكامل', sub: 'مصممة جرافيك احترافية', details: 'الخبرة: ............................\nالمهارات: تصميم • هوية بصرية • سوشيال ميديا\nللتواصل: ............................', pill: '📄 جاهزة للعمل',
+    kinds: ['business', 'acct85', 'mgmt85', 'social'], frame: null },
+  { id: 'baby', label: 'مولود جديد', re: /مولود|بيبي|ولادة/, style: 'rose', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'أهلاً بالمولود 👶', sub: 'رزقنا الله بمولود جميل، الحمد لله على تمام النعمة', details: 'الاسم: ............................\nالتاريخ: ............................', pill: '🍼 باركوا لنا',
+    kinds: ['hijabi', 'roses', 'bfly', 'anim'], frame: 'roseframe' },
+  { id: 'general', label: 'تصميم احترافي', re: /./, style: 'gold', headFont: 'AL-Gemah-Alhoda', bodyFont: 'Amiri',
+    title: 'تصميم يليق بذوقك', sub: 'تفاصيل مدروسة بعناية وألوان متناغمة', details: 'Designer Inam  •  @2ask4', pill: '✨ اطلب تصميمك',
+    kinds: ['gnature', 'lux', 'bfly', 'gglitter'], frame: 'gframe' },
+];
+let _bot94 = { brief: '', style: 'auto', size: 'post', seed: 1, last: null, busy: false };
+function _botRng94(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function _botPick94(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+function _botArtPool94(kinds) {
+  const all = window.INAM_ELEMENT_ART || [];
+  const pool = all.filter(a => kinds.includes(a.kind));
+  return pool.length ? pool : all.filter(a => ['gnature', 'lux', 'bfly'].includes(a.kind));
+}
+function _botParse94(brief) {
+  const t = String(brief || '').trim();
+  const occ = (/ميلاد|birthday/i.test(t) ? BOT94_OCCASIONS.find(o => o.id === 'birthday') : /كيمياء|فيزياء|أحياء|تشريح|محاسبة|إدارة/.test(t) ? BOT94_OCCASIONS.find(o => o.id === 'subject') : BOT94_OCCASIONS.find(o => o.re.test(t))) || BOT94_OCCASIONS[BOT94_OCCASIONS.length - 1];
+  let style = occ.style;
+  if (/ذهبي|فخم|ملكي/.test(t)) style = /وردي|ناعم/.test(t) ? 'rose' : 'gold';
+  else if (/وردي|ناعم|بناتي/.test(t)) style = 'rose';
+  else if (/أخضر|زمردي/.test(t)) style = 'emerald';
+  else if (/كريمي|كلاسيك|بيج/.test(t)) style = 'cream';
+  else if (/كحلي|أزرق/.test(t)) style = 'navy';
+  else if (/عصري|جريء|ملون/.test(t)) style = 'bold';
+  else if (/داكن|أسود|بنفسجي/.test(t)) style = 'royal';
+  /* نص صريح بين علامات أو بعد عنوان/اسم/مكتوب */
+  let title = '';
+  const q = t.match(/[«"“]([^»"”]{2,80})[»"”]/) || t.match(/(?:العنوان|عنوانه|مكتوب عليه|باسم|اسمها|اسمه)\s*[:：]?\s*([^\n،.]{2,60})/);
+  if (q) title = q[1].trim();
+  let size = null;
+  if (/ستوري|story/i.test(t)) size = 'story';
+  else if (/مربع|انستغرام|إنستغرام|منشور/.test(t)) size = 'post';
+  else if (/a4|كراسة|ملزمة/i.test(t)) size = 'a4';
+  else if (/غلاف كتاب/.test(t)) size = 'book';
+  else if (/عرضي|عرض تقديمي|يوتيوب/.test(t)) size = 'wide';
+  return { occ, style, title, size };
+}
+/* بناء تصميم كامل بطبقات: يرجع {w,h,bg,objs,summary} */
+function botDesign94(brief, opts) {
+  opts = opts || {};
+  const seed = opts.seed || _bot94.seed || 1;
+  const rng = _botRng94(seed * 97 + String(brief || '').length * 13 + 7);
+  const parsed = _botParse94(brief);
+  const occ = parsed.occ;
+  const styleKey = (opts.style && opts.style !== 'auto') ? opts.style : parsed.style;
+  const st = BOT94_STYLES[styleKey] || BOT94_STYLES.gold;
+  const sizes = { post: [1080, 1350], square: [1080, 1080], story: [1080, 1920], a4: [1240, 1754], book: [1200, 1800], wide: [1920, 1080] };
+  const sizeKey = opts.size || parsed.size || (occ.id === 'cert' ? 'wide' : occ.id === 'book' || occ.id === 'subject' || occ.id === 'cv' ? 'a4' : 'post');
+  const [W, H] = sizes[sizeKey] || sizes.post;
+  const landscape = W > H;
+  const title = parsed.title || occ.title;
+  const layouts = landscape ? ['frame', 'split', 'banner'] : ['arch', 'frame', 'hero', 'split', 'banner', 'card', 'minimal'];
+  const layout = layouts[(seed - 1) % layouts.length];
+  let pool = _botArtPool94(occ.kinds).filter(a => a.kind !== 'gframe' && a.kind !== 'roseframe');
+  if (occ.id === 'subject') { const sk = /كيمياء/.test(brief) ? 'chem85' : /فيزياء/.test(brief) ? 'phys85' : /أحياء/.test(brief) ? 'bio85' : /تشريح/.test(brief) ? 'anat85' : /محاسبة/.test(brief) ? 'acct85' : /إدارة/.test(brief) ? 'mgmt85' : /عربي/.test(brief) ? 'arab85' : null;
+    if (sk) { const sp = (window.INAM_ELEMENT_ART || []).filter(a => a.kind === sk); if (sp.length) pool = sp.concat(pool.filter(a => a.kind === 'gschool')); } }
+  const frames = (window.INAM_ELEMENT_ART || []).filter(a => a.kind === occ.frame);
+  const objs = [];
+  const M = Math.round(Math.min(W, H) * .07); /* هامش احترافي */
+  const cx = W / 2;
+  /* توهج خلفي ناعم */
+  objs.push(_sh('ellipse', W * .68, -H * .14, W * .62, W * .62, _gr(st.accent2, st.accent), { op: st.dark ? .18 : .12 }));
+  objs.push(_sh('ellipse', -W * .24, H * .8, W * .55, W * .55, _gr(st.accent, st.accent2), { op: st.dark ? .14 : .1 }));
+  const addArt = (a, x, y, w, o) => { if (a) objs.push(_art(a.id, Math.round(x), Math.round(y), Math.round(w), o || {})); };
+  const pickArt = kind => { const p = kind ? pool.filter(a => a.kind === kind) : pool; return p.length ? _botPick94(rng, p) : null; };
+  /* إطار/قوس حسب التخطيط */
+  if (layout === 'frame' && frames.length) {
+    const f = _botPick94(rng, frames);
+    const fw = W * .92, fh = fw * (f.h || 1) / (f.w || 1);
+    addArt(f, cx - fw / 2, Math.max(M * .4, (H - fh) / 2), fw);
+  } else if (layout === 'arch' || layout === 'hero') {
+    objs.push(_sh('rrect', W * .13, H * .07, W * .74, H * .86, 'none', { rad: Math.round(W * .37), stroke: { enabled: true, color: st.accent, width: Math.max(4, W * .006) } }));
+    objs.push(_sh('rrect', W * .16, H * .09, W * .68, H * .82, 'none', { rad: Math.round(W * .34), stroke: { enabled: true, color: st.dark ? 'rgba(212,175,55,.5)' : 'rgba(184,134,11,.5)', width: 2 } }));
+  } else {
+    objs.push(..._fr(W, H, Math.round(M * .62), st.accent));
+  }
+  if (layout === 'banner') objs.unshift(_sh('rrect', 0, 0, W, H * .32, _gr(st.dark ? st.bg[0] : st.ink, st.accent2, 135), { op: .96 }));
+  if (layout === 'split' && !landscape) objs.push(_sh('rrect', 0, H * .62, W, H * .38, st.dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.55)', {}));
+  if (layout === 'split' && landscape) objs.push(_sh('rrect', W * .62, 0, W * .38, H, st.dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.55)', {}));
+  /* عناصر متوازنة بالزوايا (مرآة) */
+  const decorSize = Math.min(W, H) * (layout === 'minimal' ? .2 : .21);
+  const d1 = pickArt(), d2 = pickArt();
+  if (layout !== 'minimal') {
+    addArt(d1, M * .35, M * .35, decorSize);
+    addArt(d2, W - M * .35 - decorSize, M * .35, decorSize, { r: 6 });
+    addArt(pickArt(), M * .4, H - M * .4 - decorSize * .8, decorSize * .8, { r: -6 });
+    addArt(pickArt(), W - M * .4 - decorSize * .8, H - M * .4 - decorSize * .8, decorSize * .8);
+  } else {
+    addArt(d1, cx - decorSize / 2, H * .08, decorSize);
+    addArt(d2, M * .4, H - M * .4 - decorSize * .7, decorSize * .7, { r: -6 });
+    addArt(pickArt(), W - M * .4 - decorSize * .7, H - M * .4 - decorSize * .7, decorSize * .7, { r: 6 });
+  }
+  if (layout === 'hero') { const hero = pickArt(); const hs = Math.min(W, H) * .32; addArt(hero, cx - hs / 2, H * .04, hs); }
+  /* لمعات ذهبية متناثرة بتوازن */
+  [[.14,.2],[.86,.24],[.1,.58],[.9,.62],[.2,.86],[.8,.88]].forEach((pt,i)=>{
+    const ss = Math.min(W,H)*(i%2?.035:.05);
+    objs.push(_sh('star4', W*pt[0]-ss/2, H*pt[1]-ss/2, ss, ss, _gr('#f5d76e','#d4af37'), {op:.9})); });
+  /* بطاقة تفاصيل */
+  const cardW = Math.min(W * .78, landscape ? W * .56 : W * .8);
+  const cardX = landscape && layout === 'split' ? M : cx - cardW / 2;
+  const cardY = H * (landscape ? .62 : .66);
+  const cardH = H * (landscape ? .24 : .17);
+  if (layout === 'card' || layout === 'frame' || layout === 'arch')
+    objs.push(_sh('rrect', cardX, cardY, cardW, cardH, st.card, { rad: 36, shadow: _soft }));
+  /* نصوص: تسلسل بصري واضح */
+  const textX = landscape && layout === 'split' ? M : (layout === 'frame' || layout === 'arch') ? W * .19 : W * .12;
+  const textW = landscape && layout === 'split' ? W * .52 : (layout === 'frame' || layout === 'arch') ? W * .62 : W * .76;
+  const titleFs = Math.round(Math.min(W, H) * (title.length > 22 ? .08 : title.length > 10 ? .095 : .11));
+  const titleY = H * (layout === 'banner' ? .13 : layout === 'hero' ? .4 : landscape ? .22 : .31);
+  const titleInk = layout === 'banner' ? '#ffffff' : st.ink;
+  objs.push(_tx(occ.label, textX, titleY - titleFs * .85, textW, Math.round(titleFs * .34), st.accent, { font: 'Cairo', w: 800, ls: 2 }));
+  const headFont94 = /^[\x00-\x7F\s&♥]+$/.test(title) ? (['wedding','baby'].includes(occ.id) ? 'Great Vibes' : ['cert','book'].includes(occ.id) ? 'Cinzel' : ['sale','birthday'].includes(occ.id) ? 'Bebas Neue' : 'Playfair Display') : occ.headFont;
+  objs.push(_tx(title, textX, titleY, textW, titleFs, titleInk, { font: headFont94, w: 700, lh: 1.25,
+    shadow: st.dark || layout === 'banner' ? { enabled: true, color: 'rgba(0,0,0,.45)', x: 0, y: 4, blur: 18, opacity: .55 } : { ...NO_SHADOW } }));
+  /* فاصل ذهبي بمعين */
+  const divY = titleY + titleFs * (title.includes('\n') ? 2.5 : 1.45);
+  const divW = Math.min(W, H) * .3, divX = (landscape && layout === 'split') ? textX : cx - divW / 2;
+  objs.push(_sh('line', divX, divY, divW, 3, 'none', { stroke: { enabled: true, color: st.accent, width: 3 } }));
+  objs.push(_sh('diamond', divX + divW / 2 - 13, divY - 12, 26, 26, _gr(st.accent2, st.accent)));
+  objs.push(_tx(occ.sub, textX, divY + titleFs * .32, textW, Math.round(titleFs * .42), st.sub, { font: occ.bodyFont, w: 600, lh: 1.6 }));
+  const detInk = (layout === 'card' || layout === 'frame' || layout === 'arch' || layout === 'split') ? st.cardInk : st.sub;
+  objs.push(_tx(occ.details, cardX + 30, cardY + cardH * .16, cardW - 60, Math.round(titleFs * .36), detInk, { font: 'Cairo', w: 700, lh: 1.65 }));
+  /* زر/كبسولة */
+  const pillW = Math.min(W * .52, 560), pillH = Math.round(titleFs * .95);
+  const pillX = landscape && layout === 'split' ? M : cx - pillW / 2;
+  const pillY = Math.min(H - M - pillH, cardY + cardH + H * .035);
+  objs.push(_sh('pill', pillX, pillY, pillW, pillH, _gr(st.accent, st.accent2), { shadow: _soft }));
+  objs.push(_tx(occ.pill, pillX, pillY + pillH * .24, pillW, Math.round(titleFs * .42), st.dark ? '#1b0738' : '#ffffff', { font: 'Cairo', w: 900 }));
+  objs.push(_tx('Designer Inam 🦋', W * .3, H * .958, W * .4, Math.round(titleFs * .28), st.sub, { font: 'Amiri', w: 600 }));
+  return { w: W, h: H, bg: _bgG(st.bg[0], st.bg[1], 160), objs,
+    summary: occ.label + ' • أسلوب ' + st.label + ' • تخطيط ' + ({ arch: 'قوس مركزي', frame: 'إطار فخم', hero: 'عنصر بطل', split: 'تقسيم متوازن', banner: 'شريط علوي', card: 'بطاقة تفاصيل', minimal: 'بسيط أنيق' })[layout] +
+      ' • خط العنوان ' + (typeof headFont94 !== 'undefined' ? headFont94 : occ.headFont) + ' • ' + objs.filter(o => o.type === 'image').length + ' عناصر من المكتبة' };
+}
+function botApply94(design, name) {
+  detachToNewProject61(name || 'تصميم المصمم الذكي 🤖');
+  state.canvas = { width: design.w, height: design.h, bg: design.bg.bg || '#ffffff',
+    bgType: 'gradient', pattern: 'none', patternColor: '#d4af37',
+    gradient: JSON.parse(JSON.stringify(design.bg.gradient)) };
+  const objs = design.objs.map(o => normalizeObj(Object.assign({ id: uid(), locked: false, visible: true }, JSON.parse(JSON.stringify(o)))));
+  objs.forEach(o => { if (o.type === 'text') recalcTextH(o); });
+  state.pages = [{ id: uid(), name: name || 'تصميم ذكي', objects: objs }];
+  state.pageIdx = 0; state.objects = objs; state.selection = [];
+  history = []; hi = -1;
+  openEditor(); zoomFit(); scheduleFit();
+  objs.filter(o => o.type === 'image' && o.src).forEach(o => ensureImage(o.src).then(() => render()));
+  renderLeft(); renderRight(); renderFloat(); render(); pushHistory();
+}
+/* ترتيب التصميم الحالي باحتراف مع الحفاظ على المحتوى */
+function botArrange94() {
+  const objs = (state.objects || []).filter(o => o.visible !== false && !o.locked);
+  if (!objs.length) { toast('التصميم فارغ — ضيفي عناصر ونصوص أولاً ثم اضغطي رتّب تصميمي 🤖', 'x'); return null; }
+  const W = state.canvas.width, H = state.canvas.height, M = Math.round(Math.min(W, H) * .07);
+  const texts = objs.filter(o => o.type === 'text' && (o.text || '').trim())
+    .sort((a, b) => (b.fontSize || 0) - (a.fontSize || 0));
+  const images = objs.filter(o => o.type === 'image');
+  const shapes = objs.filter(o => o.type === 'shape');
+  const st = BOT94_STYLES[_bot94.style !== 'auto' ? _bot94.style : 'gold'];
+  /* خلفية متناسقة إذا كانت بيضاء/فاتحة بلا هوية */
+  state.canvas.bgType = 'gradient';
+  state.canvas.gradient = { type: 'linear', angle: 160, stops: [{ color: st.bg[0], pos: 0 }, { color: st.bg[1], pos: 1 }] };
+  /* صور: أكبر صورة بطل أعلى/وسط، والباقي صف متوازن أسفل */
+  const sortedImgs = images.slice().sort((a, b) => (b.width * b.height) - (a.width * a.height));
+  sortedImgs.forEach((o, i) => {
+    const ar = (o.width || 1) / (o.height || 1);
+    if (i === 0 && sortedImgs.length <= 3) {
+      o.width = Math.round(W * .62); o.height = Math.round(o.width / ar);
+      if (o.height > H * .34) { o.height = Math.round(H * .34); o.width = Math.round(o.height * ar); }
+      o.x = Math.round((W - o.width) / 2); o.y = Math.round(H * .06); o.rotation = 0;
+    } else {
+      const cols = Math.min(4, sortedImgs.length - (sortedImgs.length <= 3 ? 1 : 0) || 1);
+      const idx = sortedImgs.length <= 3 ? i - 1 : i;
+      const cellW = (W - M * 2) / cols;
+      o.width = Math.round(cellW * .86); o.height = Math.round(o.width / ar);
+      if (o.height > H * .2) { o.height = Math.round(H * .2); o.width = Math.round(o.height * ar); }
+      o.x = Math.round(M + idx * cellW + (cellW - o.width) / 2);
+      o.y = Math.round(H * .78); o.rotation = idx % 2 ? 3 : -3;
+    }
+  });
+  /* نصوص: عنوان أكبر، ثم فرعي، ثم تفاصيل — محاذاة وسط وخطوط متناسقة */
+  let y = H * (sortedImgs.length ? .44 : .16);
+  texts.forEach((o, i) => {
+    o.width = Math.round(W * .8); o.x = Math.round(W * .1); o.align = 'center'; o.rotation = 0;
+    if (i === 0) { o.fontFamily = 'AL-Gemah-Alhoda'; o.fontSize = Math.round(Math.min(W, H) * .11); o.fontWeight = 700; o.color = st.ink; o.lineHeight = 1.25; }
+    else if (i === 1) { o.fontFamily = 'Amiri'; o.fontSize = Math.round(Math.min(W, H) * .05); o.fontWeight = 600; o.color = st.sub; o.lineHeight = 1.6; }
+    else { o.fontFamily = 'Cairo'; o.fontSize = Math.round(Math.min(W, H) * .042); o.fontWeight = 700; o.color = st.sub; o.lineHeight = 1.65; }
+    o.y = Math.round(y); recalcTextH(o);
+    y += (o.height || o.fontSize * 1.4) + H * .028;
+  });
+  /* أشكال زخرفية للزوايا بتوازن */
+  shapes.forEach((o, i) => {
+    const s = Math.min(W, H) * .12;
+    o.width = Math.round(s); o.height = Math.round(s);
+    o.x = i % 2 ? W - M - s : M; o.y = i < 2 ? M : H - M - s; o.rotation = 0;
+  });
+  /* إطار ذهبي إذا ما موجود */
+  if (!objs.some(o => o.goldFrame)) {
+    const fr = _fr(W, H, Math.round(M * .62), st.accent).map(o => normalizeObj(Object.assign({ id: uid() }, o)));
+    state.objects.unshift(...fr);
+    if (state.pages[state.pageIdx]) state.pages[state.pageIdx].objects = state.objects;
+  }
+  state.selection = [];
+  renderLeft(); renderRight(); renderFloat(); render(); pushHistory();
+  toast('🤖 رتّبت تصميمج باحتراف: عنوان واضح، توازن، ألوان وخطوط متناسقة — تراجع ↩ يرجع القديم', 'sparkle', 6000);
+  return { texts: texts.length, images: images.length, shapes: shapes.length };
+}
+function designerBotHtml94(where) {
+  const w = where || 'editor';
+  return `<div class="service-card bot94" data-bot94="${w}">
+    <h4>🤖 مصمم Inam الذكي <span class="api-tag local">خبير تصميم وتخطيط</span></h4>
+    <p class="desc">اكتبي شنو تريدين (مثال: دعوة زفاف وردية باسم سارة وعلي، أو غلاف ملزمة كيمياء ذهبي) وهو يختار العناصر والخطوط والألوان من التطبيق ويرتّبها بتصميم احترافي قابل للتعديل 🦋</p>
+    <textarea class="gen-area" data-bot94-brief rows="3" placeholder="مثال: دعوة تخرج فخمة ذهبية باسم نور…">${escapeHtml(_bot94.brief)}</textarea>
+    <div class="bot94-row">
+      <select data-bot94-style aria-label="الأسلوب">
+        <option value="auto" ${_bot94.style === 'auto' ? 'selected' : ''}>🎨 الأسلوب: تلقائي ذكي</option>
+        ${Object.entries(BOT94_STYLES).map(([k, v]) => `<option value="${k}" ${_bot94.style === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+      </select>
+      <select data-bot94-size aria-label="المقاس">
+        ${[['post', '📱 منشور 1080×1350'], ['story', '📲 ستوري 1080×1920'], ['square', '⬛ مربع 1080×1080'], ['a4', '📄 A4 / كراسة'], ['book', '📚 غلاف كتاب'], ['wide', '🖥️ عرضي / شهادة']].map(([k, v]) => `<option value="${k}" ${_bot94.size === k ? 'selected' : ''}>${v}</option>`).join('')}
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary gen-go" data-bot94-design>🤖✨ صمّم لي الآن</button>
+    <div class="bot94-row">
+      <button type="button" class="btn" data-bot94-arrange style="flex:1">🎨 رتّب تصميمي الحالي</button>
+      <button type="button" class="btn" data-bot94-variation style="flex:1">🔀 نسخة ثانية مختلفة</button>
+    </div>
+    <div class="gen-status" data-bot94-status><span class="dot"></span><span>${_bot94.last ? escapeHtml(_bot94.last) : 'جاهز يصمم من عناصر وخطوط التطبيق'}</span></div>
+  </div>`;
+}
+function botRun94(brief, variation) {
+  const b = String(brief || _bot94.brief || '').trim();
+  if (!b) { toast('اكتبي وصف التصميم أولاً 🤖 مثال: دعوة زفاف وردية', 'x'); return null; }
+  _bot94.brief = b;
+  if (variation) _bot94.seed = (_bot94.seed || 1) + 1;
+  const design = botDesign94(b, { style: _bot94.style, size: _bot94.size, seed: _bot94.seed });
+  botApply94(design, '🤖 ' + design.summary.split(' • ')[0]);
+  _bot94.last = '✅ صممت: ' + design.summary;
+  document.querySelectorAll('[data-bot94-status] span:last-child').forEach(el => { el.textContent = _bot94.last; });
+  toast('🤖 ' + _bot94.last + ' — كل طبقة قابلة للتعديل', 'sparkle', 6500);
+  return design;
+}
+document.addEventListener('click', e => {
+  const card = e.target.closest('[data-bot94]');
+  if (e.target.closest('[data-bot94-design]') && card) {
+    const ta = card.querySelector('[data-bot94-brief]');
+    _bot94.style = card.querySelector('[data-bot94-style]').value;
+    _bot94.size = card.querySelector('[data-bot94-size]').value;
+    botRun94(ta ? ta.value : ''); return;
+  }
+  if (e.target.closest('[data-bot94-variation]') && card) {
+    const ta = card.querySelector('[data-bot94-brief]');
+    _bot94.style = card.querySelector('[data-bot94-style]').value;
+    _bot94.size = card.querySelector('[data-bot94-size]').value;
+    botRun94(ta && ta.value.trim() ? ta.value : _bot94.brief, true); return;
+  }
+  if (e.target.closest('[data-bot94-arrange]')) {
+    if (isHomeOpen61()) { toast('افتحي تصميمج أولاً ثم اضغطي رتّب تصميمي 🤖', 'x'); return; }
+    if (card) _bot94.style = card.querySelector('[data-bot94-style]').value;
+    botArrange94(); return;
+  }
+  const cd = e.target.closest('[data-chat-design94]');
+  if (cd) { const m = _chat60.msgs[+cd.dataset.chatDesign94]; if (m) botRun94(m.content); return; }
+});
+document.addEventListener('input', e => {
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-bot94-brief')) _bot94.brief = e.target.value;
+});
+
+
 function renderInamPage() {
   const g = PRO.genState;
   return `<div class="home-page-head inam-head">
@@ -11931,6 +12336,7 @@ function renderInamPage() {
     <div class="gen-status" id="inamStatus"><span class="dot"></span><span id="inamStatusTxt">${PRO.gen.some(x => x.status === 'loading') ? 'جارٍ إنشاء Inam...' : 'جاهزة للإنشاء'}</span></div>
   </div>
   ${chatSectionHtml()}
+  ${designerBotHtml94('home')}
   <div class="inam-controls">
     <textarea id="inamPrompt" rows="3" placeholder="صفي الصورة… مثال: ورد طبيعي دقة عالية">${escapeHtml(g.prompt)}</textarea>
     ${genModelToggleHtml('data-inam-model')}
@@ -11955,7 +12361,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2026-12-31 • HD أمين 🔍</p>`;
+  <p class="app-version home-version">إصدار 2026-12-31 • مصمم ذكي 🤖</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -12295,7 +12701,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2026-12-31 • HD أمين 🔍</p>
+      <p class="splash74-version">إصدار 2026-12-31 • مصمم ذكي 🤖</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -12372,7 +12778,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2026-12-31 • HD أمين 🔍</p>
+    <p class="splash74-version">إصدار 2026-12-31 • مصمم ذكي 🤖</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
