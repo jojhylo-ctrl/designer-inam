@@ -5907,209 +5907,150 @@ TEMPLATES.push(
 })();
 
 
-/* ===== Round99: 10 قوالب خبيرة فخمة — إعادة بناء بطبقات قابلة للتعديل (ليست صوراً) ===== */
+/* ===== Round100: 10 قوالب مثل العينات المعتمدة — خلفيات غنية + طبقات قابلة للتعديل ===== */
 (() => {
-  const CAT99 = '✨ قوالب فخمة';
+  const CAT100 = '✨ قوالب فخمة';
   const G = '#c9a24b', GD = '#8a5a12', GL = '#f5d76e';
-  const frame99 = (W, H, col = G) => [
-    _sh('rrect', W*.04, H*.032, W*.92, H*.936, 'none', {rad:24, stroke:{enabled:true,color:col,width:2.6}}),
-    _sh('rrect', W*.058, H*.045, W*.884, H*.91, 'none', {rad:18, stroke:{enabled:true,color:col,width:1}, op:.55}),
-    ...[[W*.04,H*.032],[W*.96,H*.032],[W*.04,H*.968],[W*.96,H*.968]].map(([x,y]) =>
-      _sh('diamond', x-9, y-9, 18, 18, col))];
-  const div99 = (cx, y, w = 340) => [
-    _sh('line', cx-w/2, y, w*.38, 1.6, 'none', {stroke:{enabled:true,color:G,width:1.6}}),
-    _sh('line', cx+w*.12, y, w*.38, 1.6, 'none', {stroke:{enabled:true,color:G,width:1.6}}),
-    _sh('diamond', cx-10, y-10, 20, 20, G)];
-  const sig99 = (W, H, col = G) => _tx('Designer Inam', W*.3, H*.928, W*.4, Math.round(Math.min(W,H)*.034), col, {font:'Great Vibes',w:700});
-  const pill99 = (cx, y, w, label, fill, fg) => [
+  const bg100 = (id, name, W, H) => ({ ..._img(id, name, 0, 0, W, H), locked: true });
+  const div100 = (cx, y, w = 340, col = G) => [
+    _sh('line', cx-w/2, y, w*.38, 1.6, 'none', {stroke:{enabled:true,color:col,width:1.6}}),
+    _sh('line', cx+w*.12, y, w*.38, 1.6, 'none', {stroke:{enabled:true,color:col,width:1.6}}),
+    _sh('diamond', cx-10, y-10, 20, 20, col)];
+  const sig100 = (W, H, col = G) => _tx('Designer Inam', W*.3, H*.945, W*.4, Math.round(Math.min(W,H)*.034), col, {font:'Great Vibes',w:700});
+  const pill100 = (cx, y, w, label, fill, fg) => [
     _sh('pill', cx-w/2, y, w, 84, fill, {shadow:_soft}),
-    _tx(label, cx-w/2, y+23, w, 37, fg, {font:'Cairo',w:900})];
-  const label99 = (t, cx, y, col = G) => _tx('❖  ' + t + '  ❖', cx-300, y, 600, 34, col, {font:'Cairo',w:800,ls:2});
+    _tx(label, cx-w/2, y+23, w, 37, fg, {font:'Almarai',w:900})];
+  const label100 = (t, cx, y, col = G) => _tx('❖  ' + t + '  ❖', cx-300, y, 600, 36, col, {font:'Almarai',w:800,ls:2});
   TEMPLATES.push(
-  /* 1 — دعوة زفاف عاجية بقوس ورد */
-  TC('lux99-wed-ivory','دعوة زفاف عاجية بقوس ورد 💍',CAT99,1080,1350,_bgG('#fffdf8','#fdeef2',160),[
-    _sh('arch',150,70,780,1210,'rgba(255,255,255,.92)',{stroke:{enabled:true,color:G,width:3},shadow:_soft}),
-    _sh('arch',182,102,716,1146,'none',{stroke:{enabled:true,color:'rgba(201,162,75,.5)',width:1.4}}),
-    _art('wedding98-21',-30,-40,430), _art('wedding98-4',690,-50,420),
-    _art('wedding98-29',-40,1030,330), _art('wedding98-28',800,1040,300),
-    _art('wedding98-1',415,205,250),
-    label99('دعوة زفاف',540,455,'#b0763a'),
-    _tx('سارة  ♥  علي',190,515,700,112,'#7c2d4e',{font:'DG Jory',w:700}),
-    ...div99(540,700),
-    _B('بكل الحب والفرح ندعوكم لحضور حفل زفافنا',240,735,600,46,'#9d4a63'),
-    _tx('الجمعة 14 شباط 2027',290,845,500,48,GD,{font:'El Messiri',w:700}),
-    _B('الساعة السابعة مساءً\nقاعة ............................',290,915,500,44,'#6d213c'),
-    ...pill99(540,1065,420,'💌 تأكيد الحضور',_gr('#e8c877','#c9a24b'),'#4a2c07'),
-    sig99(1080,1350,'#b0763a')]),
-  /* 2 — دعوة زفاف عنابية بورد جانبي */
-  TC('lux99-wed-burgundy','دعوة زفاف عنابية فخمة 💍',CAT99,1080,1350,_bgG('#38060f','#5b1220',155),[
-    _sh('ellipse',-260,-160,760,760,'rgba(212,175,55,.10)'),
-    _sh('arch',400,60,620,1230,'none',{stroke:{enabled:true,color:'rgba(201,162,75,.65)',width:2.4}}),
-    _art('wedding98-22',-70,40,520), _art('wedding98-20',-50,520,430),
-    _art('wedding98-17',-30,950,420), _art('wedding98-27',760,1080,300,{op:.85}),
-    label99('دعوة زفاف',715,215,GL),
-    _tx('العروس',465,300,500,104,'#b8860b',{font:'DG Jory',w:700,gold:true}),
-    _tx('♥',615,425,200,64,GL,{font:'DG Jory',w:700}),
-    _tx('العريس',465,505,500,104,'#b8860b',{font:'DG Jory',w:700,gold:true}),
-    ...div99(715,675,320),
-    _B('يتشرفان بدعوتكم لحضور حفل زفافهما',465,715,500,46,'#fecdd3'),
-    _tx('يوم ............................',465,835,500,46,'#ffffff',{font:'Amiri',w:700}),
-    _tx('قاعة ............................',465,905,500,46,'#ffffff',{font:'Amiri',w:700}),
-    ...pill99(715,1010,400,'💌 تأكيد الحضور','none',GL),
-    _sh('pill',515,1010,400,84,'none',{stroke:{enabled:true,color:G,width:2}}),
-    sig99(1080,1350,GL)]),
-  /* 3 — دعوة تخرج كحلية ذهبية */
-  TC('lux99-grad','دعوة تخرج كحلية ذهبية 🎓',CAT99,1080,1350,_bgG('#071a33','#123a63',150),[
-    _sh('rrect',-160,120,900,86,_gr('#f5d76e','#b8860b'),{r:-24,op:.95}),
-    _sh('rrect',520,1080,820,86,_gr('#f5d76e','#b8860b'),{r:-24,op:.95}),
-    _sh('line',70,300,420,2,'none',{stroke:{enabled:true,color:'rgba(245,215,110,.6)',width:2},r:32}),
-    _sh('line',620,1010,400,2,'none',{stroke:{enabled:true,color:'rgba(245,215,110,.6)',width:2},r:32}),
-    ...frame99(1080,1350),
-    _art('gschool-5',660,60,370), _art('gold85-10',120,150,110), _art('gold85-10',850,430,80),
-    label99('بكل فخر واعتزاز',540,360,GL),
-    _tx('مبروك التخرج',190,425,700,118,'#b8860b',{font:'AL-Gemah-Alhoda',w:700,gold:true}),
-    ...div99(540,605),
-    _tx('نور',340,650,400,104,'#ffffff',{font:'DG Jory',w:700}),
-    _B('يسعدنا دعوتكم لمشاركتنا فرحة التخرج والنجاح',240,810,600,46,'#cfe3f5'),
-    _tx('يوم ............................  •  قاعة ............................',190,925,700,44,'#ffffff',{font:'Amiri',w:700}),
-    ...pill99(540,1035,380,'🎓 دفعة 2027',_gr('#f5d76e','#c9a24b'),'#2b1a02'),
-    sig99(1080,1350,GL)]),
-  /* 4 — تهنئة رمضان زمردية ذهبية */
-  TC('lux99-ramadan','تهنئة رمضان زمردية ذهبية 🌙',CAT99,1080,1350,_bgG('#04231d','#0b4a3a',160),[
-    _sh('ellipse',240,-320,600,600,'rgba(245,215,110,.12)'),
-    ...frame99(1080,1350),
-    _art('lux-12',60,90,210), _art('lux-12',810,90,210),
-    _art('ram79-3',320,80,440), _art('lux-5',455,55,170),
-    _tx('رمضان كريم',190,555,700,128,'#b8860b',{font:'Amiri',w:700,gold:true}),
-    ...div99(540,745),
-    _B('تقبل الله طاعتكم وصيامكم\nوجعل أيامكم نوراً وبركة',240,790,600,50,'#e9f7ef'),
-    _tx('من: ............................',290,965,500,48,'#ffffff',{font:'Amiri',w:700}),
-    _B('إلى أغلى الناس',340,1035,400,44,GL),
-    _art('wedding98-29',-30,1080,300), _art('wedding98-30',820,1080,280),
-    sig99(1080,1350,GL)]),
-  /* 5 — شهادة تقدير ذهبية */
-  TC('lux99-cert','شهادة تقدير ذهبية فخمة 🏆',CAT99,1754,1240,_bgG('#fffdf6','#f7ecd2',150),[
-    ...frame99(1754,1240),
-    _art('gold85-12',180,90,170), _art('gold85-12',1404,90,170),
-    _art('gold85-9',777,70,200),
-    _tx('شهادة تقدير',427,300,900,132,'#b8860b',{font:'AL-Gemah-Alhoda',w:700,gold:true}),
-    _tx('C E R T I F I C A T E   O F   A P P R E C I A T I O N',527,470,700,30,'#8a6d1f',{font:'Cinzel',w:700,ls:2}),
-    ...div99(877,545,420),
-    _B('تُمنح هذه الشهادة بكل فخر وتقدير إلى',477,585,800,50,'#5a6478'),
-    _tx('الاسم الكريم',577,680,600,104,'#22304f',{font:'DG Jory',w:700}),
-    _sh('line',627,815,500,2,'none',{stroke:{enabled:true,color:G,width:2}}),
-    _B('وذلك تقديراً لجهودها المتميزة وإبداعها الراقي، متمنين لها دوام التوفيق والنجاح',377,845,1000,46,'#5a6478'),
-    _tx('التوقيع',1150,985,380,44,'#22304f',{font:'Amiri',w:700}),
-    _sh('line',1180,1055,320,1.6,'none',{stroke:{enabled:true,color:'#8a6d1f',width:1.6}}),
-    _tx('التاريخ',230,985,380,44,'#22304f',{font:'Amiri',w:700}),
-    _sh('line',260,1055,320,1.6,'none',{stroke:{enabled:true,color:'#8a6d1f',width:1.6}}),
-    sig99(1754,1240)]),
-  /* 6 — غلاف ملزمة كيمياء */
-  TC('lux99-chem','غلاف ملزمة كيمياء فخم 🧪',CAT99,1240,1754,_bgG('#04222e','#0a4a52',155),[
-    _sh('hexagon',880,90,300,300,'none',{stroke:{enabled:true,color:'rgba(94,234,212,.5)',width:2}}),
-    _sh('hexagon',960,330,190,190,'none',{stroke:{enabled:true,color:'rgba(201,162,75,.55)',width:2}}),
-    _sh('ellipse',-240,1280,760,760,'rgba(45,212,191,.14)'),
-    ...frame99(1240,1754,'rgba(94,234,212,.8)'),
-    _tx('H2O',900,150,160,44,'#99f6e4',{font:'Montserrat',w:700}),
-    _tx('CH4',1010,255,160,44,'#f5d76e',{font:'Montserrat',w:700}),
-    _tx('NaCl',905,360,160,40,'#99f6e4',{font:'Montserrat',w:700}),
-    _tx('للمعلم',120,110,240,44,GL,{font:'Cairo',w:800}),
-    _art('chem85-4',130,200,230), _art('chem85-3',880,560,280),
-    _tx('ملزمة',270,300,700,132,'#ffffff',{font:'El Messiri',w:700}),
-    _tx('كيمياء',270,455,700,150,'#b8860b',{font:'El Messiri',w:700,gold:true}),
-    ...pill99(620,660,640,'شرح مبسط وأسئلة وزارية محلولة ✓','rgba(13,84,80,.9)','#ccfbf1'),
-    _art('chem85-1',720,830,420), _art('chem85-5',180,900,300), _art('chem85-11',430,1010,260),
-    _sh('rrect',170,1330,900,150,'rgba(4,34,46,.72)',{rad:34,stroke:{enabled:true,color:G,width:2}}),
-    _tx('إعداد الأستاذ/ة: ............................',270,1380,700,52,'#ffffff',{font:'Amiri',w:700}),
-    _B('للصف السادس العلمي  •  طبعة جديدة 2027',320,1530,600,46,'#99f6e4'),
-    sig99(1240,1754,GL)]),
-  /* 7 — سيرة ذاتية بشريط جانبي */
-  TC('lux99-cv','سيرة ذاتية احترافية 📄',CAT99,1240,1754,_bgG('#ffffff','#f4f6fa',150),[
-    _sh('rrect',0,0,400,1754,_gr('#0b2440','#163a5f'),{rad:0}),
-    _sh('line',400,0,3,1754,'none',{stroke:{enabled:true,color:G,width:3}}),
-    _sh('ellipse',110,70,180,180,'rgba(255,255,255,.14)',{stroke:{enabled:true,color:G,width:3}}),
-    _tx('صورة',140,140,120,40,'#dbeafe',{font:'Cairo',w:800}),
-    _tx('بيانات التواصل',50,300,300,46,GL,{font:'El Messiri',w:700}),
-    ...div99(200,380,240),
-    _tx('📞  +964 7XX XXX XXXX',40,415,330,34,'#ffffff',{font:'Cairo',w:700}),
-    _tx('✉️  email@example.com',25,475,360,27,'#ffffff',{font:'Cairo',w:700}),
-    _tx('📍  العراق',40,535,330,36,'#ffffff',{font:'Cairo',w:700}),
-    _tx('المهارات',50,640,300,46,GL,{font:'El Messiri',w:700}),
-    ...div99(200,720,240),
+  TC('lux100-wed-ivory','دعوة زفاف عاجية بقوس ورد 💍',CAT100,1000,1690,_bgG('#fffdf8','#fdeef2',160),[
+    bg100('lux100-wed-ivory','خلفية زفاف عاجية',1000,1690),
+    label100('دعوة زفاف',500,520,'#b0763a'),
+    _art('wedding98-1',400,590,200),
+    _tx('سارة  ♥  علي',150,810,700,112,'#7c2d4e',{font:'Aref Ruqaa',w:700}),
+    ...div100(500,985),
+    _B('بكل الحب والفرح ندعوكم لحضور حفل زفافنا',200,1025,600,48,'#9d4a63'),
+    _tx('الجمعة 14 شباط 2027',250,1150,500,50,GD,{font:'Lalezar',w:700}),
+    _B('الساعة السابعة مساءً\nقاعة ............................',250,1240,500,46,'#6d213c'),
+    ...pill100(500,1410,420,'💌 تأكيد الحضور',_gr('#e8c877','#c9a24b'),'#4a2c07'),
+    sig100(1000,1690,'#b0763a')]),
+  TC('lux100-wed-burgundy','دعوة زفاف عنابية فخمة 💍',CAT100,1000,1690,_bgG('#38060f','#5b1220',155),[
+    bg100('lux100-wed-burgundy','خلفية زفاف عنابية',1000,1690),
+    label100('دعوة زفاف',680,330,GL),
+    _tx('العروس',430,430,500,108,'#b8860b',{font:'Aref Ruqaa',w:700,gold:true}),
+    _tx('♥',580,575,200,64,GL,{font:'Aref Ruqaa',w:700}),
+    _tx('العريس',430,670,500,108,'#b8860b',{font:'Aref Ruqaa',w:700,gold:true}),
+    ...div100(680,855,320),
+    _B('يتشرفان بدعوتكم لحضور حفل زفافهما',430,900,500,48,'#fecdd3'),
+    _tx('يوم ............................',430,1040,500,48,'#ffffff',{font:'Almarai',w:700}),
+    _tx('قاعة ............................',430,1125,500,48,'#ffffff',{font:'Almarai',w:700}),
+    ...pill100(680,1260,400,'💌 تأكيد الحضور','none',GL),
+    _sh('pill',480,1260,400,84,'none',{stroke:{enabled:true,color:G,width:2}}),
+    sig100(1000,1690,GL)]),
+  TC('lux100-grad','دعوة تخرج كحلية ذهبية 🎓',CAT100,1000,1690,_bgG('#071a33','#123a63',150),[
+    bg100('lux100-grad','خلفية تخرج كحلية',1000,1690),
+    label100('بكل فخر واعتزاز',500,540,GL),
+    _tx('مبروك التخرج',150,630,700,118,'#b8860b',{font:'Rakkas',w:700,gold:true}),
+    ...div100(500,815),
+    _tx('نور',300,875,400,108,'#ffffff',{font:'Aref Ruqaa',w:700}),
+    _B('يسعدنا دعوتكم لمشاركتنا فرحة التخرج والنجاح',200,1050,600,48,'#cfe3f5'),
+    _tx('يوم ............................  •  قاعة ............................',150,1180,700,46,'#ffffff',{font:'Almarai',w:700}),
+    ...pill100(500,1330,380,'🎓 دفعة 2027',_gr('#f5d76e','#c9a24b'),'#2b1a02'),
+    sig100(1000,1690,GL)]),
+  TC('lux100-ramadan','تهنئة رمضان زمردية ذهبية 🌙',CAT100,1000,1690,_bgG('#04231d','#0b4a3a',160),[
+    bg100('lux100-ramadan','خلفية رمضان زمردية',1000,1690),
+    _tx('رمضان كريم',150,800,700,132,'#b8860b',{font:'Rakkas',w:700,gold:true}),
+    ...div100(500,1000),
+    _B('تقبل الله طاعتكم وصيامكم\nوجعل أيامكم نوراً وبركة',200,1050,600,52,'#e9f7ef'),
+    _tx('من: ............................',250,1250,500,50,'#ffffff',{font:'Almarai',w:700}),
+    _B('إلى أغلى الناس',300,1340,400,46,GL),
+    sig100(1000,1690,GL)]),
+  TC('lux100-cert','شهادة تقدير ذهبية فخمة 🏆',CAT100,1080,1820,_bgG('#fffdf6','#f7ecd2',150),[
+    bg100('lux100-cert','خلفية شهادة ذهبية',1080,1820),
+    _tx('شهادة تقدير',190,540,700,124,'#b8860b',{font:'Rakkas',w:700,gold:true}),
+    _tx('CERTIFICATE OF APPRECIATION',190,715,700,30,'#8a6d1f',{font:'Cinzel',w:700,ls:2}),
+    ...div100(540,790,420),
+    _B('تُمنح هذه الشهادة بكل فخر وتقدير إلى',240,835,600,50,'#5a6478'),
+    _tx('الاسم الكريم',290,955,500,106,'#22304f',{font:'Aref Ruqaa',w:700}),
+    _sh('line',340,1110,400,2,'none',{stroke:{enabled:true,color:G,width:2}}),
+    _B('وذلك تقديراً لجهودها المتميزة وإبداعها الراقي\nمتمنين لها دوام التوفيق والنجاح',190,1160,700,46,'#5a6478'),
+    _tx('التوقيع',640,1400,300,46,'#22304f',{font:'Almarai',w:700}),
+    _sh('line',660,1480,260,1.6,'none',{stroke:{enabled:true,color:'#8a6d1f',width:1.6}}),
+    _tx('التاريخ',140,1400,300,46,'#22304f',{font:'Almarai',w:700}),
+    _sh('line',160,1480,260,1.6,'none',{stroke:{enabled:true,color:'#8a6d1f',width:1.6}}),
+    sig100(1080,1820)]),
+  TC('lux100-chem','غلاف ملزمة كيمياء فخم 🧪',CAT100,1000,1690,_bgG('#04222e','#0a4a52',155),[
+    bg100('lux100-chem','خلفية ملزمة كيمياء',1000,1690),
+    _tx('للمعلم',60,90,240,46,GL,{font:'Almarai',w:800}),
+    _tx('ملزمة',150,260,600,136,'#ffffff',{font:'Lalezar',w:700}),
+    _tx('كيمياء',150,425,600,156,'#b8860b',{font:'Noto Kufi Arabic',w:700,gold:true}),
+    ...pill100(450,650,620,'شرح مبسط وأسئلة وزارية محلولة ✓','rgba(13,84,80,.92)','#ccfbf1'),
+    _tx('إعداد الأستاذ/ة: ............................',300,1395,620,50,'#ffffff',{font:'Almarai',w:700}),
+    _B('للصف السادس العلمي  •  طبعة جديدة 2027',200,1525,600,44,'#99f6e4'),
+    sig100(1000,1690,GL)]),
+  TC('lux100-cv','سيرة ذاتية احترافية 📄',CAT100,1100,1650,_bgG('#ffffff','#f4f6fa',150),[
+    bg100('lux100-cv','خلفية سيرة ذاتية',1100,1650),
+    _tx('صورة',85,150,180,38,'#8a6d1f',{font:'Almarai',w:800}),
+    _tx('بيانات التواصل',25,360,300,44,GL,{font:'Noto Kufi Arabic',w:700}),
+    _tx('📞 +964 7XX XXX XXXX',15,440,330,30,'#ffffff',{font:'Almarai',w:700}),
+    _tx('✉️ email@example.com',5,500,350,24,'#ffffff',{font:'Almarai',w:700}),
+    _tx('📍 العراق',25,555,300,34,'#ffffff',{font:'Almarai',w:700}),
+    _tx('المهارات',25,660,300,44,GL,{font:'Noto Kufi Arabic',w:700}),
     ...[['تصميم جرافيك',.92],['هوية بصرية',.85],['سوشيال ميديا',.88],['طباعة وكراسات',.8]].flatMap(([t,v],i) => [
-      _tx(t,60,755+i*105,280,36,'#ffffff',{font:'Cairo',w:700,align:'right'}),
-      _sh('rrect',60,810+i*105,280,12,'rgba(255,255,255,.25)',{rad:6}),
-      _sh('rrect',60+280*(1-v),810+i*105,280*v,12,_gr('#f5d76e','#c9a24b'),{rad:6})]),
-    _tx('اللغات',50,1210,300,46,GL,{font:'El Messiri',w:700}),
-    _tx('العربية  ●●●●●\nالإنجليزية  ●●●○○',50,1290,300,38,'#ffffff',{font:'Cairo',w:700,lh:1.7}),
-    _tx('الاسم الكامل',470,90,700,84,'#14243e',{font:'El Messiri',w:700,align:'right'}),
-    _tx('مصممة جرافيك احترافية',570,200,600,46,G,{font:'Tajawal',w:800,align:'right'}),
-    _sh('line',820,275,350,2.4,'none',{stroke:{enabled:true,color:G,width:2.4}}),
-    _B('مصممة هوية بصرية وسوشيال ميديا بخبرة في تصميم\nالكراسات والدعوات والتطبيقات، أهتم بالتفاصيل وأحوّل\nالأفكار إلى تصاميم أنيقة تعكس هوية العلامة التجارية',470,310,700,40,'#52667a',{align:'right'}),
-    _tx('الخبرات العملية',770,560,400,52,'#14243e',{font:'El Messiri',w:700,align:'right'}),
-    _sh('line',1145,640,2,330,'none',{stroke:{enabled:true,color:'rgba(201,162,75,.6)',width:2}}),
-    _sh('ellipse',1132,650,28,28,G), _sh('ellipse',1132,830,28,28,G),
-    _tx('مصممة جرافيك — Designer Inam',520,635,580,44,'#14243e',{font:'Cairo',w:900,align:'right'}),
-    _B('تصميم تطبيقات ومواقع وكراسات ودعوات إلكترونية\nهوية بصرية وسوشيال ميديا',520,700,580,38,'#52667a',{align:'right'}),
-    _tx('مصممة جرافيك — عمل حر',520,815,580,44,'#14243e',{font:'Cairo',w:900,align:'right'}),
-    _B('تصاميم مطبوعة ورقمية، قوالب قابلة للتعديل\nوإدارة حسابات تصميم',520,880,580,38,'#52667a',{align:'right'}),
-    _tx('التعليم',920,1030,250,52,'#14243e',{font:'El Messiri',w:700,align:'right'}),
-    _B('بكالوريوس ............................\nجامعة ............................',570,1110,600,42,'#52667a',{align:'right'}),
-    _tx('أبرز الإنجازات',820,1280,350,52,'#14243e',{font:'El Messiri',w:700,align:'right'}),
-    _B('🏆 أكثر من 120 تصميماً   ⭐ رضا العملاء 98%\n📈 زيادة التفاعل بنسبة 40%',470,1360,700,40,'#52667a',{align:'right'}),
-    sig99(1240,1754)]),
-  /* 8 — إعلان تخفيضات تراكوتا */
-  TC('lux99-sale','إعلان تخفيضات فخم 🛍️',CAT99,1080,1350,_bgG('#fff8ef','#fde8d7',160),[
-    _sh('arch',560,-80,620,1050,_gr('#e08a5a','#c25e3a')),
-    _sh('ellipse',700,880,520,520,'rgba(194,94,58,.35)'),
-    _art('business-11',640,560,400), _art('wedding98-28',760,980,280),
-    _tx('استوديو للتصميم',90,90,420,52,'#8a3b1d',{font:'El Messiri',w:700,align:'right'}),
-    _tx('DESIGN STUDIO',150,160,360,28,'#b0763a',{font:'Cinzel',w:700,ls:3,align:'right'}),
-    _tx('تخفيضات',90,250,560,116,'#6d2b12',{font:'Reem Kufi',w:700,align:'right'}),
-    _tx('كبرى',190,385,460,116,'#c25e3a',{font:'Reem Kufi',w:700,align:'right'}),
-    _sh('rrect',110,545,440,250,_gr('#d97742','#b44e28'),{rad:44,shadow:_soft}),
-    _tx('خصم حتى',150,575,360,48,'#ffe9d6',{font:'Cairo',w:800}),
-    _tx('50%',150,635,360,120,'#ffffff',{font:'Montserrat',w:900}),
-    _B('على جميع التصاميم والكراسات\nلفترة محدودة',110,845,440,46,'#96502c',{align:'right'}),
-    _tx('كراسات ومطبوعات  •  سوشيال ميديا  •  هوية بصرية',90,1010,560,36,'#8a3b1d',{font:'Cairo',w:800,align:'right'}),
-    ...pill99(330,1120,440,'احجزي الآن ←',_gr('#c25e3a','#8a3b1d'),'#ffffff'),
-    sig99(1080,1350,'#b0763a')]),
-  /* 9 — اقتباس برقوقي ذهبي */
-  TC('lux99-quote','اقتباس ملهم برقوقي ذهبي 🦋',CAT99,1080,1920,_bgG('#1a0b2e','#3b1654',160),[
-    _sh('ellipse',-300,200,700,1200,'rgba(168,85,247,.16)'),
-    _sh('rrect',-260,120,620,54,_gr('#f5d76e','#8a5a12'),{r:38,op:.75}),
-    _sh('rrect',720,1640,620,54,_gr('#f5d76e','#8a5a12'),{r:38,op:.75}),
-    ...frame99(1080,1920),
-    _art('gnature-2',660,150,320), _art('wedding98-28',60,1560,300,{op:.9}),
-    _tx('“',440,300,200,140,GL,{font:'Playfair Display',w:700}),
-    _tx('الإبداع\nيبدأ\nبخطوة صغيرة',190,470,700,128,'#b8860b',{font:'Scheherazade New',w:700,lh:1.45,gold:true}),
-    ...div99(540,1120),
-    _B('كل يوم فرصة جديدة للنمو والجمال',240,1175,600,50,'#ddcdf2'),
-    _tx('@2ask4  •  Designer Inam',240,1320,600,42,'#ffffff',{font:'Montserrat',w:700}),
-    ...pill99(540,1480,420,'🦋 احفظ وشارك','none',GL),
-    _sh('pill',330,1480,420,84,'none',{stroke:{enabled:true,color:G,width:2}}),
-    sig99(1080,1920,GL)]),
-  /* 10 — دعوة عيد ميلاد باستيل */
-  TC('lux99-birthday','دعوة عيد ميلاد باستيل 🎂',CAT99,1080,1350,_bgG('#fffdf7','#fdeef2',160),[
-    _sh('ellipse',-180,-140,520,520,'rgba(167,216,200,.55)'),
-    _sh('ellipse',760,-160,480,480,'rgba(249,197,213,.6)'),
-    _sh('ellipse',820,980,460,460,'rgba(167,216,200,.5)'),
-    _sh('arch',190,90,700,1170,'rgba(255,255,255,.88)',{stroke:{enabled:true,color:G,width:3},shadow:_soft}),
-    _art('flat-16',10,30,270), _art('wedding98-5',40,880,340),
-    _art('wedding98-20',830,1020,260), _art('eid-1',850,120,200),
-    _tx('عيد ميلاد سعيد',270,225,600,98,'#7c2d4e',{font:'DG Jory',w:700}),
-    _tx('Happy Birthday',340,340,400,46,'#b0763a',{font:'Great Vibes',w:700}),
-    ...div99(540,435,300),
-    _B('نحتفل بـ',390,470,300,46,'#9d4a63'),
-    _tx('سارة',340,535,400,104,'#b8860b',{font:'DG Jory',w:700,gold:true}),
-    _sh('rrect',270,700,250,130,'rgba(253,238,242,.95)',{rad:28,stroke:{enabled:true,color:'rgba(201,162,75,.6)',width:1.6}}),
-    _sh('rrect',560,700,250,130,'rgba(232,247,242,.95)',{rad:28,stroke:{enabled:true,color:'rgba(201,162,75,.6)',width:1.6}}),
-    _tx('📅 السبت\n14 حزيران',285,725,220,40,'#6d213c',{font:'Cairo',w:800,lh:1.5}),
-    _tx('🕖 الساعة\n7 مساءً',575,725,220,40,'#14532d',{font:'Cairo',w:800,lh:1.5}),
-    _tx('📍 قاعة ............................',290,875,500,46,'#6d213c',{font:'Amiri',w:700}),
-    _B('بانتظاركم لمشاركتنا الفرح ♥',290,955,500,46,'#9d4a63'),
-    ...pill99(540,1060,420,'🎉 تأكيد الحضور',_gr('#f2a7bb','#d96b8c'),'#ffffff'),
-    sig99(1080,1350,'#b0763a')]),
+      _tx(t,35,730+i*95,280,34,'#ffffff',{font:'Almarai',w:700,align:'right'}),
+      _sh('rrect',35,782+i*95,280,11,'rgba(255,255,255,.25)',{rad:6}),
+      _sh('rrect',35+280*(1-v),782+i*95,280*v,11,_gr('#f5d76e','#c9a24b'),{rad:6})]),
+    _tx('اللغات',25,1160,300,44,GL,{font:'Noto Kufi Arabic',w:700}),
+    _tx('العربية  ●●●●●\nالإنجليزية  ●●●○○',25,1240,300,36,'#ffffff',{font:'Almarai',w:700,lh:1.7}),
+    _tx('الاسم الكامل',400,80,650,82,'#14243e',{font:'Noto Kufi Arabic',w:700,align:'right'}),
+    _tx('مصممة جرافيك احترافية',500,190,550,44,G,{font:'Almarai',w:800,align:'right'}),
+    _B('مصممة هوية بصرية وسوشيال ميديا بخبرة في تصميم\nالكراسات والدعوات والتطبيقات، أهتم بالتفاصيل وأحوّل\nالأفكار إلى تصاميم أنيقة تعكس هوية العلامة التجارية',400,275,650,38,'#52667a',{align:'right'}),
+    _tx('الخبرات العملية',650,520,400,50,'#14243e',{font:'Katibeh',w:700,align:'right'}),
+    _tx('مصممة جرافيك — Designer Inam',450,600,600,42,'#14243e',{font:'Almarai',w:900,align:'right'}),
+    _B('تصميم تطبيقات ومواقع وكراسات ودعوات إلكترونية\nهوية بصرية وسوشيال ميديا',450,660,600,36,'#52667a',{align:'right'}),
+    _tx('مصممة جرافيك — عمل حر',450,790,600,42,'#14243e',{font:'Almarai',w:900,align:'right'}),
+    _B('تصاميم مطبوعة ورقمية، قوالب قابلة للتعديل\nوإدارة حسابات تصميم',450,850,600,36,'#52667a',{align:'right'}),
+    _tx('التعليم',800,990,250,50,'#14243e',{font:'Almarai',w:700,align:'right'}),
+    _B('بكالوريوس ............................\nجامعة ............................',500,1065,550,40,'#52667a',{align:'right'}),
+    _tx('أبرز الإنجازات',700,1220,350,50,'#14243e',{font:'Almarai',w:700,align:'right'}),
+    _B('🏆 أكثر من 120 تصميماً   ⭐ رضا العملاء 98%\n📈 زيادة التفاعل بنسبة 40%',400,1300,650,38,'#52667a',{align:'right'}),
+    sig100(1100,1650)]),
+  TC('lux100-sale','إعلان تخفيضات فخم 🛍️',CAT100,1080,1620,_bgG('#fff8ef','#fde8d7',160),[
+    bg100('lux100-sale','خلفية تخفيضات',1080,1620),
+    _tx('استوديو للتصميم',70,80,460,54,'#8a3b1d',{font:'Almarai',w:700,align:'right'}),
+    _tx('DESIGN STUDIO',130,155,400,28,'#b0763a',{font:'Cinzel',w:700,ls:3,align:'right'}),
+    _tx('تخفيضات',70,240,560,118,'#6d2b12',{font:'Katibeh',w:700,align:'right'}),
+    _tx('كبرى',170,380,460,118,'#c25e3a',{font:'Katibeh',w:700,align:'right'}),
+    _tx('خصم حتى',110,775,400,50,'#ffe9d6',{font:'Almarai',w:800}),
+    _tx('50%',110,845,400,124,'#ffffff',{font:'Montserrat',w:900}),
+    _B('على جميع التصاميم والكراسات\nلفترة محدودة',90,1010,440,48,'#96502c',{align:'right'}),
+    _tx('كراسات ومطبوعات  •  سوشيال ميديا  •  هوية بصرية',60,1180,580,34,'#8a3b1d',{font:'Almarai',w:800,align:'right'}),
+    ...pill100(320,1300,440,'احجزي الآن ←',_gr('#c25e3a','#8a3b1d'),'#ffffff'),
+    sig100(1080,1620,'#b0763a')]),
+  TC('lux100-quote','اقتباس ملهم برقوقي ذهبي 🦋',CAT100,1080,1620,_bgG('#1a0b2e','#3b1654',160),[
+    bg100('lux100-quote','خلفية اقتباس برقوقية',1080,1620),
+    _tx('“',440,240,200,140,GL,{font:'Playfair Display',w:700}),
+    _tx('الإبداع\nيبدأ\nبخطوة صغيرة',190,410,700,130,'#b8860b',{font:'Aref Ruqaa',w:700,lh:1.45,gold:true}),
+    ...div100(540,1010),
+    _B('كل يوم فرصة جديدة للنمو والجمال',240,1070,600,50,'#ddcdf2'),
+    _tx('@2ask4  •  Designer Inam',240,1200,600,42,'#ffffff',{font:'Montserrat',w:700}),
+    ...pill100(540,1330,420,'🦋 احفظ وشارك','none',GL),
+    _sh('pill',330,1330,420,84,'none',{stroke:{enabled:true,color:G,width:2}}),
+    sig100(1080,1620,GL)]),
+  TC('lux100-birthday','دعوة عيد ميلاد باستيل 🎂',CAT100,1080,1620,_bgG('#fffdf7','#fdeef2',160),[
+    bg100('lux100-birthday','خلفية عيد ميلاد باستيل',1080,1620),
+    _tx('عيد ميلاد سعيد',400,240,620,96,'#7c2d4e',{font:'Aref Ruqaa',w:700}),
+    _tx('Happy Birthday',510,365,400,48,'#b0763a',{font:'Great Vibes',w:700}),
+    ...div100(710,460,300),
+    _B('نحتفل بـ',560,500,300,48,'#9d4a63'),
+    _tx('سارة',510,575,400,108,'#b8860b',{font:'Aref Ruqaa',w:700,gold:true}),
+    _sh('rrect',430,760,250,135,'rgba(253,238,242,.95)',{rad:28,stroke:{enabled:true,color:'rgba(201,162,75,.6)',width:1.6}}),
+    _sh('rrect',720,760,250,135,'rgba(232,247,242,.95)',{rad:28,stroke:{enabled:true,color:'rgba(201,162,75,.6)',width:1.6}}),
+    _tx('📅 السبت\n14 حزيران',445,785,220,40,'#6d213c',{font:'Almarai',w:800,lh:1.5}),
+    _tx('🕖 الساعة\n7 مساءً',735,785,220,40,'#14532d',{font:'Almarai',w:800,lh:1.5}),
+    _tx('📍 قاعة ............................',460,945,500,46,'#6d213c',{font:'Almarai',w:700}),
+    _B('بانتظاركم لمشاركتنا الفرح ♥',460,1030,500,46,'#9d4a63'),
+    ...pill100(710,1150,420,'🎉 تأكيد الحضور',_gr('#f2a7bb','#d96b8c'),'#ffffff'),
+    sig100(1080,1620,'#b0763a')]),
   );
 })();
 
@@ -7527,6 +7468,10 @@ function renderLeft() {
       <div class="img-grid">${(window.INAM_GALLERY || []).filter(g => g.id.startsWith('art-')).map(g =>
         `<div class="img-cell" data-gallery="${g.id}"><img src="${g.src}" loading="lazy"><span class="img-name">${g.name}</span><div class="add-ov">${icon('plus')} إضافة</div></div>`).join('')}</div>
       <p class="note" style="font-size:11.5px;color:var(--mut);line-height:1.6;margin:6px 0 4px">اضغط أي رسم لإضافته لتصميمك. الغلاف الذهبي وخلفية الهلال تنضافان بحجم الصفحة كاملاً. صور أكثر في تبويب «خدمات».</p>
+      <div class="sec-title" style="margin-top:14px">خلفيات فخمة مثل العينات ✨ (18 خلفية)</div>
+      <div class="img-grid">${(window.INAM_GALLERY || []).filter(g => (g.id.startsWith('lux100-')||g.id.startsWith('lux101-'))).map(g =>
+        `<div class="img-cell" data-gallery="${g.id}"><img src="${g.src}" loading="lazy"><span class="img-name">${g.name}</span><div class="add-ov">${icon('plus')} إضافة</div></div>`).join('')}</div>
+      <p class="note" style="font-size:11.5px;color:var(--mut);line-height:1.6;margin:6px 0 4px">خلفيات فخمة فارغة احترافية لكل المقاسات (ستوري، منشور، A4، غلاف) — تنضاف بحجم الصفحة كاملاً مهما كان مقاس تصميمج، وتكتبين فوقها بخطوط التطبيق الفخمة. بعد إضافتها تكدرين تقصينها وتدوّرينها وتتحكمين بشفافيتها من الخصائص.</p>
       <div class="sec-title" style="margin-top:14px">أدوات احترافية ✨</div>
       <div class="tool-grid">
         <button class="tool-btn ${brushMode ? 'on' : ''}" data-action="brush-toggle">${icon('brush', 'ic-lg')}<span>رسم حر</span></button>
@@ -9186,6 +9131,7 @@ const ACTIONS = {
   'enhance-image': () => { const o = selObjects().find(x => x.type === 'image'); if (o) enhanceImage(o); },
   'designer-bot94': () => { if (isHomeOpen61()) freshFromHome61('مصمم ذكي 🤖'); openEditor('generate'); setTimeout(() => { const el = document.querySelector('[data-bot94-brief]'); if (el) el.focus(); }, 350); },
   'eraser96': () => openEraser96(),
+  'pinterest101': () => openPinterest101(),
   'upscale-hd': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 2); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'upscale-hd4': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 4); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'aspect-lock': () => { const o = selObjects()[0]; if (o) { o.lockAspect = !o.lockAspect; renderRight(); pushHistory(); toast(o.lockAspect ? '🔒 قُفلت نسبة الأبعاد' : '🔓 فُتح قفل نسبة الأبعاد', 'check'); } },
@@ -12717,7 +12663,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2027-01-01 • قوالب فخمة ✨</p>`;
+  <p class="app-version home-version">إصدار 2027-01-01 • خطوط فخمة ✨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -13057,7 +13003,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2027-01-01 • قوالب فخمة ✨</p>
+      <p class="splash74-version">إصدار 2027-01-01 • خطوط فخمة ✨</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -13134,7 +13080,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2027-01-01 • قوالب فخمة ✨</p>
+    <p class="splash74-version">إصدار 2027-01-01 • خطوط فخمة ✨</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -16907,3 +16853,26 @@ window.__inam53 = { addPageSameBg53, openPagesOverview53, handleSwipe53, updateP
 window.__inam63 = { smartPrompt, cleanSmartPrompt63, promptNegatives63, buildPrompt, explicitText65, wantsText65, exactTextClause65 };
 window.__inam54 = { renderGenBody, renderInamPage, chatSectionHtml, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
   get genState() { return PRO.genState; }, get gen() { return PRO.gen; }, state };
+
+/* Round101: بحث تصاميم بنترست المنشورة 📌 */
+function openPinterest101(){
+  document.querySelector('#pin101Modal')?.remove();
+  const chips=['دعوة زفاف','دعوة تخرج','تهنئة رمضان','شهادة تقدير','غلاف ملزمة','سيرة ذاتية','عيد ميلاد','اقتباس','تخفيضات','كراسة'];
+  const m=document.createElement('div'); m.id='pin101Modal'; m.className='modal';
+  m.innerHTML=`<div class="box" style="max-width:520px">
+    <div class="modal-head"><h3>📌 بحث تصاميم بنترست</h3><button class="btn-icon" data-pin101-close aria-label="إغلاق">✕</button></div>
+    <p class="note" style="font-size:12.5px;line-height:1.7">ابحثي عن تصاميم منشورة في بنترست للإلهام، واختاري مناسبة أو اكتبي بحثج:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${chips.map(c=>`<button class="btn" data-pin101-chip="${c}" style="min-height:44px">${c}</button>`).join('')}</div>
+    <input id="pin101Q" type="text" placeholder="مثال: دعوة زفاف ذهبية فخمة" style="width:100%;min-height:52px;font-size:16px;padding:10px;border-radius:12px">
+    <button class="btn btn-primary" id="pin101Go" style="width:100%;min-height:56px;font-size:17px;margin-top:12px">📌 ابحثي في بنترست</button>
+  </div>`;
+  document.body.appendChild(m);
+  const go=q=>{ q=(q||'').trim(); if(!q){toast('اكتبي شنو تبحثين عنه أولاً 📌','x');return;}
+    window.open('https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q+' تصميم قالب فخم'),'_blank'); };
+  m.querySelector('[data-pin101-close]').onclick=()=>m.remove();
+  m.addEventListener('click',e=>{ if(e.target===m) m.remove();
+    const ch=e.target.closest('[data-pin101-chip]'); if(ch) go(ch.dataset.pin101Chip); });
+  m.querySelector('#pin101Go').onclick=()=>go(m.querySelector('#pin101Q').value);
+  m.querySelector('#pin101Q').addEventListener('keydown',e=>{ if(e.key==='Enter') go(e.target.value); });
+  setTimeout(()=>m.querySelector('#pin101Q')?.focus(),150);
+}
