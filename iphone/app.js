@@ -16854,25 +16854,119 @@ window.__inam63 = { smartPrompt, cleanSmartPrompt63, promptNegatives63, buildPro
 window.__inam54 = { renderGenBody, renderInamPage, chatSectionHtml, wireGen, wireInamPage, genSize, buildPrompt, generateGallery,
   get genState() { return PRO.genState; }, get gen() { return PRO.gen; }, state };
 
-/* Round101: بحث تصاميم بنترست المنشورة 📌 */
-function openPinterest101(){
+/* Round102: بحث بنترست داخل التطبيق + استيراد التصميم للمحرر قابلاً للتعديل 📌 */
+const PIN_API102 = 'https://inam-community.designerinam.workers.dev';
+async function pinFetch102(url) {
+  const r = await fetch(url);
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || ('http_' + r.status));
+  return d;
+}
+async function pinImport102(pin, mode, name) {
+  toast('📌 دا أستورد التصميم من بنترست…', 'sparkle', 6000);
+  let dataUrl = null, lastErr = null;
+  for (const u of [pin.full, pin.img, pin.thumb].filter(Boolean)) {
+    try {
+      const r = await fetch(PIN_API102 + '/pinimg?url=' + encodeURIComponent(u));
+      if (!r.ok) throw new Error('http_' + r.status);
+      const blob = await r.blob();
+      if (!blob.size) throw new Error('empty');
+      dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(blob); });
+      break;
+    } catch (e) { lastErr = e; }
+  }
+  if (!dataUrl) { toast('تعذّر استيراد هذا التصميم — جرّبي تصميماً ثانياً 📌', 'x', 6000); return false; }
   document.querySelector('#pin101Modal')?.remove();
-  const chips=['دعوة زفاف','دعوة تخرج','تهنئة رمضان','شهادة تقدير','غلاف ملزمة','سيرة ذاتية','عيد ميلاد','اقتباس','تخفيضات','كراسة'];
-  const m=document.createElement('div'); m.id='pin101Modal'; m.className='modal';
-  m.innerHTML=`<div class="box" style="max-width:520px">
-    <div class="modal-head"><h3>📌 بحث تصاميم بنترست</h3><button class="btn-icon" data-pin101-close aria-label="إغلاق">✕</button></div>
-    <p class="note" style="font-size:12.5px;line-height:1.7">ابحثي عن تصاميم منشورة في بنترست للإلهام، واختاري مناسبة أو اكتبي بحثج:</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${chips.map(c=>`<button class="btn" data-pin101-chip="${c}" style="min-height:44px">${c}</button>`).join('')}</div>
-    <input id="pin101Q" type="text" placeholder="مثال: دعوة زفاف ذهبية فخمة" style="width:100%;min-height:52px;font-size:16px;padding:10px;border-radius:12px">
-    <button class="btn btn-primary" id="pin101Go" style="width:100%;min-height:56px;font-size:17px;margin-top:12px">📌 ابحثي في بنترست</button>
+  if (mode === 'bg') {
+    const img = new Image();
+    img.onload = () => {
+      const long = 1600, sc = long / Math.max(img.naturalWidth, img.naturalHeight);
+      const W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
+      openEditor();
+      loadDesignData({ inamTemplate: 1, id: tplSlug(name || 'تصميم بنترست') + '-' + Date.now().toString(36),
+        name: name || 'تصميم من بنترست 📌', cat: DESIGNER_CAT, ts: Date.now(),
+        canvas: { width: W, height: H, bg: '#ffffff', bgType: 'solid', pattern: 'none',
+          patternColor: 'rgba(212,175,55,.35)', gradient: { type: 'linear', angle: 45, stops: [{ color: '#6d5ef0', pos: 0 }, { color: '#9d5cff', pos: 1 }] } },
+        pages: [{ id: uid(), name: 'صفحة 1', objects: [
+          { type: 'image', name: 'تصميم بنترست — خلفية', src: dataUrl, x: 0, y: 0, width: W, height: H,
+            rotation: 0, opacity: 1, locked: false, isBackground: true, fit: 'cover', radius: 0,
+            stroke: { enabled: false, color: '#ffffff', width: 0 }, shadow: { ...NO_SHADOW },
+            filters: { brightness: 100, contrast: 100, saturate: 100, blur: 0, sepia: 0, grayscale: 0 } },
+          { type: 'text', name: 'نص قابل للتعديل', text: 'اكتبي هنا ✍️', x: Math.round(W * .2), y: Math.round(H * .82),
+            width: Math.round(W * .6), fontFamily: 'Amiri', fontSize: Math.max(28, Math.round(W * .045)),
+            fontWeight: 700, fontStyle: 'normal', color: '#7a1f3d', align: 'center', lineHeight: 1.3, letterSpacing: 0, shadow: { ...NO_SHADOW } },
+        ] }], pageIdx: 0, thumb: '' });
+      toast('📌 صار التصميم بالمحرر — عدّلي فوقه وضيفي عناصرج', 'check', 6000);
+    };
+    img.onerror = () => toast('تعذّر فتح الصورة المستوردة', 'x');
+    img.src = dataUrl;
+    return true;
+  }
+  openConvertTemplate(dataUrl, name || 'تصميم من بنترست 📌');
+  toast('✨ اضغطي «قراءة النص تلقائياً» حتى تصير كتابته قابلة للتعديل', 'sparkle', 7000);
+  return true;
+}
+function openPinterest101() {
+  document.querySelector('#pin101Modal')?.remove();
+  const chips = ['دعوة زفاف', 'دعوة تخرج', 'تهنئة رمضان', 'شهادة تقدير', 'غلاف ملزمة', 'سيرة ذاتية', 'عيد ميلاد', 'اقتباس', 'تخفيضات', 'كراسة'];
+  const m = document.createElement('div'); m.id = 'pin101Modal'; m.className = 'modal';
+  m.innerHTML = `<div class="box" style="max-width:640px;max-height:94dvh;overflow:auto">
+    <div class="modal-head"><h3>📌 تصاميم بنترست — استوردي وعدّلي</h3><button class="btn-icon" data-pin101-close aria-label="إغلاق">✕</button></div>
+    <p class="note" style="font-size:12.5px;line-height:1.7">ابحثي هنا داخل التطبيق، واضغطي أي تصميم حتى تستوردينه للمحرر وتعدّلين عليه. للإلهام والاستخدام الشخصي — لا تنشرينه كعملج.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${chips.map(c => `<button class="btn" data-pin101-chip="${c}" style="min-height:44px">${c}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px">
+      <input id="pin101Q" type="text" placeholder="مثال: دعوة زفاف ذهبية فخمة" style="flex:1;min-height:52px;font-size:16px;padding:10px;border-radius:12px">
+      <button class="btn btn-primary" id="pin101Go" style="min-height:52px;font-size:16px;padding:0 18px">📌 ابحثي</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="pin101Link" type="url" dir="ltr" placeholder="أو الصقي رابط تصميم من بنترست…" style="flex:1;min-height:48px;font-size:14px;padding:10px;border-radius:12px">
+      <button class="btn" id="pin101LinkGo" style="min-height:48px;padding:0 14px">استيراد الرابط</button>
+    </div>
+    <p id="pin102Status" class="note" style="font-size:13px;margin:10px 0"></p>
+    <div id="pin102Grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
   </div>`;
   document.body.appendChild(m);
-  const go=q=>{ q=(q||'').trim(); if(!q){toast('اكتبي شنو تبحثين عنه أولاً 📌','x');return;}
-    window.open('https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q+' تصميم قالب فخم'),'_blank'); };
-  m.querySelector('[data-pin101-close]').onclick=()=>m.remove();
-  m.addEventListener('click',e=>{ if(e.target===m) m.remove();
-    const ch=e.target.closest('[data-pin101-chip]'); if(ch) go(ch.dataset.pin101Chip); });
-  m.querySelector('#pin101Go').onclick=()=>go(m.querySelector('#pin101Q').value);
-  m.querySelector('#pin101Q').addEventListener('keydown',e=>{ if(e.key==='Enter') go(e.target.value); });
-  setTimeout(()=>m.querySelector('#pin101Q')?.focus(),150);
+  const status = t => { const el = m.querySelector('#pin102Status'); if (el) el.textContent = t; };
+  let pins = [];
+  const renderPins = () => {
+    const g = m.querySelector('#pin102Grid'); if (!g) return;
+    g.innerHTML = pins.map((pin, i) => `<div style="border:1px solid rgba(212,175,55,.45);border-radius:14px;overflow:hidden;background:#fff">
+      <img src="${pin.thumb}" alt="" loading="lazy" style="width:100%;display:block;aspect-ratio:3/4;object-fit:cover">
+      <div style="display:flex;flex-direction:column;gap:6px;padding:8px">
+        <button class="btn btn-primary" data-pin102-edit="${i}" style="min-height:48px;font-size:14px">✨ استيراد قابل للتعديل</button>
+        <button class="btn" data-pin102-bg="${i}" style="min-height:44px;font-size:14px">🖼️ خلفية بالمحرر</button>
+      </div></div>`).join('');
+  };
+  const search = async q => {
+    q = (q || '').trim(); if (!q) { toast('اكتبي شنو تبحثين عنه أولاً 📌', 'x'); return; }
+    status('📌 دا أبحث بتصاميم بنترست عن «' + q + '»…'); pins = []; renderPins();
+    try {
+      const d = await pinFetch102(PIN_API102 + '/pinterest?q=' + encodeURIComponent(q + ' تصميم قالب فخم'));
+      pins = d.pins || [];
+      status(pins.length ? 'لقينا ' + pins.length + ' تصميم — اضغطي «استيراد قابل للتعديل» على اللي يعجبج ✨' : 'ما لقينا نتائج — جرّبي كلمات ثانية 📌');
+      renderPins();
+    } catch (e) { status('تعذّر البحث هسه — تأكدي من النت وجرّبي مرة ثانية 📌'); }
+  };
+  m.querySelector('[data-pin101-close]').onclick = () => m.remove();
+  m.addEventListener('click', e => {
+    if (e.target === m) { m.remove(); return; }
+    const ch = e.target.closest('[data-pin101-chip]'); if (ch) { m.querySelector('#pin101Q').value = ch.dataset.pin101Chip; search(ch.dataset.pin101Chip); return; }
+    const ed = e.target.closest('[data-pin102-edit]'); if (ed) { pinImport102(pins[+ed.dataset.pin102Edit], 'edit', 'تصميم من بنترست 📌'); return; }
+    const bg = e.target.closest('[data-pin102-bg]'); if (bg) { pinImport102(pins[+bg.dataset.pin102Bg], 'bg', 'تصميم من بنترست 📌'); }
+  });
+  m.querySelector('#pin101Go').onclick = () => search(m.querySelector('#pin101Q').value);
+  m.querySelector('#pin101Q').addEventListener('keydown', e => { if (e.key === 'Enter') search(e.target.value); });
+  m.querySelector('#pin101LinkGo').onclick = async () => {
+    const link = (m.querySelector('#pin101Link').value || '').trim();
+    if (!link) { toast('الصقي رابط التصميم أولاً 📌', 'x'); return; }
+    status('📌 دا أستورد من الرابط…');
+    try {
+      if (/i\.pinimg\.com\//.test(link)) { await pinImport102({ full: link, img: link, thumb: link }, 'edit', 'تصميم من بنترست 📌'); return; }
+      const d = await pinFetch102(PIN_API102 + '/pinterest?pin=' + encodeURIComponent(link));
+      if (d.pins && d.pins[0]) await pinImport102(d.pins[0], 'edit', 'تصميم من بنترست 📌');
+      else status('ما كدرنا نقرأ هذا الرابط — جرّبي رابط صورة التصميم نفسه 📌');
+    } catch (e) { status('تعذّر استيراد الرابط — تأكدي منه وجرّبي مرة ثانية 📌'); }
+  };
+  setTimeout(() => m.querySelector('#pin101Q')?.focus(), 150);
 }
+window.__inam102 = { openPinterest101, pinImport102, pinFetch102 };
