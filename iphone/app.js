@@ -6057,6 +6057,80 @@ TEMPLATES.push(
 const DESIGNER_CAT = '👑 قوالب المصممة';
 const TEMPLATE_CATEGORIES = ['الكل', DESIGNER_CAT, ...new Set(TEMPLATES.map(t => t.cat || 'عام'))];
 function designerTplCount() { try { return loadMyTemplates().length + ((typeof onlineTpls !== 'undefined' && onlineTpls) ? onlineTpls.length : 0) + ((typeof communityTpls !== 'undefined' && communityTpls) ? communityTpls.length : 0); } catch { return 0; } }
+/* round103: تصنيف القوالب المنشورة — تختار القسم وينضاف بيه فعلياً */
+function publishedCats103() {
+  const cats = [];
+  try { loadMyTemplates().forEach(t => { if (t.cat) cats.push(t.cat); }); } catch (e) {}
+  try { (onlineTpls || []).forEach(t => { if (t.cat) cats.push(t.cat); }); } catch (e) {}
+  try { (communityTpls || []).forEach(t => { if (t.cat) cats.push(t.cat); }); } catch (e) {}
+  return cats;
+}
+function allTemplateCats103() {
+  return [...new Set([...TEMPLATE_CATEGORIES, ...publishedCats103(), 'عام'])];
+}
+function publishedCount103(cat) {
+  let n = 0;
+  try { n += loadMyTemplates().filter(t => t.cat === cat).length; } catch (e) {}
+  try { n += (onlineTpls || []).filter(t => t.cat === cat).length; } catch (e) {}
+  try { n += (communityTpls || []).filter(t => t.cat === cat).length; } catch (e) {}
+  return n;
+}
+function tplCatCount103(cat) {
+  if (cat === DESIGNER_CAT) return designerTplCount();
+  let base = 0;
+  try { base = visibleTemplates90().filter(t => t.cat === cat).length; } catch (e) { base = TEMPLATES.filter(t => t.cat === cat).length; }
+  return base + publishedCount103(cat);
+}
+function catPickerHtml103(selected) {
+  const cats = allTemplateCats103().filter(c => c !== 'الكل');
+  return `<div class="cat-chips" id="pubCatChips103" style="max-height:180px;overflow:auto">${cats.map(c =>
+    `<button type="button" class="cat-chip ${c === selected ? 'active' : ''}" data-pub-cat103="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>
+    <div class="size-field" style="margin-top:8px"><label>➕ أو قسم جديد من عندج</label>
+    <input type="text" id="pubCatNew103" placeholder="مثال: 💍 دعواتي الخاصة"></div>`;
+}
+function wireCatPicker103(m, initial) {
+  let sel = initial || DESIGNER_CAT;
+  m.querySelectorAll('[data-pub-cat103]').forEach(b => b.addEventListener('click', () => {
+    sel = b.dataset.pubCat103;
+    m.querySelectorAll('[data-pub-cat103]').forEach(x => x.classList.toggle('active', x === b));
+    const ni = m.querySelector('#pubCatNew103'); if (ni) ni.value = '';
+  }));
+  return () => {
+    const ni = m.querySelector('#pubCatNew103');
+    const custom = ni ? ni.value.trim() : '';
+    return custom || sel || DESIGNER_CAT;
+  };
+}
+function openRecat103(id) {
+  const t = loadMyTemplates().find(x => x.id === id); if (!t) return;
+  const old = $('#recatModal103'); if (old) old.remove();
+  const m = document.createElement('div');
+  m.id = 'recatModal103'; m.className = 'modal';
+  m.innerHTML = `<div class="box"><button class="btn btn-icon close-x" data-recat-close>✕</button>
+    <h3>📂 تصنيف القالب</h3>
+    <p class="size-note">«${escapeHtml(t.name)}» — اختاري بأي قسم ينضاف من أقسام القوالب:</p>
+    ${catPickerHtml103(t.cat || DESIGNER_CAT)}
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn" style="flex:1" data-recat-close>إلغاء</button>
+      <button class="btn btn-primary" style="flex:1.4" id="recatGo103">📂 انقله لهذا القسم</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  const getCat = wireCatPicker103(m, t.cat || DESIGNER_CAT);
+  m.querySelectorAll('[data-recat-close]').forEach(b => b.addEventListener('click', () => m.remove()));
+  m.querySelector('#recatGo103').addEventListener('click', () => {
+    const cat = getCat();
+    const list = loadMyTemplates();
+    const x = list.find(y => y.id === id); if (!x) { m.remove(); return; }
+    x.cat = cat; saveMyTemplates(list); m.remove();
+    toast('📂 صار «' + x.name + '» بقسم: ' + cat, 'check', 6000);
+    if (typeof renderLeft === 'function') renderLeft();
+    if (typeof renderHomeApp === 'function') renderHomeApp();
+  });
+}
+document.addEventListener('click', e => {
+  const rc = e.target.closest('[data-my-template-recat]');
+  if (rc) { openRecat103(rc.dataset.myTemplateRecat); }
+});
 
 function normalizeObj(o) {
   if (!o || typeof o !== 'object') return o;
@@ -7444,9 +7518,9 @@ function renderLeft() {
       <button class="btn btn-primary" data-publish-current style="width:100%;min-height:52px;font-size:16px;margin:10px 0">🌐 انشر تصميمي كقالب</button>
       ${ownerHiddenBar90()}
       <input type="search" id="tplSearch" class="lib-search" placeholder="🔍 ابحث عن قالب… مثال: كراسة، زفاف، يوتيوب" value="${escapeHtml(tplQuery)}">
-      <div class="cat-chips">${['المفضلة ⭐', 'الأخيرة 🕘', ...TEMPLATE_CATEGORIES].map(cat =>
+      <div class="cat-chips">${['المفضلة ⭐', 'الأخيرة 🕘', ...allTemplateCats103()].map(cat =>
         `<button class="cat-chip ${tplCat === cat ? 'active' : ''}" data-tplcat="${cat}">${cat}</button>`).join('')}</div>
-      ${tplCat === DESIGNER_CAT ? communityTemplatesHtml() + myTemplatesHtml() + onlineTemplatesHtml() : ''}
+      ${tplCat === DESIGNER_CAT ? communityTemplatesHtml() + myTemplatesHtml() + onlineTemplatesHtml() : (tplCat !== 'الكل' && tplCat !== 'المفضلة ⭐' && tplCat !== 'الأخيرة 🕘' ? communityTemplatesHtml(tplCat) + myTemplatesHtml(tplCat) + onlineTemplatesHtml(tplCat) : '')}
       <div class="sec-title">${tplCat === DESIGNER_CAT ? '👑 قوالب المصممة' : 'قوالب جاهزة'} <span class="hint">${tplCat === DESIGNER_CAT ? designerTplCount() + ' قالب مرفوع/منشور' : list.length + ' من ' + visibleTemplates90().length + ' قالباً'}</span></div>` +
       (list.length ? list.map(t =>
       `<button class="tpl-card" data-template="${t.id}">
@@ -11895,8 +11969,8 @@ function renderHomePage() {
   <div class="home-sec-head"><h2>قوالب قد تنال إعجابك</h2><button data-home-nav="templates">عرض الكل</button></div>
   <div class="home-row">${likeList.map(homeTplCard).join('')}</div>
   <div class="home-sec-head"><h2>استعراض فئات القوالب</h2></div>
-  <div class="home-cat-grid">${TEMPLATE_CATEGORIES.filter(c => c !== 'الكل').map(c =>
-    `<button class="home-cat" data-home-cat="${escapeHtml(c)}">${escapeHtml(c)}<span>${c === DESIGNER_CAT ? designerTplCount() : visibleTemplates90().filter(t => t.cat === c).length} قالب</span></button>`).join('')}
+  <div class="home-cat-grid">${allTemplateCats103().filter(c => c !== 'الكل').map(c =>
+    `<button class="home-cat" data-home-cat="${escapeHtml(c)}">${escapeHtml(c)}<span>${tplCatCount103(c)} قالب</span></button>`).join('')}
   </div>`;
 }
 let _projQuery46 = '';
@@ -12046,15 +12120,14 @@ function renderTemplatesPage() {
   ${ownerHiddenBar90()}
   <label class="home-search">${icon('search')}<input type="search" id="homeTplSearch" placeholder="ابحث في القوالب…" value="${escapeHtml(tplQuery)}"></label>
   ${templateActionsHtml()}
-  ${communityTemplatesHtml()}
-  ${onlineTemplatesHtml()}
-  ${designerGalleryHtml()}
-  ${myTemplatesHtml()}
-  <div class="cat-chips home-chips">${TEMPLATE_CATEGORIES.map(c =>
+  ${(tplCat === 'الكل' || tplCat === DESIGNER_CAT)
+    ? communityTemplatesHtml() + onlineTemplatesHtml() + designerGalleryHtml() + myTemplatesHtml()
+    : communityTemplatesHtml(tplCat) + onlineTemplatesHtml(tplCat) + myTemplatesHtml(tplCat)}
+  <div class="cat-chips home-chips">${allTemplateCats103().map(c =>
     `<button class="cat-chip ${tplCat === c ? 'active' : ''}" data-home-tplcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>
   <div class="home-sec-head"><h2>${tplCat === DESIGNER_CAT ? '👑 قوالب المصممة — مرفوعة ومحوّلة ومنشورة تلقائياً فوك' : 'استكشاف القوالب'}</h2><span class="home-count">${list.length} قالب</span></div>
-  <div class="home-cat-grid">${TEMPLATE_CATEGORIES.filter(c => c !== 'الكل').map(c =>
-    `<button class="home-cat ${tplCat === c ? 'active' : ''}" data-home-tplcat="${escapeHtml(c)}">${escapeHtml(c)}<span>${c === DESIGNER_CAT ? designerTplCount() : visibleTemplates90().filter(t => t.cat === c).length} قالب</span></button>`).join('')}</div>
+  <div class="home-cat-grid">${allTemplateCats103().filter(c => c !== 'الكل').map(c =>
+    `<button class="home-cat ${tplCat === c ? 'active' : ''}" data-home-tplcat="${escapeHtml(c)}">${escapeHtml(c)}<span>${tplCatCount103(c)} قالب</span></button>`).join('')}</div>
   ${list.length ? `<div class="home-tpl-grid">${list.map(homeTplCard).join('')}</div>`
     : '<div class="home-empty">🔍<b>لا توجد قوالب مطابقة</b><span>جرّبي كلمة ثانية</span></div>'}`;
 }
@@ -12663,7 +12736,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2027-01-01 • خطوط فخمة ✨</p>`;
+  <p class="app-version home-version">إصدار 2027-01-01 • تصنيف القوالب 📂</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -13003,7 +13076,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2027-01-01 • خطوط فخمة ✨</p>
+      <p class="splash74-version">إصدار 2027-01-01 • تصنيف القوالب 📂</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -13080,7 +13153,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2027-01-01 • خطوط فخمة ✨</p>
+    <p class="splash74-version">إصدار 2027-01-01 • تصنيف القوالب 📂</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -13236,7 +13309,7 @@ function openPublishDialog(getData, defaultName) {
   const old = $('#publishTplModal'); if (old) old.remove();
   const m = document.createElement('div');
   m.id = 'publishTplModal'; m.className = 'modal';
-  const cats = TEMPLATE_CATEGORIES.filter(c => c !== 'الكل');
+  const cats = allTemplateCats103().filter(c => c !== 'الكل');
   m.innerHTML = `<div class="box">
     <button class="btn btn-icon close-x" data-pub-close>✕</button>
     <h3>🌐 انشر كقالب أونلاين</h3>
@@ -13245,19 +13318,20 @@ function openPublishDialog(getData, defaultName) {
       <input type="text" id="pubTplName" value="${escapeHtml(defaultName || 'قالب Inam')}"></div>
     <div class="size-field" style="margin-bottom:12px"><label>اسم المصممة 👑 (يظهر على القالب: بتصميم…)</label>
       <input type="text" id="pubDesigner" value="${escapeHtml(designerName())}"></div>
-    <div class="size-field" style="margin-bottom:14px"><label>الفئة</label>
-      <select id="pubTplCat">${cats.map(c => `<option>${escapeHtml(c)}</option>`).join('')}<option>عام</option></select></div>
+    <div class="size-field" style="margin-bottom:14px"><label>📂 اختاري قسم القالب — بأي قسم ينضاف؟</label>
+      ${catPickerHtml103(DESIGNER_CAT)}</div>
     <div style="display:flex;gap:10px">
       <button class="btn" style="flex:1" data-pub-close>إلغاء</button>
       <button class="btn btn-primary" style="flex:1.4" id="pubTplGo">🏆 انشر عملك للمجتمع</button>
       ${getGhToken() ? '<button class="btn" style="flex:1" id="pubTplGithub">🌐 نشر GitHub (الموقع)</button>' : ''}
     </div></div>`;
   document.body.appendChild(m);
+  const getCat103 = wireCatPicker103(m, DESIGNER_CAT);
   m.querySelectorAll('[data-pub-close]').forEach(b => b.addEventListener('click', () => m.remove()));
   m.querySelector('#pubTplGo').addEventListener('click', async () => {
     if (!(await ensureDesignerAccount())) return;
     const name = m.querySelector('#pubTplName').value.trim() || 'قالب Inam';
-    const cat = m.querySelector('#pubTplCat').value;
+    const cat = getCat103();
     setDesignerName(m.querySelector('#pubDesigner').value);
     m.remove();
     const data = getData(name, cat);
@@ -13265,7 +13339,7 @@ function openPublishDialog(getData, defaultName) {
   });
   const ghBtn = m.querySelector('#pubTplGithub'); if (ghBtn) ghBtn.addEventListener('click', async () => {
     const name = m.querySelector('#pubTplName').value.trim() || 'قالب Inam';
-    const cat = m.querySelector('#pubTplCat').value;
+    const cat = getCat103();
     setDesignerName(m.querySelector('#pubDesigner').value);
     m.remove();
     const data = getData(name, cat);
@@ -13694,9 +13768,10 @@ async function openCommunityTemplate(id) {
     if (loadDesignData(res.data.template)) openEditor();
   } catch (e) { toast('تعذّر تحميل القالب — تأكدي من الإنترنت (' + ((e && e.message) || e) + ')', 'x', 8000); }
 }
-function communityTemplatesHtml() {
+function communityTemplatesHtml(cat103) {
   if (!_communityStarted) { _communityStarted = true; setTimeout(() => fetchCommunityTemplates(false), 80); }
-  const list = communityTpls || [];
+  const list = (communityTpls || []).filter(t => !cat103 || t.cat === cat103);
+  if (cat103 && !list.length) return '';
   let inner;
   if (communityState === 'loading' && !communityTpls) inner = '<div class="home-empty">🏆<b>جارٍ جلب أعمال المصممين...</b></div>';
   else if (list.length) inner = `<div class="home-tpl-grid">${list.map(t => `
@@ -13762,7 +13837,8 @@ document.addEventListener('click', e => {
   if (ct) { openCommunityTemplate(ct.dataset.communityTemplate); return; }
   if (e.target.closest('[data-open-moderation]')) { const om = $('#ownerModal'); if (om) om.remove(); openModerationPanel(); return; }
   const mc = e.target.closest('[data-my-template-community]');
-  if (mc) { const t = loadMyTemplates().find(x => x.id === mc.dataset.myTemplateCommunity); if (t) ensureDesignerAccount().then(ok => { if (ok) submitCommunityTemplate(t); }); return; }
+  if (mc) { const t = loadMyTemplates().find(x => x.id === mc.dataset.myTemplateCommunity);
+    if (t) openPublishDialog((name, cat) => ({ ...JSON.parse(JSON.stringify(t)), name, cat }), t.name || 'قالب Inam'); return; }
 });
 function designerGalleryHtml() {
   const list = onlineTpls || [];
@@ -13785,12 +13861,14 @@ document.addEventListener('click', e => {
   if (sh) { shareTemplate(sh.dataset.shareTemplate); }
 });
 
-function onlineTemplatesHtml() {
+function onlineTemplatesHtml(cat103) {
   if (!_onlineFetchStarted) { _onlineFetchStarted = true; setTimeout(() => fetchOnlineTemplates(false), 60); }
+  const list103 = (onlineTpls || []).filter(t => !cat103 || t.cat === cat103);
+  if (cat103 && !list103.length) return '';
   let inner = '';
   if (onlineTplState === 'loading' && !onlineTpls) inner = '<div class="home-empty">🌐<b>جارٍ جلب القوالب أونلاين...</b></div>';
-  else if (onlineTpls && onlineTpls.length) {
-    inner = `<div class="home-tpl-grid">${onlineTpls.map(t => `
+  else if (list103.length) {
+    inner = `<div class="home-tpl-grid">${list103.map(t => `
       <div class="home-tpl" style="cursor:default"><button data-online-template="${escapeHtml(t.id)}" style="all:unset;cursor:pointer;display:block;width:100%">
         ${t.thumb ? `<img src="${t.thumb}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:10px">` : '<span class="home-recent-art">🌐</span>'}
         <span class="home-tpl-name">${escapeHtml(t.name || 'قالب')}</span>
@@ -13800,8 +13878,8 @@ function onlineTemplatesHtml() {
   return `<div class="home-sec-head"><h2>👑 قوالب المصممة — المنشورة أونلاين 🌐</h2>
     <button data-online-refresh>🔄 تحديث</button></div>${inner}`;
 }
-function myTemplatesHtml() {
-  const list = loadMyTemplates();
+function myTemplatesHtml(cat103) {
+  const list = loadMyTemplates().filter(t => !cat103 || t.cat === cat103);
   if (!list.length) return '';
   return `<div class="home-sec-head"><h2>👑 قوالب المصممة — المرفوعة والمحوّلة</h2><span class="home-count">${list.length} قالب</span></div>
   <div class="home-tpl-grid">${list.map(t => `
@@ -13813,6 +13891,7 @@ function myTemplatesHtml() {
       <span style="display:flex;gap:6px;margin-top:8px">
         <button class="btn" style="flex:1;padding:6px 2px;font-size:12px" data-my-template-community="${escapeHtml(t.id)}">🏆 مجتمع</button>
         <button class="btn" style="flex:1;padding:6px 2px;font-size:12px" data-my-template-publish="${escapeHtml(t.id)}">🌐 GitHub</button>
+        <button class="btn" style="flex:1;padding:6px 2px;font-size:12px" data-my-template-recat="${escapeHtml(t.id)}">📂 تصنيف</button>
         <button class="btn" style="flex:1;padding:6px 2px;font-size:12px" data-my-template-export="${escapeHtml(t.id)}">⬇ ملف</button>
         <button class="btn btn-danger" style="flex:1;padding:6px 2px;font-size:12px" data-my-template-del="${escapeHtml(t.id)}">حذف</button>
       </span></div>`).join('')}</div>`;
@@ -13838,7 +13917,8 @@ document.addEventListener('click', e => {
   const mo = e.target.closest('[data-my-template-open]');
   if (mo) { const t = loadMyTemplates().find(x => x.id === mo.dataset.myTemplateOpen); if (t && loadDesignData(t)) openEditor(); return; }
   const mp = e.target.closest('[data-my-template-publish]');
-  if (mp) { const t = loadMyTemplates().find(x => x.id === mp.dataset.myTemplatePublish); if (t) publishTemplateData(t); return; }
+  if (mp) { const t = loadMyTemplates().find(x => x.id === mp.dataset.myTemplatePublish);
+    if (t) openPublishDialog((name, cat) => ({ ...JSON.parse(JSON.stringify(t)), name, cat }), t.name || 'قالب Inam'); return; }
   const me = e.target.closest('[data-my-template-export]');
   if (me) { const t = loadMyTemplates().find(x => x.id === me.dataset.myTemplateExport); if (t) exportMyTemplate(t); return; }
   const md = e.target.closest('[data-my-template-del]');
@@ -16248,7 +16328,7 @@ function movePage46(id, dir) {
 function saveAsTemplate46() {
   askName('اسم القالب', currentProjectName() || 'قالبي', name => {
     const t = addMyTemplate(serializeCurrentDesign(name, DESIGNER_CAT));
-    if (t) { toast('✅ حُفظ «' + t.name + '» بقوالبي', 'check', 6000); renderLeft(); }
+    if (t) { toast('✅ حُفظ «' + t.name + '» — اختاري قسمه 📂', 'check', 6000); renderLeft(); openRecat103(t.id); }
   });
 }
 
