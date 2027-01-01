@@ -7797,7 +7797,7 @@ function renderProBody() {
     <div class="service-card">
       <h4>🔍 رفع الدقة HD</h4>
       <span class="api-tag local">بدون إنترنت</span>
-      <p class="desc">حدّدي أي صورة أو ستيكر مكبّر وصارت دقته ضعيفة، واضغطي رفع الدقة: تحسين مثل Remini: إزالة تشويش وضبابية، تفاصيل وألوان حية، مع معاينة قبل/بعد قبل التطبيق.</p>
+      <p class="desc">حدّدي أي صورة أو ستيكر مكبّر وصارت دقته ضعيفة، واضغطي رفع الدقة: تكبير واضح يحافظ على الرسمة والألوان والشفافية بدون ظلال مكررة، مع معاينة قبل/بعد قبل التطبيق.</p>
       <div style="display:flex;gap:6px">
         <button class="btn btn-primary" data-action="upscale-hd" style="flex:1">🔍 رفع الدقة ×2</button>
         <button class="btn" data-action="upscale-hd4" style="flex:1">🔍 ×4</button>
@@ -12751,7 +12751,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2027-01-01 • احترافي جدا ✨</p>`;
+  <p class="app-version home-version">إصدار 2027-01-01 • HD واضح 🔍</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -13091,7 +13091,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2027-01-01 • احترافي جدا ✨</p>
+      <p class="splash74-version">إصدار 2027-01-01 • HD واضح 🔍</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -13168,7 +13168,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2027-01-01 • احترافي جدا ✨</p>
+    <p class="splash74-version">إصدار 2027-01-01 • HD واضح 🔍</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -16579,32 +16579,46 @@ function hdDetail98(f, w, h) {
   }
   return out;
 }
+function hdClampPremult107(f) {
+  /* Round107: Lanczos negative lobes + strong deblur made RGB exceed alpha
+     around die-cut edges -> bright triple ghost outlines (flask screenshot).
+     Premultiplied RGB must stay within [0, alpha]; clamp after every stage. */
+  for (let i = 0; i < f.length; i += 4) {
+    const a = Math.max(0, Math.min(255, f[i + 3])); f[i + 3] = a;
+    f[i] = Math.max(0, Math.min(a, f[i]));
+    f[i + 1] = Math.max(0, Math.min(a, f[i + 1]));
+    f[i + 2] = Math.max(0, Math.min(a, f[i + 2]));
+  }
+  return f;
+}
 function hdEnhancePixels(data, w, h, factor) {
-  const nw = Math.min(2560, Math.round(w * factor)), nh = Math.min(2560, Math.round(h * factor));
+  /* Round107 HD واضح: no Richardson-Lucy / multi-scale detail (they rang
+     into 3 ghost contours and changed the drawing). Faithful pipeline:
+     gentle bilateral -> Lanczos (aspect preserved, premult clamped) ->
+     one mild thresholded unsharp -> luminance-only detail on original
+     colours. Alpha is pixel-exact from the plain resize, so the sticker
+     shape, tiny details and colours stay exactly as drawn. */
+  const scale = Math.min(factor || 2, 2560 / Math.max(w, h));
+  const nw = Math.max(1, Math.round(w * scale)), nh = Math.max(1, Math.round(h * scale));
   const orig = hdToPremult(data);
-  const ref = hdLanczosResize(orig, w, h, nw, nh); /* colour/shape reference */
-  /* Round98 HD مثل Remini — تحسين حقيقي قوي:
-     1) إزالة تشويش حافظة للحواف بالمقاس الأصلي 2) تكبير Lanczos
-     3) إزالة ضبابية Richardson-Lucy 4) حدة متعددة المقاييس
-     5) تفاصيل + تباين محلي + ألوان حية 6) مزج مع مرجع الألوان
-     الألفا تبقى مطابقة للأصل فلا تتحرك الحواف/الرسمة. */
-  const clean = hdBilateral(orig, w, h, .5);
-  let f = hdLanczosResize(clean, w, h, nw, nh);
-  f = hdDeblurRL(f, nw, nh, factor >= 4 ? 5 : 4);
-  f = hdUnsharp(f, nw, nh, .85, 1.2);
-  f = hdDetail98(f, nw, nh);
+  const ref = hdClampPremult107(hdLanczosResize(orig, w, h, nw, nh));
+  const clean = hdBilateral(orig, w, h, .28);
+  let f = hdClampPremult107(hdLanczosResize(clean, w, h, nw, nh));
   for (let i = 3; i < f.length; i += 4) f[i] = ref[i]; /* alpha exact */
-  hdPreserveColor91.clamp98 = 42;
+  f = hdUnsharp(f, nw, nh, .6, 1.6);
+  for (let i = 3; i < f.length; i += 4) f[i] = ref[i]; /* alpha exact again */
+  hdClampPremult107(f);
+  hdPreserveColor91.clamp98 = 16;
   const preserved = hdPreserveColor91(ref, f);
   hdPreserveColor91.clamp98 = 8;
   const out = new Float32Array(f.length);
   for (let i = 0; i < f.length; i += 4) {
-    out[i] = f[i] * .68 + preserved[i] * .32;
-    out[i + 1] = f[i + 1] * .68 + preserved[i + 1] * .32;
-    out[i + 2] = f[i + 2] * .68 + preserved[i + 2] * .32;
+    out[i] = f[i] * .45 + preserved[i] * .55;
+    out[i + 1] = f[i + 1] * .45 + preserved[i + 1] * .55;
+    out[i + 2] = f[i + 2] * .45 + preserved[i + 2] * .55;
     out[i + 3] = ref[i + 3];
   }
-  return { data: hdFromPremult(out), w: nw, h: nh };
+  return { data: hdFromPremult(hdClampPremult107(out)), w: nw, h: nh };
 }
 function hdSharpenCanvas(c, amt) { /* compat wrapper, now alpha-aware unsharp */
   const x = c.getContext('2d'), id = x.getImageData(0, 0, c.width, c.height);
@@ -16624,41 +16638,46 @@ function hdUpscaleCanvas(img, factor) {
   return out;
 }
 function hdPreview98(o, beforeSrc, c, factor, before, resolve) {
-  let url = c.toDataURL('image/webp', .96);
+  let url = c.toDataURL('image/webp', .98);
   if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
   const apply = () => {
     o.src = url; o.hdUpscaled = (o.hdUpscaled || 1) * factor;
     if (o.galId) delete o.galId;
     ensureImage(o.src).then(() => render());
     render(); renderRight(); pushHistory();
-    toast('✨ تحسّنت الدقة مثل Remini: ' + before + ' ← ' + c.width + '×' + c.height + ' — تفاصيل أوضح وألوان حية، نفس الحجم والمكان', 'check', 7000);
+    toast('🔍 HD واضح: ' + before + ' ← ' + c.width + '×' + c.height + ' — نفس الرسمة والألوان والشفافية، بدون ظلال مكررة', 'check', 7000);
     resolve(true);
   };
   try {
     const old = document.querySelector('#hd98Modal'); if (old) old.remove();
     const m = document.createElement('div'); m.id = 'hd98Modal'; m.className = 'modal';
+    /* Round107: before/after are the SAME box (absolute inset:0, contain)
+       and the before layer is revealed with clip-path only. The old code
+       set the before <img> width from the modal box, misaligning it over
+       the after image so one sticker looked like three ghosts. */
     m.innerHTML = `<div class="box" style="max-width:560px">
-      <h3>✨ HD مثل Remini — قبل / بعد</h3>
+      <h3>🔍 HD واضح — قبل / بعد</h3>
       <p class="size-note">${before} ← ${c.width}×${c.height} • حرّكي المؤشر وقارني التفاصيل</p>
-      <div style="position:relative;overflow:hidden;border-radius:16px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/22px 22px">
-        <img src="${url}" style="display:block;width:100%;max-height:52dvh;object-fit:contain">
-        <div data-hd98-before style="position:absolute;inset:0;overflow:hidden;width:50%;border-inline-end:3px solid #d4af37">
-          <img src="${beforeSrc}" style="display:block;height:100%;object-fit:contain">
-        </div>
-        <span style="position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.65);color:#fff;padding:3px 10px;border-radius:99px;font-size:12px">قبل</span>
-        <span style="position:absolute;top:8px;inset-inline-end:8px;background:#d4af37;color:#2b1d05;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:900">بعد ✨</span>
+      <div data-hd107-stage style="position:relative;overflow:hidden;border-radius:16px;aspect-ratio:${c.width}/${c.height};max-height:52dvh;margin:0 auto;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/22px 22px">
+        <img src="${url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+        <img data-hd107-before src="${beforeSrc}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 0 50%)">
+        <div data-hd107-line style="position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1px;background:#d4af37;pointer-events:none"></div>
+        <span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;padding:3px 10px;border-radius:99px;font-size:12px">قبل</span>
+        <span style="position:absolute;top:8px;left:8px;background:#d4af37;color:#2b1d05;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:900">بعد ✨</span>
       </div>
-      <input type="range" min="0" max="100" value="50" data-hd98-range style="width:100%;margin:14px 0">
+      <input type="range" min="0" max="100" value="50" data-hd98-range style="width:100%;margin:14px 0" dir="ltr">
       <div style="display:flex;gap:10px">
         <button class="btn" style="flex:1" data-hd98-cancel>إلغاء</button>
         <button class="btn btn-primary" style="flex:1.6" data-hd98-apply>✨ تطبيق التحسين</button>
       </div></div>`;
     document.body.appendChild(m);
-    const beforeBox = m.querySelector('[data-hd98-before]');
-    const beforeImg = beforeBox.querySelector('img');
-    const sync = () => { beforeImg.style.width = m.querySelector('div').clientWidth + 'px'; };
-    requestAnimationFrame(sync);
-    m.querySelector('[data-hd98-range]').addEventListener('input', e => { beforeBox.style.width = e.target.value + '%'; sync(); });
+    const beforeImg = m.querySelector('[data-hd107-before]');
+    const line = m.querySelector('[data-hd107-line]');
+    m.querySelector('[data-hd98-range]').addEventListener('input', e => {
+      const v = +e.target.value;
+      beforeImg.style.clipPath = 'inset(0 0 0 ' + v + '%)';
+      line.style.left = v + '%';
+    });
     m.querySelector('[data-hd98-cancel]').addEventListener('click', () => { m.remove(); resolve(false); });
     m.querySelector('[data-hd98-apply]').addEventListener('click', () => { m.remove(); apply(); });
   } catch (e) { apply(); }
@@ -16666,7 +16685,7 @@ function hdPreview98(o, beforeSrc, c, factor, before, resolve) {
 function upscaleImageHD(o, factor) {
   if (!o || o.type !== 'image' || !o.src) return Promise.resolve(false);
   factor = factor || 2;
-  toast('✨ جارٍ تحسين HD مثل Remini: إزالة ضبابية وتشويش + تفاصيل وألوان حية…', 'sparkle', 8000);
+  toast('🔍 جارٍ رفع الدقة HD بوضوح — نفس الرسمة والألوان…', 'sparkle', 8000);
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => setTimeout(() => { /* let toast paint before heavy work */
