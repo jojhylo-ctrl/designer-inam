@@ -9220,6 +9220,7 @@ const ACTIONS = {
   'pinterest101': () => openPinterest101(),
   'pro104': () => openPro104(),
   'canva105': () => openCanva105(),
+  'pro106': () => openPro106(),
   'upscale-hd': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 2); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'upscale-hd4': () => { const o = selObjects().find(x => x.type === 'image') || (state.objects||[]).filter(x=>x.type==='image'&&x.visible!==false).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0]; if (o) { state.selection=[o.id]; render(); upscaleImageHD(o, 4); } else toast('ضيفي صورة أو ستيكر أولاً ثم اضغطي رفع الدقة HD 🔍', 'x'); },
   'aspect-lock': () => { const o = selObjects()[0]; if (o) { o.lockAspect = !o.lockAspect; renderRight(); pushHistory(); toast(o.lockAspect ? '🔒 قُفلت نسبة الأبعاد' : '🔓 فُتح قفل نسبة الأبعاد', 'check'); } },
@@ -12750,7 +12751,7 @@ function renderMorePage() {
     <button data-more="help"><span>❓ المساعدة والاختصارات</span><i>‹</i></button>
     <button data-more="theme"><span>🌙 الموضوع: بنفسجي فخم ذهبي</span><i>✓</i></button>
   </div>
-  <p class="app-version home-version">إصدار 2027-01-01 • مثل كانفا ✨</p>`;
+  <p class="app-version home-version">إصدار 2027-01-01 • احترافي جدا ✨</p>`;
 }
 function renderHomeApp() {
   const body = $('#homeBody'); if (!body) return;
@@ -13090,7 +13091,7 @@ function openDesignerAccount(welcome) {
         <button class="splash74-google" id="accGoogle">🔵 الدخول بحساب Google</button>
         <p class="splash74-note">التسجيل للهوية والتواصل فقط — بدون كلمة سر وبدون رمز تحقق، وإيميلج ما يظهر للعامة.</p>
       </div>
-      <p class="splash74-version">إصدار 2027-01-01 • مثل كانفا ✨</p>
+      <p class="splash74-version">إصدار 2027-01-01 • احترافي جدا ✨</p>
     </div>`;
   } else {
   m.innerHTML = `<div class="box">
@@ -13167,7 +13168,7 @@ function showSplashGreeting74() {
     <div class="splash74-bfly"><span class="bfly-flap" role="img" aria-label="فراشة Inam الذهبية ترفرف"><span class="bfly-wing bfly-wing-l"></span><span class="bfly-wing bfly-wing-r"></span><span class="bfly-sparkles" aria-hidden="true"></span></span></div>
     <h1>Inam Almakki <i>Designer</i></h1>
     <p class="splash74-greet">أهلاً بيج ${escapeHtml(first)} 🦋</p>
-    <p class="splash74-version">إصدار 2027-01-01 • مثل كانفا ✨</p>
+    <p class="splash74-version">إصدار 2027-01-01 • احترافي جدا ✨</p>
   </div>`;
   document.body.appendChild(d);
   const hide = () => { d.classList.add('splash74-out'); setTimeout(() => d.remove(), 420); };
@@ -17568,3 +17569,134 @@ function openCanva105(){
 window.__inam105={openCanva105,bulkCreate105,parseBulk105,expandImage105,styleMatch105,animateAll105,
   accessibility105,fixContrast105,findReplace105,saveSnapshot105,restoreSnapshot105,translateDesign105,
   paletteFromPixels105,contrast105};
+
+/* ===== Round106: أدوات احترافية جدا (كود أصلي) ===== */
+function _sh106(shape,x,y,w,h,color){const o=newShape(shape,x,y);o.width=w;o.height=h;o.fill={type:'solid',color};o.stroke={enabled:false,color:'#000',width:1};o.shadow={enabled:true,color:'#000',x:0,y:6,blur:16,opacity:.18};return o;}
+function _tx106(x,y,w,text,size,color,font,weight,align){const o=newText(x,y,text,size,weight||700);o.width=w;o.color=color;o.fontFamily=font||'Almarai';o.align=align||'center';recalcTextH(o);return o;}
+function _done106(objs,msg){state.objects.push(...objs);state.selection=[objs[objs.length-1].id];renderRight();renderFloat();render();pushHistory();toast(msg,'sparkle',6000);}
+function sticky106(color,label){const W=state.canvas.width,H=state.canvas.height,s=Math.min(W,H)*.34,x=W/2-s/2,y=H/2-s/2;
+  const bg=_sh106('rrect',x,y,s,s,color);bg.radius=18;bg.rotation=-2;
+  const pin=_sh106('ellipse',x+s/2-16,y+14,32,32,'#e53170');
+  const t=_tx106(x+24,y+s*.3,s-48,label||'اكتبي ملاحظتج 📌',Math.max(28,s*.11),'#3b2f13','Almarai',800);
+  _done106([bg,pin,t],'📌 انضافت ملاحظة لاصقة — اضغطي النص وعدّليه');return t;}
+function connector106(a,b){const sel=selObjects().filter(o=>o.visible!==false);
+  a=a||sel[0];b=b||sel[1];const W=state.canvas.width,H=state.canvas.height;
+  const p1=a?{x:a.x+a.width/2,y:a.y+a.height/2}:{x:W*.25,y:H/2};
+  const p2=b?{x:b.x+b.width/2,y:b.y+b.height/2}:{x:W*.75,y:H/2};
+  const len=Math.max(60,Math.hypot(p2.x-p1.x,p2.y-p1.y));
+  const o=newShape('arrow',p1.x,p1.y-14);o.width=len;o.height=28;
+  o.rotation=Math.atan2(p2.y-p1.y,p2.x-p1.x)*180/Math.PI;
+  o.fill={type:'solid',color:'#d4af37'};o.stroke={enabled:true,color:'#b8860b',width:3};
+  _done106([o],'🔗 انضاف موصّل — حددي عنصرين قبلها حتى يربط بينهم');return o;}
+function mindMap106(){const W=state.canvas.width,H=state.canvas.height,cx=W/2,cy=H/2,objs=[];
+  const cols=['#fde68a','#fbcfe8','#a7f3d0','#bfdbfe'],labs=['فكرة ١','فكرة ٢','فكرة ٣','فكرة ٤'];
+  const pos=[[-.32,-.3],[.32,-.3],[-.32,.3],[.32,.3]];
+  pos.forEach((p,i)=>{const x=cx+p[0]*W,y=cy+p[1]*H,len=Math.hypot(x-cx,y-cy);
+    const ln=newShape('arrow',cx,cy-12);ln.width=len;ln.height=24;
+    ln.rotation=Math.atan2(y-cy,x-cx)*180/Math.PI;ln.fill={type:'solid',color:'#d4af37'};
+    ln.stroke={enabled:true,color:'#b8860b',width:3};objs.push(ln);
+    const s=Math.min(W,H)*.24;objs.push(_sh106('rrect',x-s/2,y-s/2,s,s*.72,cols[i]));
+    objs.push(_tx106(x-s/2+14,y-30,s-28,labs[i],Math.max(26,s*.13),'#3b2f13','Almarai',800));});
+  const cw=Math.min(W,H)*.36;objs.push(_sh106('ellipse',cx-cw/2,cy-cw*.28,cw,cw*.56,'#2b1055'));
+  objs.push(_tx106(cx-cw/2+16,cy-34,cw-32,'الفكرة الرئيسية 🧠',Math.max(30,cw*.12),'#f5c542','Aref Ruqaa',700));
+  _done106(objs,'🧠 خريطة ذهنية جاهزة — عدّلي كل فكرة بنقرة');}
+function parseSheet106(txt){return String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean)
+  .map(s=>{const p=s.split(/[:：,]/);return{label:(p[0]||'').trim(),value:parseFloat(String(p[1]||'').replace(/[^\d.\-]/g,''))||0};})
+  .filter(d=>d.label);}
+function sheetCalc106(rows){const sum=rows.reduce((a,d)=>a+d.value,0);
+  return{sum,avg:rows.length?sum/rows.length:0,max:rows.length?Math.max(...rows.map(d=>d.value)):0,
+    min:rows.length?Math.min(...rows.map(d=>d.value)):0};}
+function insertSheet106(txt){const rows=parseSheet106(txt);if(!rows.length){toast('اكتبي بيانات الجدول: الاسم:القيمة 🧮','x');return null;}
+  const c=sheetCalc106(rows),W=state.canvas.width,w=Math.min(W*.86,900),x=(W-w)/2;
+  let y=state.canvas.height*.12;const rh=Math.max(54,Math.min(84,state.canvas.height*.07)),objs=[];
+  objs.push(_sh106('rrect',x,y,w,rh,'#2b1055'));
+  objs.push(_tx106(x+16,y+rh*.22,w*.55,'البند',rh*.42,'#f5c542','Almarai',900,'right'));
+  objs.push(_tx106(x+w*.6,y+rh*.22,w*.36,'القيمة',rh*.42,'#f5c542','Almarai',900,'center'));y+=rh+6;
+  rows.slice(0,14).forEach((d,i)=>{objs.push(_sh106('rrect',x,y,w,rh,i%2?'#f5f0ff':'#ffffff'));
+    objs.push(_tx106(x+16,y+rh*.24,w*.55,d.label,rh*.4,'#2b1055','Almarai',700,'right'));
+    objs.push(_tx106(x+w*.6,y+rh*.24,w*.36,String(d.value),rh*.4,'#7c2d4e','Almarai',900,'center'));y+=rh+6;});
+  objs.push(_sh106('rrect',x,y,w,rh*1.15,'#d4af37'));
+  objs.push(_tx106(x+16,y+rh*.3,w-32,'المجموع: '+c.sum+'  •  المتوسط: '+(Math.round(c.avg*100)/100)+'  •  الأعلى: '+c.max,rh*.4,'#2b1055','Almarai',900));
+  _done106(objs,'🧮 جدول حسابي جاهز بالمجموع والمتوسط');return c;}
+function splitDoc106(txt,per){const words=String(txt||'').trim().split(/\s+/).filter(Boolean),pages=[];let cur='';
+  words.forEach(w=>{if((cur+' '+w).length>(per||850)&&cur){pages.push(cur);cur=w;}else cur=cur?cur+' '+w:w;});
+  if(cur)pages.push(cur);return pages;}
+function longDoc106(title,txt){const chunks=splitDoc106(txt);if(!chunks.length){toast('الصقي نص المستند أولاً 📝','x');return 0;}
+  const W=state.canvas.width,H=state.canvas.height;
+  chunks.forEach((chunk,i)=>{const objs=[];
+    objs.push(_tx106(W*.1,H*.06,W*.8,(title||'مستند')+(chunks.length>1?' — '+(i+1)+'/'+chunks.length:''),Math.max(36,W*.045),'#2b1055','Aref Ruqaa',700));
+    const body=_tx106(W*.1,H*.16,W*.8,chunk,Math.max(26,W*.028),'#22223b','Almarai',500,'right');body.lineHeight=1.7;recalcTextH(body);objs.push(body);
+    if(i===0){state.objects.push(...objs);}
+    else state.pages.splice(state.pageIdx+i,0,{id:uid(),name:'مستند '+(i+1),objects:objs});});
+  renderLeft();renderRight();render();pushHistory();
+  toast('📝 المستند صار '+chunks.length+' صفحة — مرّري بين الصفحات','check',7000);return chunks.length;}
+function calendar106(){const W=state.canvas.width,H=state.canvas.height,objs=[],days=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const x0=W*.06,y0=H*.14,cw=W*.88/7,ch=Math.min(H*.13,cw*.95);
+  objs.push(_tx106(W*.1,H*.04,W*.8,'🗓️ مخطط محتوى الشهر',Math.max(36,W*.05),'#2b1055','Aref Ruqaa',700));
+  days.forEach((d,i)=>{objs.push(_sh106('rrect',x0+i*cw+3,y0,cw-6,ch*.55,'#2b1055'));
+    objs.push(_tx106(x0+i*cw+3,y0+ch*.1,cw-6,d,Math.max(18,cw*.17),'#f5c542','Almarai',900));});
+  for(let n=1;n<=30;n++){const col=(n-1)%7,row=Math.floor((n-1)/7),x=x0+col*cw+3,y=y0+ch*.65+row*(ch+6);
+    objs.push(_sh106('rrect',x,y,cw-6,ch,n%7===6?'#fdf2f8':'#ffffff'));
+    objs.push(_tx106(x+6,y+8,cw-12,String(n),Math.max(20,cw*.2),'#7c2d4e','Almarai',900,'right'));}
+  _done106(objs,'🗓️ تقويم محتوى جاهز — اكتبي خطتج بكل يوم');}
+function fontPair106(kind){const pairs={wedding:['Aref Ruqaa','Almarai','سارة ♥ علي','بكل الحب ندعوكم لحضور حفل زفافنا'],
+  royal:['Rakkas','Almarai','مبروك التخرج','بكل فخر واعتزاز نحتفل بنجاحك'],
+  sale:['Katibeh','Almarai','تخفيضات كبرى','خصم حتى 50% لفترة محدودة'],
+  quote:['Aref Ruqaa','Almarai','الإبداع يبدأ بخطوة','كل يوم فرصة جديدة للنمو والجمال']};
+  const p=pairs[kind]||pairs.wedding,W=state.canvas.width,H=state.canvas.height;
+  const h=_tx106(W*.1,H*.36,W*.8,p[2],Math.max(56,W*.09),'#2b1055',p[0],700);
+  const s=_tx106(W*.15,H*.36+Math.max(90,W*.13),W*.7,p[3],Math.max(30,W*.038),'#7c2d4e',p[1],700);
+  _done106([h,s],'✍️ زوج خطوط فخم جاهز — عدّلي النصين');}
+function openPro106(){const old=document.querySelector('#pro106Modal');if(old)old.remove();
+  const pg=page()||{};const comments=pg.comments106||[];
+  const m=document.createElement('div');m.id='pro106Modal';m.className='modal';
+  const btn=(act,label)=>'<button class="btn" data-p106="'+act+'">'+label+'</button>';
+  m.innerHTML='<div class="box" style="max-width:640px;max-height:92dvh;overflow:auto">'
+   +'<h3>👑 احترافي جدا</h3><p class="size-note">سبورة وملاحظات وجداول ومستندات وتقويم محتوى وأزواج خطوط — كلها قابلة للتعديل.</p>'
+   +'<h4>📌 سبورة وملاحظات لاصقة</h4><div class="pro104-grid">'
+   +btn('sticky-gold','📌 ملاحظة ذهبية')+btn('sticky-pink','🌸 ملاحظة وردية')
+   +btn('mind','🧠 خريطة ذهنية')+btn('connector','🔗 موصّل بسهم')
+   +btn('hd-all','🔍 دقة كل الستيكرات HD')+btn('sticky-green','💚 ملاحظة خضراء')+'</div>'
+   +'<h4>🧮 جدول حسابي (كل سطر: الاسم:القيمة)</h4>'
+   +'<textarea id="p106Sheet" rows="4" style="width:100%" placeholder="تصميم شعار:150&#10;دعوة زفاف:200&#10;غلاف كراسة:100"></textarea>'
+   +'<div class="pro104-grid">'+btn('sheet','🧮 أنشئي الجدول والمجموع')+btn('calendar','🗓️ تقويم محتوى')+'</div>'
+   +'<h4>📝 مستند طويل يصير صفحات</h4>'
+   +'<input id="p106DocTitle" style="width:100%;margin-bottom:6px" placeholder="عنوان المستند">'
+   +'<textarea id="p106Doc" rows="4" style="width:100%" placeholder="الصقي النص الطويل هنا…"></textarea>'
+   +'<div class="pro104-grid">'+btn('doc','📝 حوّليه لصفحات')+btn('pair-wedding','✍️ خطوط زفاف')+'</div>'
+   +'<h4>✍️ أزواج خطوط فخمة</h4><div class="pro104-grid">'
+   +btn('pair-royal','👑 ملكي')+btn('pair-sale','🏷️ تخفيضات')+btn('pair-quote','💜 اقتباس')+btn('close','✓ تم')+'</div>'
+   +'<h4>🎤 ملاحظات المقدّم لهاي الصفحة</h4>'
+   +'<textarea id="p106Note" rows="3" style="width:100%" placeholder="شنو تقولين وانتِ تعرضين هاي الشريحة…">'+escapeHtml(pg.note106||'')+'</textarea>'
+   +'<div class="pro104-grid">'+btn('note','🎤 احفظي الملاحظة')+btn('comment-add','💬 ضيفي تعليق')+'</div>'
+   +'<input id="p106Comment" style="width:100%;margin-top:6px" placeholder="تعليق أو مهمة على التصميم…">'
+   +(comments.length?'<h4>💬 تعليقات ومهام</h4>'+comments.map((c,i)=>'<button class="btn" data-p106-del="'+i+'" style="width:100%;margin-bottom:6px;min-height:46px">'+(c.done?'✅ ':'☐ ')+escapeHtml(c.text)+' — اضغطي للإنجاز/الحذف</button>').join(''):'')
+   +'</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m){m.remove();return;}
+    const del=e.target.closest('[data-p106-del]');
+    if(del){const i=+del.dataset.p106Del,c=pg.comments106[i];
+      if(c&&!c.done){c.done=true;}else pg.comments106.splice(i,1);
+      pushHistory();openPro106();return;}
+    const b=e.target.closest('[data-p106]');if(!b)return;const act=b.dataset.p106;
+    if(act==='close'){m.remove();return;}
+    if(act==='sticky-gold')sticky106('#fde68a');
+    else if(act==='sticky-pink')sticky106('#fbcfe8');
+    else if(act==='mind')mindMap106();
+    else if(act==='hd-all')enhanceAll106();
+    else if(act==='sticky-green')sticky106('#a7f3d0');
+    else if(act==='connector')connector106();
+    else if(act==='sheet'){insertSheet106(m.querySelector('#p106Sheet').value);m.remove();return;}
+    else if(act==='calendar')calendar106();
+    else if(act==='doc'){longDoc106(m.querySelector('#p106DocTitle').value.trim(),m.querySelector('#p106Doc').value);m.remove();return;}
+    else if(act.startsWith('pair-'))fontPair106(act.slice(5));
+    else if(act==='note'){pg.note106=m.querySelector('#p106Note').value;pushHistory();toast('🎤 انحفظت ملاحظة المقدّم لهاي الصفحة','check',6000);m.remove();return;}
+    else if(act==='comment-add'){const v=m.querySelector('#p106Comment').value.trim();
+      if(!v){toast('اكتبي التعليق أولاً 💬','x');return;}
+      pg.comments106=pg.comments106||[];pg.comments106.push({text:v,done:false,ts:Date.now()});
+      pushHistory();openPro106();return;}
+    m.remove();});}
+function enhanceAll106(){const list=state.objects.filter(o=>o.type==='image'&&o.src&&!o.hdUpscaled&&o.visible!==false);
+  list.forEach(o=>autoEnhanceSticker104(o,{id:o.artId104||o.id,src:o.src,w:o.nativeW||0}));
+  toast(list.length?('🔍 دا أرفع دقة '+list.length+' ستيكر/صورة بالخلفية — ثواني وتتوضّح'):'كل الستيكرات أصلاً بدقة عالية ✨','sparkle',7000);return list.length;}
+window.__inam106={openPro106,sticky106,connector106,mindMap106,parseSheet106,sheetCalc106,insertSheet106,splitDoc106,longDoc106,calendar106,fontPair106,enhanceAll106};

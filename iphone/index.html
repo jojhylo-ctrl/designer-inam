@@ -23,7 +23,6 @@
   <div class="splash-sub">محرر التصميم الاحترافي 🦋</div>
 </div>
 <div id="app">
-  <!-- ================= Top bar ================= -->
   <header id="topbar">
     <div class="brand">
       <div class="brand-logo">
@@ -34,30 +33,23 @@
         <span>محرر التصميم الاحترافي</span>
       </div>
     </div>
-
     <span class="api-badge" id="apiBadge"><i></i><span id="apiBadgeTxt">API</span></span>
     <div class="tb-sep"></div>
-
     <div class="tb-group">
       <button class="btn-icon hist-btn" data-action="undo" title="↩ راجع — تراجع عن آخر خطوة (Ctrl+Z)" aria-label="راجع" id="btnUndo"></button>
       <button class="btn-icon hist-btn" data-action="redo" title="↪ متقدم — إعادة الخطوة (Ctrl+Y)" aria-label="متقدم" id="btnRedo"></button>
     </div>
-
     <div class="tb-group zoom-group">
       <button class="btn-icon" data-action="zoom-out" title="تصغير" id="btnZoomOut"></button>
       <span class="zval" id="zoomVal">100%</span>
       <button class="btn-icon" data-action="zoom-in" title="تكبير" id="btnZoomIn"></button>
       <button class="btn-icon" data-action="zoom-fit" title="ملء الشاشة" id="btnZoomFit"></button>
     </div>
-
     <div class="tb-sep"></div>
     <button class="btn" data-action="new-design" id="btnNew"></button>
-
     <button class="btn" data-action="size-open" id="btnSize" title="تخصيص حجم الصورة"></button>
-
     <button class="btn btn-resize" data-action="magic-resize" id="btnMagic" title="تغيير حجم الملف / التصميم"></button>
     <span id="autosaveTag" class="autosave-tag" title="يُحفظ تصميمك تلقائياً على جهازك"></span>
-
     <details class="export-dd">
       <summary class="btn btn-primary" id="btnExport"><span id="exportChevWrap"></span> تصدير</summary>
       <div class="dd-menu">
@@ -98,9 +90,7 @@
         <button class="dd-item" data-action="copy-image" id="ddCopy"> نسخ كصورة</button>
       </div>
     </details>
-
     <button class="btn-icon" data-action="help-toggle" title="اختصارات لوحة المفاتيح" id="btnHelp"></button>
-
     <button class="btn-icon" data-action="ai-settings" title="إعدادات الذكاء الاصطناعي" id="btnAI"></button>
     <details class="top-overflow" id="topOverflow">
       <summary class="btn-icon" title="المزيد" aria-label="المزيد">⋯</summary>
@@ -120,14 +110,11 @@
         <button class="dd-item" data-action="save-as-template">💾 حفظ كقالب بقوالبي</button>
         <button class="dd-item" data-action="ai-settings">✨ إعدادات الذكاء الاصطناعي</button>
         <button class="dd-item" data-action="help-toggle">؟ اختصارات لوحة المفاتيح</button>
-        <div class="dd-version">إصدار 2027-01-01 • مثل كانفا ✨</div>
+        <div class="dd-version">إصدار 2027-01-01 • احترافي جدا ✨</div>
       </div>
     </details>
   </header>
-
-  <!-- ================= Main ================= -->
   <div id="main">
-    <!-- Left sidebar -->
     <aside id="left" aria-label="أدوات التصميم">
       <div class="sheet-head"><span class="sheet-handle"></span><b class="sheet-title" id="leftSheetTitle">قوالب</b><button class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>
       <div class="side-tabs">
@@ -143,8 +130,6 @@
       </div>
       <div id="leftContent" class="side-content"></div>
     </aside>
-
-    <!-- Canvas stage -->
     <section id="stage">
       <canvas id="cv"></canvas>
       <div id="gifOverlay" aria-hidden="true"></div>
@@ -163,8 +148,6 @@
         <button class="zbtn" data-action="zoom-fit" title="ملء" id="zZoomFit"></button>
       </div>
     </section>
-
-    <!-- Right panel -->
     <aside id="right" aria-label="الخصائص والطبقات">
       <div class="sheet-head"><span class="sheet-handle"></span><b class="sheet-title" id="rightSheetTitle">الخصائص</b><button class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>
       <div class="side-tabs">
@@ -174,8 +157,6 @@
       <div id="rightContent" class="side-content"></div>
     </aside>
   </div>
-
-  <!-- Mobile bottom action bar (Canva Pro style) -->
   <nav id="mobileBar" aria-label="أدوات الهاتف">
     <button class="mb-btn" data-mtab="templates"><span class="mb-ic" data-micon="layout"></span><span class="mb-tx">قوالب</span></button>
     <button class="mb-btn" data-mtab="elements"><span class="mb-ic" data-micon="grid"></span><span class="mb-tx">عناصر</span></button>
@@ -186,6 +167,7 @@
     <button class="mb-btn mb-wide" data-action="free-images"><span class="mb-ic" data-micon="search"></span><span class="mb-tx">🔎 صور مجانية</span></button>
     <button class="mb-btn mb-wide" data-action="pro104"><span class="mb-ic" data-micon="sparkle"></span><span class="mb-tx">✨ احترافي</span></button>
     <button class="mb-btn mb-wide" data-action="canva105"><span class="mb-ic" data-micon="sparkle"></span><span class="mb-tx">✨ مثل كانفا</span></button>
+    <button class="mb-btn mb-wide" data-action="pro106"><span class="mb-ic" data-micon="sparkle"></span><span class="mb-tx">👑 احترافي جدا</span></button>
     <button class="mb-btn mb-wide mb-hd87" data-action="upscale-hd"><span class="mb-ic" data-micon="search"></span><span class="mb-tx">🔍 رفع الدقة HD</span></button>
     <button class="mb-btn mb-wide" data-action="coloring-editor"><span class="mb-ic" data-micon="palette"></span><span class="mb-tx">🎨 صورة ← رسم</span></button>
     <button class="mb-btn mb-wide" data-action="eraser96"><span class="mb-ic" data-micon="eraser"></span><span class="mb-tx">🧽 ممحاة</span></button>
@@ -207,8 +189,6 @@
     <button class="mb-btn" data-action="export-png"><span class="mb-ic" data-micon="download"></span><span class="mb-tx">تصدير</span></button>
   </nav>
 </div>
-
-<!-- Home / navigation pages (round 14) -->
 <div id="homeApp" class="home-app hidden">
   <main id="homeBody" class="home-body"></main>
   <button id="homeFabAdd" class="home-fab" data-home-fab title="إضافة صورة من الاستوديو — تصميم جديد" aria-label="إضافة صورة من الاستوديو"><span class="fab-img" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="#f5d76e" stroke-width="2.2"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="1.6" stroke="#d4af37" stroke-width="1.1"/><circle cx="9" cy="9" r="1.7" fill="#f5d76e"/><path d="M5.5 17.5 10 12.8l3 2.7 2.3-2 3.2 4z" fill="#f5d76e"/></svg></span><span class="fab-plus">+</span></button>
@@ -220,7 +200,6 @@
     <button data-home-nav="more"><span class="hn-ic">•••</span><span>المزيد</span></button>
   </nav>
 </div>
-
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden">
 <input type="file" id="quickToolInput" accept="image/*" class="hidden">
 <div id="pdfProgress" class="pdf-progress hidden" role="status" aria-live="polite">
@@ -232,8 +211,6 @@
     <button id="pdfCancelBtn" class="pdf-cancel" type="button">إلغاء</button>
   </div>
 </div>
-
-<!-- Round 72: transparency popover (Canva-style) -->
 <div id="opacityPop" class="opacity-pop hidden" role="dialog" aria-label="الشفافية">
   <div class="opacity-head"><span>🫧 الشفافية</span><b id="opacityVal72">100%</b></div>
   <input type="range" id="opacityRange72" min="0" max="100" step="1" value="100" aria-label="شفافية العنصر المحدد">
@@ -246,8 +223,6 @@
     <button type="button" id="opacityDone72" class="opacity-done">✓ تم</button>
   </div>
 </div>
-
-<!-- Freehand brush bar -->
 <div id="brushBar" class="brush-bar hidden">
   <span class="brush-title">🖌️ رسم حر</span>
   <button class="brush-dot" data-brush-color="#e53170" style="background:#e53170" title="وردي"></button>
@@ -261,18 +236,13 @@
   <button class="btn hist-btn" data-action="redo" title="↪ متقدم — إعادة الخطوة" aria-label="متقدم">↪ متقدم</button>
   <button class="btn btn-primary" id="brushDone">تم</button>
 </div>
-
-<!-- Mobile panel backdrop -->
 <div id="backdrop" class="backdrop hidden"></div>
-
 <div id="colorPop" class="color-pop hidden"></div>
-
-<!-- Help modal -->
 <div id="helpModal" class="modal hidden">
   <div class="box">
     <button class="btn btn-icon close-x" data-action="help-toggle" id="helpClose">✕</button>
     <h3><span id="helpIcon"></span> اختصارات لوحة المفاتيح</h3>
-    <p class="app-version">إصدار 2027-01-01 • مثل كانفا ✨</p>
+    <p class="app-version">إصدار 2027-01-01 • احترافي جدا ✨</p>
     <table>
       <tr><td><span class="kbd">Ctrl</span> <span class="kbd">Z</span></td><td>تراجع</td></tr>
       <tr><td><span class="kbd">Ctrl</span> <span class="kbd">Y</span></td><td>إعادة</td></tr>
@@ -288,23 +258,18 @@
     </table>
   </div>
 </div>
-
 <div id="toast" class="hidden"></div>
-
-<!-- Custom size modal -->
 <div id="sizeModal" class="modal hidden">
   <div class="box">
     <button class="btn btn-icon close-x" data-action="size-close">✕</button>
     <h3><span id="sizeIcon"></span> تغيير حجم الملف / تخصيص الحجم</h3>
     <p class="size-note">اختر وحدة القياس وأدخل العرض والارتفاع. أدخل الطول والعرض يدوياً بالوحدة التي تريدها: <b>بيكسل</b> أو <b>إنش / بوصة</b> (نفس الوحدة) أو <b>سم</b>، أو اختر من الأحجام المقترحة. يتم التحويل تلقائياً حسب دقة الشاشة (DPI).</p>
-
     <div class="unit-opts" id="sizeUnits">
       <button class="unit-opt active" data-unit="px">بيكسل px</button>
       <button class="unit-opt" data-unit="in">إنش / بوصة in</button>
       <button class="unit-opt" data-unit="cm">سم cm</button>
       <button class="unit-opt" data-unit="mm">ملم mm</button>
     </div>
-
     <div class="size-grid">
       <div class="size-field">
         <label>العرض</label>
@@ -321,11 +286,9 @@
         </div>
       </div>
     </div>
-
     <button class="size-swap" id="sizeSwap" type="button" title="تبديل العرض والارتفاع">⇄ تبديل العرض ↔ الارتفاع</button>
     <div class="size-live" id="sizeLive"></div>
     <button class="size-lock" id="sizeLock" title="ربط / فصل نسبة العرض إلى الارتفاع"><span id="sizeLockIc"></span> نسبة العرض إلى الارتفاع موصولة</button>
-
     <div class="size-field" style="margin-bottom:14px">
       <label>دقة الشاشة DPI (لتحويل الإنش/السم إلى بيكسل)</label>
       <select id="sizeDpi">
@@ -335,7 +298,6 @@
         <option value="300">300 DPI — طباعة عالية</option>
       </select>
     </div>
-
     <div class="sec-title" style="margin:0 0 10px">طريقة تغيير الحجم</div>
     <div class="resize-modes">
       <label class="resize-mode"><input type="radio" name="resizeMode" value="scale" checked>
@@ -345,18 +307,14 @@
       <label class="resize-mode"><input type="radio" name="resizeMode" value="canvas">
         <span><b>تغيير حجم اللوحة فقط</b><small>تبقى العناصر كما هي دون تغيير</small></span></label>
     </div>
-
     <div class="sec-title" style="margin:0 0 10px">الأحجام المقترحة</div>
     <div class="size-presets" id="sizePresets"></div>
-
     <div style="display:flex;gap:10px">
       <button class="btn" style="flex:1" data-action="size-close">إلغاء</button>
       <button class="btn btn-primary" style="flex:1.4" data-action="size-apply">تطبيق الحجم</button>
     </div>
   </div>
 </div>
-
-<!-- AI Assistant settings modal -->
 <div id="aiModal" class="modal hidden">
   <div class="box">
     <button class="btn btn-icon close-x" data-action="ai-close">✕</button>
@@ -367,15 +325,12 @@
       <pre id="aiLastError" style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0;padding:10px;border:1px solid rgba(212,175,55,.45);border-radius:10px;min-height:36px">لا يوجد خطأ مسجل بعد.</pre>
       <button class="btn" style="width:100%" data-action="ai-copy-error">📋 نسخ آخر خطأ</button>
     </div>
-
     <div style="display:flex;gap:10px">
       <button class="btn" style="flex:1" data-action="ai-close">إلغاء</button>
       <button class="btn btn-primary" style="flex:1.4" data-action="ai-close">تم</button>
     </div>
   </div>
 </div>
-
-<!-- pdf.min.js loads lazily on first PDF import (startup perf) -->
 <script src="assets.js"></script>
 <script src="elements-art-1.js"></script>
 <script src="elements-art-2.js"></script>
